@@ -169,15 +169,15 @@ T = {
   # AI 規劃行程（1.11.0）：Private Cloud Compute／自訂金鑰兩句取自 App 字串表（planningcanvas.ai.*），其餘是官網稿的字
   'AI 規劃行程，': ('Plan with AI.', 'AI で旅程づくり。', 'AI로 일정 계획,'),
   '免費、隱私優先': ('Free and private.', '無料、プライバシー優先', '무료, 개인정보 우선'),
-  '上傳機票、訂單紀錄或旅遊遊記自動幫你排行程。': ('Upload tickets, bookings or travel posts and get an itinerary.', 'チケット、予約記録、旅行記をアップロードすると、旅程を自動で組みます。', '항공권, 예약 내역, 여행기를 올리면 일정을 자동으로 짜 드려요.'),
-  '由 Apple® 直接提供技術支援。TripEZGo 免費。': ('Powered directly by Apple®. TripEZGo is free.', 'Apple® が直接技術を提供。TripEZGo は無料です。', 'Apple®이 직접 기술을 제공합니다. TripEZGo는 무료입니다.'),
+  '把機票、住宿、餐廳訂位的截圖或 PDF 丟上畫布，AI 讀完提出改動，你確認後再套用。': ('Drop screenshots or PDFs of flight, stay and restaurant bookings onto the canvas. AI reads them and proposes changes; you review and apply.', '航空券・宿・レストランの予約をスクリーンショットや PDF のままキャンバスに置くと、AI が読み取って変更を提案。確認してから適用できます。', '항공권·숙소·식당 예약 스크린샷이나 PDF를 캔버스에 올리면 AI가 읽고 변경 사항을 제안해요. 확인한 뒤 적용하세요.'),
+  '在支援的裝置上，由 Apple® 直接提供技術支援。TripEZGo 免費。': ('On supported devices, powered directly by Apple®. TripEZGo is free.', '対応デバイスでは、Apple® が直接技術を提供。TripEZGo は無料です。', '지원되는 기기에서는 Apple®이 직접 기술을 제공합니다. TripEZGo는 무료입니다.'),
   '讓電腦上的 AI 連進 App 幫你排。': ('Let the AI on your computer connect to the app and plan it.', 'パソコンの AI を App につないで、旅程を組ませられます。', '컴퓨터의 AI를 앱에 연결해 일정을 짜게 하세요.'),
   '你自己的 AI API 金鑰': ('Your own AI API key', 'ご自身の AI API キー', '내 AI API 키'),
   '支援 Claude、OpenAI、Gemini；資料直接送達 AI 供應商端。': ('Works with Claude, OpenAI and Gemini. Your data goes directly to the AI provider.', 'Claude、OpenAI、Gemini に対応。データは AI プロバイダに直接送信されます。', 'Claude, OpenAI, Gemini를 지원합니다. 데이터는 AI 제공업체로 직접 전송됩니다.'),
   'TripEZGo 免費，也沒有架設自己的伺服器，不會轉發、保留你的任何資料。': ('TripEZGo is free, runs no servers of its own, and never forwards or keeps your data.', 'TripEZGo は無料で、独自のサーバーも持たないため、データを転送・保存することはありません。', 'TripEZGo는 무료이고 자체 서버도 없어서, 데이터를 전달하거나 보관하지 않습니다.'),
   'TripEZGo 免費。Private Cloud Compute 的使用額度依你的 iCloud 方案而定，用完後可以「取得更多」，由 Apple 加量（iCloud+）。': ('TripEZGo is free. Your Private Cloud Compute allowance depends on your iCloud plan; when it runs out, “Get More” lets Apple raise it (iCloud+).', 'TripEZGo は無料です。Private Cloud Compute の使用枠はご利用の iCloud プランによって決まり、使い切った場合は「上限を増やす」から Apple が枠を追加します（iCloud+）。', 'TripEZGo는 무료입니다. Private Cloud Compute 사용량은 iCloud 요금제에 따라 정해지며, 다 쓰면 ‘더 받기’로 Apple이 늘려 줍니다(iCloud+).'),
   '排行程中可以切到其他 App，背景繼續排。': ('Switch to another app while it plans; planning continues in the background.', '行程づくりの途中で他の App に切り替えても、バックグラウンドで続きます。', '일정을 짜는 도중 다른 앱으로 전환해도 백그라운드에서 계속됩니다.'),
-  'AI 規劃行程：三張截圖、PDF、文字與連結丟上畫布，AI 讀完後給出可以一次套用的預覽，套用後行事曆排好第 2 天': ('Plan with AI: screenshots, a PDF, text and links go onto the canvas, AI reads them and shows a preview you can apply at once, and the calendar fills in day 2', 'AI で旅程づくり：スクリーンショット、PDF、テキスト、リンクをキャンバスに置くと、AI が読み取って一括で適用できるプレビューを作り、カレンダーに 2 日目が組まれます', 'AI로 일정 계획: 스크린샷, PDF, 텍스트, 링크를 캔버스에 올리면 AI가 읽고 한 번에 적용할 수 있는 미리보기를 만들어, 캘린더에 2일차가 채워집니다'),
+  'AI 規劃行程：截圖、PDF 與文字丟上畫布，AI 讀完在訊息裡提出可以套用的改動，套用後行事曆排好第 2 天': ('Plan with AI: screenshots, a PDF and text go onto the canvas, AI reads them and proposes changes in the conversation, and once you apply them the calendar fills in day 2', 'AI で旅程づくり：スクリーンショット、PDF、テキストをキャンバスに置くと、AI が読み取ってメッセージで変更を提案し、適用するとカレンダーに 2 日目が組まれます', 'AI로 일정 계획: 스크린샷, PDF, 텍스트를 캔버스에 올리면 AI가 읽고 메시지에서 변경 사항을 제안하고, 적용하면 캘린더에 2일차가 채워져요'),
   # plans
   '免費開始，': ('Start free,', '無料ではじめて、', '무료로 시작하고,'),
   '需要再升級': ('upgrade when you need to', '必要なときにアップグレード', '필요할 때 업그레이드'),

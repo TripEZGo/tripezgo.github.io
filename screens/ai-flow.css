@@ -270,3 +270,78 @@ svg.ln { stroke: currentcolor; fill: none; stroke-linecap: round; stroke-linejoi
 
 .scn .tsc { -webkit-mask-image: none !important; mask-image: none !important; }
 .cc .tx, .cc .tx.b { display: block; overflow: visible; }
+
+/* ───────── 2026-12-05 新版 AI 頁（取代上面「對話紙」那一組 .csheet／.sheeted 的用法）─────────
+   長相照真機：agent-notes/ai-1110-dev/walk/guided-1205/shots/3b-file-card-landed.png（畫布）、22-apply-confirm.png（訊息＋確認框），
+   mac-pcc-guided-1205/shots/（變更卡）。尺寸單位 pt（版面 402×874）；--T0 是導覽列上緣（iPhone 62、iPad 40、Duo 12）。 */
+.scn.ai { --T0: 62px; --side: 16px; z-index: 6; background: var(--bg); }
+.ipad .scn.ai { --T0: 40px; --side: 24px; } .duo .scn.ai { --T0: 12px; --side: 20px; }
+.ai-top { position: absolute; left: var(--side); right: var(--side); top: var(--T0); height: 46px; z-index: 30; display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; column-gap: 8px; }
+.ai-top .gcirc { grid-column: 1; }
+.ai-top .mid { grid-column: 2; display: flex; justify-content: center; min-width: 0; }
+.ai-top .mcap svg { flex: 0 0 auto; }
+.ai-top .mcap { height: 38px; font-size: 13px; gap: 6px; padding: 0 10px 0 8px; max-width: 100%; box-sizing: border-box; }
+.ai-top .mcap .mt { display: inline-block; min-width: 0; }
+.ai-top .dot { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--accent-ink); display: grid; place-items: center; box-sizing: border-box; }
+.ai-top .dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); }
+.ai-top .inf { grid-column: 3; justify-self: end; width: 36px; height: 36px; display: grid; place-items: center; color: var(--fg); }
+.ai-top .inf svg { width: 28px; height: 28px; stroke-width: 1.7; }
+.ai-seg { position: absolute; left: var(--side); right: var(--side); top: calc(var(--T0) + 62px); height: 31px; z-index: 30; border-radius: 16px; background: var(--sunken); box-shadow: inset 0 0 0 .5px var(--border); }
+.ai-seg .pill { position: absolute; top: 2px; bottom: 2px; left: 2px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 .5px var(--border), 0 1px 3px rgba(var(--shadow-rgb), .12); }
+.ai-seg .sg { position: absolute; top: 0; bottom: 0; width: 50%; display: grid; place-items: center; font: 500 13px/1 var(--font); color: var(--muted-on-sunken); }
+.ai-seg .sg.on { color: var(--ink); font-weight: 650; }
+.ai-seg .sg.s0 { left: 0; } .ai-seg .sg.s1 { left: 50%; }
+.ai-pane { position: absolute; left: 0; right: 0; top: calc(var(--T0) + 101px); bottom: 0; overflow: hidden; background: var(--surface); }
+.ai-pane.cv .free { position: absolute; inset: 0; }
+.ai-pane.cv .lay { position: absolute; left: 0; right: 0; top: 14px; bottom: 0; }
+.ipad .ai-pane.cv .lay { zoom: 1.5; }
+.ai-pane .vtool { position: absolute; right: 16px; top: 151px; z-index: 5; }
+.ipad .ai-pane .vtool { right: 24px; top: 190px; } .duo .ai-pane .vtool { right: 20px; top: 42px; }
+.ai-pane.ms { border-top: .5px solid var(--border); }
+.ai-pane.ms .col { position: absolute; left: var(--side); right: var(--side); bottom: 0; padding-bottom: 14px; box-sizing: border-box; display: flex; flex-direction: column; }
+.ipad .ai-pane.ms .col, .duo .ai-pane.ms .col { left: 50%; right: auto; width: 640px; transform: translateX(-50%); }
+.mi { overflow: hidden; flex: 0 0 auto; }
+.mi > .in { padding-top: 12px; }
+.mu { margin-left: auto; width: max-content; max-width: 84%; background: var(--sunken); border-radius: 22px; padding: 11px 16px 12px; }
+.mu small { display: block; font-size: 12px; line-height: 16px; color: var(--muted-on-sunken); font-weight: 600; }
+.mu p { margin: 2px 0 0; font-size: 15px; line-height: 21px; color: var(--ink); }
+.ma, .mc, .mr { background: #fbf9f6; border: 1px solid var(--border-soft); }
+.ma { border-radius: 14px; padding: 12px 14px; }
+.ma .rw { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; line-height: 20px; }
+.ma .rw svg { width: 18px; height: 18px; color: var(--accent-ink); flex: 0 0 auto; }
+.ma .rw .mini-spin { width: 14px; height: 14px; margin: 2px; box-sizing: border-box; flex: 0 0 auto; }
+.ma .sbx { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.ma .sbx b { color: var(--accent-ink); font-weight: 650; }
+.mr { width: max-content; max-width: 92%; border-radius: 18px 18px 18px 6px; padding: 10px 14px; font-size: 15px; line-height: 21px; color: var(--ink); }
+.mc { border-radius: 14px; padding: 4px 14px 12px; }
+.mc .dh { margin: 8px 0 1px; font-size: 12px; line-height: 16px; color: var(--muted); font-weight: 500; }
+.mc .rw { display: flex; align-items: center; gap: 12px; padding: 3px 0; }
+.mc .rw .ck2 { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; border: 1.8px solid var(--accent-ink); color: var(--accent-ink); display: grid; place-items: center; box-sizing: border-box; }
+.mc .rw .ck2 svg { width: 13px; height: 13px; stroke-width: 2.6; }
+.mc .rw b { display: block; font-size: 15px; line-height: 20px; font-weight: 650; overflow-wrap: anywhere; }
+.mc .rw small { display: block; font-size: 12px; line-height: 16px; color: var(--muted); }
+.mc .go { margin-top: 8px; height: 42px; border-radius: 22px; background: var(--sunken); display: grid; place-items: center; font-size: 15px; font-weight: 650; color: var(--ink); text-align: center; }
+.mc .okl { margin-top: 10px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink); }
+.mc.done .ck2 { opacity: .45; }
+.ai .dk { position: absolute; left: 0; right: 0; bottom: 0; z-index: 36; padding: 10px var(--side) 34px; background: var(--surface); border-top: .5px solid var(--border); }
+.duo .ai .dk { padding-bottom: 14px; } .ipad .ai .dk { padding-bottom: 24px; }
+.ai .dk .dki { max-width: 640px; margin: 0 auto; }
+.ai .dk .tray { margin: 0 0 8px; }
+.ai .dk .comp { align-items: center; }
+.ai .dk .tf2 { background: transparent; font-size: 15px; }
+.ai .sd2 { width: 37px; height: 37px; border-radius: 50%; }
+.ai .sd2 svg { width: 20px; height: 20px; }
+.ai .sd2.off { background: var(--sunken); color: var(--muted); }
+.ai .sd2 svg.ln { stroke: currentColor; stroke-width: 1.8; }
+.al-dim { position: absolute; inset: 0; z-index: 50; background: rgba(40, 36, 32, .3); opacity: 0; pointer-events: none; }
+.al { position: absolute; left: 50%; top: 50%; width: min(320px, calc(100% - 48px)); transform: translate(-50%, -50%); border-radius: 34px; background: rgba(246, 244, 241, .95); backdrop-filter: blur(30px) saturate(1.5); box-shadow: 0 10px 40px rgba(0, 0, 0, .18); padding: 26px 22px 22px; text-align: center; box-sizing: border-box; }
+/* 寬螢幕：iPad 的卡片與訊息放大（1032×1376 太大，原尺寸太疏）；Duo 右側 84pt 是系統直列（時間、訊號），內容讓開 */
+.ipad .ai-pane.cv .lay { zoom: 2; }
+.ipad .ai-pane.ms .col { zoom: 1.3; width: 560px; }
+.duo .ai-top, .duo .ai-seg { right: 104px; }
+.duo .ai-pane .vtool { right: 104px; }
+.duo .ai .dk { padding-right: 104px; }
+.ai-top .mcap { font-size: 12.5px; }
+.al h4 { margin: 0 0 22px; font: 600 17px/22px var(--font); color: var(--ink); }
+.al .bs { display: flex; gap: 12px; }
+.al .bs span { flex: 1 1 0; min-height: 47px; padding: 0 8px; border-radius: 24px; background: rgba(120, 110, 100, .16); display: grid; place-items: center; font: 600 17px/22px var(--font); color: var(--ink); box-sizing: border-box; }

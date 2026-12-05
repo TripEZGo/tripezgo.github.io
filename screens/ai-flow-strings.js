@@ -100,6 +100,27 @@ const T = {
   applied: ['已套用', '已应用', 'Applied', '適用済み', '적용됨'],                              // [App] adjust.applied
   added: [n => `已加入 ${n} 則行程`, n => `已添加 ${n} 则行程`, n => `Added ${n} events`, n => `${n} 件の予定を追加しました`, n => `일정 ${n}개를 추가했습니다`],   // [App] preview.addedtoast
   view: ['查看', '查看', 'View', '見る', '보기'],
+
+  // ── 2026-12-05 新版 AI 頁（導覽列＋〔訊息｜畫布〕分段、訊息裡的變更卡）。[App] ＝ PlanningCanvas Localizable.xcstrings 的 key，字照抄 ──
+  pccName: ['Apple® Private Cloud Compute', 'Apple® Private Cloud Compute', 'Apple® Private Cloud Compute', 'Apple® Private Cloud Compute', 'Apple® Private Cloud Compute'],   // [App] ai.pccname
+  segMsg: ['訊息', '消息', 'Messages', 'メッセージ', '메시지'],                                // [App] aipage.segment.messages
+  segCanvas: ['畫布', '画布', 'Canvas', 'キャンバス', '캔버스'],                               // [App] aipage.segment.canvas
+  userPrompt: ['根據附件幫我安排行程', '根据附件帮我安排行程', 'Plan my itinerary from these attachments', '添付をもとに旅程を組んでください', '첨부한 내용으로 일정을 짜 주세요'],   // [App] chat.analyze.prompt
+  sysPrompt: ['系統提示', '系统提示', 'System Prompt', 'システムプロンプト', '시스템 프롬프트'],   // [App] chat.user.systemprompt
+  anaTitle: [f => `分析：${f}`, f => `分析：${f}`, f => `Analyze: ${f}`, f => `分析：${f}`, f => `분석: ${f}`],   // [App] chat.analysis.title
+  anaDone: ['完成', '完成', 'Done', '完了', '완료'],                                          // [App] chat.analysis.done
+  anaExpand: ['展開', '展开', 'Expand', '展開', '펼치기'],                                    // [App] chat.analysis.expand
+  anaWait: ['排隊中', '排队中', 'Waiting', '待機中', '대기 중'],                              // [App] chat.analysis.queued
+  anaFinal: ['整理成旅程與行程', '整理成旅程与行程', 'Build the trip and itinerary', '旅程と予定にまとめる', '여행과 일정으로 정리'],   // [App] chat.analysis.final
+  analysing: ['AI 分析中…', 'AI 分析中…', 'AI is analyzing…', 'AI が分析中…', 'AI가 분석 중…'],   // [App] chat.analysing
+  clearMsg: ['清除訊息', '清除消息', 'Clear Messages', 'メッセージを消去', '메시지 지우기'],   // [App] chat.clearmessages
+  dayHd: [(n, d, w) => `第 ${n} 天，11月${d}日週${w}`, (n, d, w) => `第 ${n} 天，11月${d}日周${w}`, (n, d, w) => `Day ${n}, ${w}, Nov ${d}`, (n, d, w) => `${n} 日目、11月${d}日(${w})`, (n, d, w) => `${n}일째, 11월 ${d}일 (${w})`],   // [App] preview.daywithdate
+  confirmN: [n => `套用 ${n} 則行程？`, n => `套用 ${n} 则行程？`, n => `Apply ${n} events?`, n => `${n} 件の予定を適用しますか？`, n => `일정 ${n}개를 적용할까요?`],   // [App] chat.apply.confirm.events.title
+  alertApply: ['套用', '应用', 'Apply', '適用', '적용'],                                     // [App] adjust.apply
+  alertCancel: ['取消', '取消', 'Cancel', 'キャンセル', '취소'],                              // [App] alert.cancel
+  appliedLbl: ['已套用', '已应用', 'Applied', '適用済み', '적용됨'],                          // [App] adjust.applied
+  aiDone: ['已把這些排進行程：第 1 天抵達，第 2 天從清水寺到伏見稻荷。', '已把这些排进行程：第 1 天抵达，第 2 天从清水寺到伏见稻荷。', "I've placed these in your trip: arrival on day 1, Kiyomizu-dera to Fushimi Inari on day 2.", 'これらを旅程に入れました。1日目は到着、2日目は清水寺から伏見稲荷までです。', '일정에 넣었어요. 1일차는 도착, 2일차는 기요미즈데라부터 후시미 이나리까지예요.'],   // [擬] AI 的回覆
+  fileAir: ['BR132.png', 'BR132.png', 'BR132.png', 'BR132.png', 'BR132.png'],
   // ── 行事曆 ──
   calAllday: ['全日', '全天', 'All-day', '終日', '종일'],                                   // [App] ui.allday
   calGreet: ['11月26日 · 週四', '11月26日 · 周四', 'Nov 26 · Thu', '11月26日 · 木', '11월 26일 · 목'],

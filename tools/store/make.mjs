@@ -19,17 +19,17 @@ const root = path.resolve(here, '../..');
 const outDir = process.argv[2];
 if (!outDir) { console.log('usage: node tools/store/make.mjs <輸出目錄>'); process.exit(1); }
 
-// [輸出檔名, screens 頁, query, （選）第二張的頁與 query]：順序＝商店上的順序（1.11.0 起：主頁、AI 規劃行程、行事曆、總覽、靈感、地圖、行程＋路程（兩台並排）、資料、共編＋位置分享、即時動態；
+// [輸出檔名, screens 頁, query, （選）第二張的頁與 query]：順序＝商店上的順序（1.11.0 起：主頁、AI 規劃行程、行事曆、總覽、靈感、地圖、AI 畫布（兩台並排：畫布＋排好的行事曆）、資料、共編＋位置分享、即時動態；
 // 第 10 張掛 Premium，見 shots.html）。iPad／Duo 同序、同名，query 多帶 device=。第 7 張有第二張：raw 檔存成 07a／07b。
 // 主頁那一格的版面＝全站主頁同一份：即時動態（中）、待辦（小）、匯率（小）、總覽（中）；範本旅程、第 1 天＝2026-10-10。
 const SLOTS = [
   ['home', 'home', 'layout=live:m,todo:s,fx:s,overview:m'],
-  ['ai-flow', 'ai-flow', 't=6.2'],   // 1.11.0：AI 規劃行程，畫面停在預覽〔套用 12 則〕（流程動畫 screens/ai-flow.html 的 6.2 秒；定稿題 2 A）。iPad／Duo 是靠側邊的紙
+  ['ai-flow', 'ai-flow', 't=6.5'],   // 1.11.0：AI 規劃行程，畫面停在訊息裡的變更卡〔套用 N 則〕（流程動畫 screens/ai-flow.html 的 6.5 秒；2026-12-05 新版 AI 頁）。iPad／Duo 同一支，版面見該檔
   ['calendar', 'calendar', 'day=2'],
   ['overview', 'overview', ''],
   ['inspiration', 'inspiration', ''],
   ['map', 'map-live', 'nav=0&today=2'],   // 1.10.0：地圖滿版＋底部面板到中，今天的行程排成照片卡（ADR-0091）
-  ['event-leg', 'event', 'event=d1-flight-tpe-okj', ['leg', '']],
+  ['ai-canvas', 'ai-flow', 't=3.2', ['ai-flow', 't=12']],   // 第 7 張兩支並排：左＝畫布上一疊訂位（3.2 秒）、右＝套用後排好的行事曆（12 秒）
   ['library', 'shop', ''],
   ['collaboration', 'members', ''],   // 1.11.0：旅伴共編與位置分享併成一格（標題與說明＝welcome.demo.mates.*），畫面用共編那張；位置分享那格拿掉（App Store 一組最多 10 張）
   ['live-activity', 'lock', ''],
