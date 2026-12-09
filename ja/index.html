@@ -36,7 +36,7 @@
 <meta name="twitter:title" content="TripEZGo — 旅行計画・旅程表アプリ｜カレンダーで予定、旅の仲間と共同編集">
 <meta name="twitter:description" content="iPhone・iPad の旅行計画アプリ。カレンダーで予定を組み、タイムラインで移動を組み、旅の仲間と共同編集。チケットとやることは予定に追加。登録不要、オフライン対応、無料でダウンロード。">
 <meta name="twitter:image" content="https://tripezgo.com/assets/img/og-ja.png">
-<link rel="stylesheet" href="/assets/css/home.css?v=e663dc05af">
+<link rel="stylesheet" href="/assets/css/home.css?v=3d400e8852">
 <script type="module" src="/assets/js/home.js?v=2062d601be"></script>
 <script type="module" src="/assets/js/promo.js?v=5d20a329c9"></script>
 <script type="application/ld+json">
@@ -209,7 +209,6 @@
           <span>SNS でシェアして、Premium 1 年分を無料で</span>
           <span class="promo-jump-go" aria-hidden="true">→</span>
         </a>
-        <p class="eyebrow">iPhone・iPad の旅行プランナー</p>
         <h1>予定、移動、地図、<br><em>旅の仲間と共同編集</em></h1>
         <p class="lede">カレンダーで予定を組み、タイムラインで移動を組みます。旅程中は、ロック画面で次の目的地を確認できます。</p>
         <div class="hero-actions">
@@ -235,7 +234,6 @@
     <div class="wrap">
       <div class="promo-card">
         <div>
-          <p class="eyebrow">期間限定</p>
           <h2>SNS でシェアして、<br><em>Premium 1 年分を無料で</em></h2>
           <p class="lede">TripEZGo を友だちにシェアすると、Premium を 1 年分プレゼント。広告なし、旅程と旅の仲間は無制限、ライブアクティビティ、カレンダー連携がすべて使えます。</p>
           <div class="price">
@@ -295,7 +293,6 @@
   <section class="section section-alt privacy-band" id="privacy">
     <div class="wrap">
       <div>
-        <p class="eyebrow">プライバシーと安全</p>
         <h2>あなたの旅程は、<span class="nb">あなたの端末と</span><span class="nb">あなたの iCloud だけに</span></h2>
         <p class="lede">アカウントは不要です。自社のサーバーはなく、データを見ることはできません。ネットワークがなくても、見ることも編集もできます。</p>
         <details class="more"><summary>くわしく見る</summary><div class="more-body">
@@ -317,8 +314,8 @@
     <div class="wrap">
       <div class="ai-band">
         <div>
-          <p class="soon-line"><span class="tag tag-soon">近日公開</span></p>
           <h2>AI で旅程づくり。<span class="nb">無料、プライバシー優先</span></h2>
+          <p class="soon-line">近日公開</p>
           <p>航空券・宿・レストランの予約をスクリーンショットや PDF のままキャンバスに置くと、AI が読み取って変更を提案。確認してから適用できます。</p>
           <div class="caps one">
             <div class="cap"><div class="cap-head"><svg class="i"><use href="#i-cloud"/></svg>Apple Private Cloud Compute</div><p>対応デバイスでは、Apple® が直接技術を提供。TripEZGo は無料です。</p></div>
@@ -338,22 +335,136 @@
     </div>
   </section>
 
-  <section class="section" id="features">
+  <section class="section section-alt feature-band" id="features">
+    <div class="wrap">
+      <article class="feature">
+        <div>
+          <h2>今日の予定と<em>移動</em></h2>
+          <p>予定・間隔・移動時間を、1 本のタイムラインに表示します。</p>
+          <ul class="points"><li><svg class="i"><use href="#i-shift"/></svg><span>ドラッグで時間帯を調整</span></li><li><svg class="i"><use href="#i-plus"/></svg><span>未定の予定を時間帯にドラッグ</span></li><li><svg class="i"><use href="#i-clock"/></svg><span>滞在時間と空き時間</span></li><li><svg class="i"><use href="#i-swap"/></svg><span>カレンダーとタイムラインをいつでも切り替え</span></li></ul>
+          <details class="more"><summary>くわしく見る</summary><div class="more-body">
+<p><b>カレンダー表示</b>：予定ひとつがカレンダーの予定ひとつです。ドラッグで別の時間帯へ移動したり、開始・終了時刻を調整したりできます。</p>
+<p><b>タイムライン表示</b>：毎日、何時にどこへ行くか、どれだけ滞在するか、移動にどれだけかかるかを表示します。</p>
+          </div></details>
+        </div>
+        <div class="feature-media">
+          <figure class="ph shot"><img src="/assets/img/shots/v2/ja/calendar.webp" width="720" height="1565" alt="カレンダー：山陽 6 日間の2日目。予定が時間順に並び、朝食とフェリーのあいだに JR 山陽本線の便" loading="lazy"></figure>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="section feature-band">
     <div class="wrap">
       <article class="feature is-flipped">
         <div>
-          <p class="eyebrow">ホーム</p>
+          <h2>予定と予定のあいだの<em>移動時間を自動で計算</em></h2>
+          <p>予定と予定のあいだに移動があります。地図が所要時間を見積もります。</p>
+          <ul class="points"><li><svg class="i"><use href="#i-route"/></svg><span>徒歩・車・自転車・公共交通。所要時間は自動で計算</span></li><li><svg class="i"><use href="#i-bell"/></svg><span>移動が空き時間より長いと、「遅刻」を表示</span></li><li><svg class="i"><use href="#i-train"/></svg><span>便をいくつも登録、旅先ではいちばん近い便をお知らせ</span></li></ul>
+          
+          <details class="more"><summary>くわしく見る</summary><div class="more-body">
+<p>予定と予定のあいだに移動を設定できます。徒歩、車、自転車、公共交通、その他。移動が予定間の空き時間より長いときは、「遅刻」を表示します。</p>
+<p>公共交通は、便を複数あらかじめ入力できます。旅程中は、いまにいちばん近い便を通知します。乗り遅れたときは、次の便に切り替えられます。</p>
+          </div></details>
+        </div>
+        <div class="feature-media">
+          <figure class="ph shot"><img src="/assets/img/shots/v2/ja/leg.webp" width="720" height="1565" alt="移動：3つの便が並び、選んだ便の発車・到着・待ち時間を表示" loading="lazy"></figure>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="section section-alt feature-band">
+    <div class="wrap">
+      <article class="feature">
+        <div>
+          <h2>地図が示す<em>毎日のルート</em></h2>
+          <p>予定がルートでつながります。道沿いの店も地図に表示されます。</p>
+          <ul class="points"><li><svg class="i"><use href="#i-route"/></svg><span>1日のルートと移動</span></li><li><svg class="i"><use href="#i-pin"/></svg><span>行きたい場所にマーカー</span></li><li><svg class="i"><use href="#i-bag"/></svg><span>日本の店舗の場所と営業状況</span></li><li><svg class="i"><use href="#i-nav"/></svg><span>徒歩ナビ</span></li></ul>
+          <details class="more"><summary>くわしく見る</summary><div class="more-body">
+<p>予定に場所を設定すると、地図に毎日のルートと予定どうしの位置が表示されます。</p>
+<p>行きたい場所のマーカーを追加できます。「近く」に切り替えると、周りの予定とマーカーを距離順に表示します。日本の店舗の場所と営業状況を内蔵しています。</p>
+<p>徒歩ナビ：場所を選んで、ナビを開始します。</p>
+          </div></details>
+        </div>
+        <div class="feature-media">
+          <div class="duo">
+            <figure class="ph shot"><img src="/assets/img/shots/v2/ja/map-route.webp" width="720" height="1565" alt="地図を開いたときの画面：今日の予定が番号順にルートでつながり、そばに自分のマーカーと近くのコンビニ" loading="lazy"></figure>
+            <figure class="ph shot"><img src="/assets/img/shots/v2/ja/map-live.webp" width="720" height="1565" alt="地図：2日目、原爆ドームへ徒歩ナビ中。道沿いにコンビニと旅の仲間の位置" loading="lazy"></figure>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="section feature-band">
+    <div class="wrap">
+      <article class="feature is-flipped">
+        <div>
+          <h2>旅の仲間との共同編集と<em>位置の共有</em></h2>
+          <p>旅の仲間と予定・メモ・添付を共同編集できます。旅程中は位置を共有できます。</p>
+          <ul class="points"><li><svg class="i"><use href="#i-users"/></svg><span>招待リンクを送るか、QR コードを読み取って旅程に参加</span></li><li><svg class="i"><use href="#i-pin"/></svg><span>旅の仲間の位置が地図に表示</span></li><li><svg class="i"><use href="#i-eyeoff"/></svg><span>メモ・添付・やること・買い物リストは、旅の仲間に共有するかを選べる</span></li></ul>
+          <details class="more"><summary>くわしく見る</summary><div class="more-body">
+<p>旅の仲間は同じ旅程を一緒に編集できます。旅程中に「現在地を共有」をオンにすると、旅の仲間が地図に表示され、最終更新からの時間も表示されます。位置は、この旅程の旅の仲間にだけ共有され、いつでもオフにできます。</p>
+<p>メモ・添付・やること・買い物リストは、それぞれ旅の仲間に共有するかどうかを設定できます。</p>
+          </div></details>
+        </div>
+        <div class="feature-media">
+          <div class="duo">
+            <figure class="ph shot"><img src="/assets/img/shots/v2/ja/members.webp" width="720" height="1565" alt="旅程の共同編集：共有スイッチ、招待リンクと QR コード、その下に旅の仲間" loading="lazy"></figure>
+            <figure class="ph shot"><img src="/assets/img/shots/v2/ja/map-mates.webp" width="720" height="1565" alt="位置の共有：旅の仲間の位置が地図に表示されます。グレーは 1 時間以上更新がありません" loading="lazy"></figure>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="section section-alt" id="more-features">
+    <div class="wrap">
+      <div class="section-head"><h2>ほかにも</h2></div>
+      <div class="cards">
+      <article class="card">
+        <div class="card-shot"><img src="/assets/img/shots/v2/ja/home.webp" width="720" height="1565" alt="ホーム：カバーに山陽 6 日の 1 日目、その下にライブアクティビティ・今日のやること・為替換算・概要のウィジェット" loading="lazy"></div>
           <h3><em class="mix"><span>ホーム</span>のウィジェットを自由に配置</em></h3>
           <p>ライブアクティビティ・やること・為替・概要。長押しで移動できます。</p>
           <ul class="points"><li><svg class="i"><use href="#i-clock"/></svg><span>カバーに出発までのカウントダウンを表示し、旅程中は何日目かを表示</span></li><li><svg class="i"><use href="#i-shift"/></svg><span>長押しで編集に入り、ウィジェットをドラッグして並べ替え</span></li><li><svg class="i"><use href="#i-plus"/></svg><span>ウィジェットは複数ページに分けられ、左右にスワイプして切り替え</span></li></ul>
-        </div>
-        <div class="feature-media">
-          <figure class="ph shot"><img src="/assets/img/shots/v2/ja/home.webp" width="720" height="1565" alt="ホーム：カバーに山陽 6 日の 1 日目、その下にライブアクティビティ・今日のやること・為替換算・概要のウィジェット" loading="lazy"></figure>
-        </div>
       </article>
+      <article class="card">
+        <div class="card-shot"><img src="/assets/img/shots/v2/ja/overview.webp" width="720" height="1565" alt="概要：山陽 6 日間の1日目。カバー付きの予定カードとやること、カードのあいだに移動" loading="lazy"></div>
+          <h3>旅の概要は、<em>1日1ページ</em></h3>
+          <p>予定カードにカバーとやることを表示。カードのあいだに移動を表示</p>
+          <ul class="points"><li><svg class="i"><use href="#i-calendar"/></svg><span>1日1ページ、左右にスワイプで日を切り替え</span></li><li><svg class="i"><use href="#i-clip"/></svg><span>予定カードにカバー、やることはカード上でチェック</span></li><li><svg class="i"><use href="#i-todo"/></svg><span>カードのあいだに移動を表示</span></li></ul>
+          <details class="more"><summary>くわしく見る</summary><div class="more-body">
+<p>概要は 1 日 1 ページで、左右にスワイプして日を切り替えます。写真のない予定カードには地図またはアイコンを表示し、カードのあいだに移動と所要時間を表示します。未定の予定と重要なやることは概要ページにあります。</p>
+          </div></details>
+      </article>
+      <article class="card">
+        <div class="card-shot"><img src="/assets/img/shots/v2/ja/inspiration-flow.webp" width="720" height="1565" alt="インスピレーション：Web ページで共有をタップして TripEZGo を選び、「資料 › インスピレーション」に保存。そこからカレンダーの予定に関連づけ" loading="lazy"></div>
+          <h3>他の App からの共有先は<em class="mix"><span>インスピレーション</span></em></h3>
+          <p>Safari・地図・SNS・写真から共有して、そのまま予定にできます。</p>
+          <ul class="points"><li><svg class="i"><use href="#i-link"/></svg><span>Web ページ・地図・投稿・写真を TripEZGo に共有して保存</span></li><li><svg class="i"><use href="#i-image"/></svg><span>タイトルとプレビュー画像は自動で補完。整理いらず</span></li><li><svg class="i"><use href="#i-check"/></svg><span>未読と未関連の印を表示</span></li><li><svg class="i"><use href="#i-calendar"/></svg><span>予定、メモ、買い物リスト、添付、地図マーカーとして保存</span></li></ul>
+          <details class="more"><summary>くわしく見る</summary><div class="more-body">
+<p><b>他の App から共有</b>：Safari、Google マップ、Instagram、Threads などで共有ボタンを押し、TripEZGo を選びます。「資料 › インスピレーション」に保存されます。</p>
+<p><b>まず保存して、あとで決める</b>：今すぐ日を決める必要はありません。タイトルとプレビュー画像は自動で追加されます。未確認のものは未読になり、「未関連」で絞り込めます。</p>
+<p><b>関連を追加</b>：「関連を追加」を押すと、インスピレーションをカレンダーの予定、メモ、買い物リスト、予定の添付、地図マーカーにできます。</p>
+          </div></details>
+      </article>
+      <article class="card">
+        <div class="card-shot"><img src="/assets/img/shots/v2/ja/event-airport.webp" width="720" height="1565" alt="予定の詳細：桃園空港でのチェックイン。やることリストと添付（Web リンク、PDF の電子搭乗券、パスポートの写真）" loading="lazy"></div>
+          <h3>チケットとやることを<em>予定に追加</em></h3>
+          <p>チケット、予約確認、やることを予定に追加します。添付をタップして開きます。</p>
+          <ul class="points"><li><svg class="i"><use href="#i-pin"/></svg><span>場所を検索、Google マップのリンクを貼るだけでも</span></li><li><svg class="i"><use href="#i-clip"/></svg><span>写真・ファイル・電子チケットのリンク</span></li><li><svg class="i"><use href="#i-clock"/></svg><span>出発と到着で違うタイムゾーン、終日・未定の予定</span></li><li><svg class="i"><use href="#i-todo"/></svg><span>出発前にチェックするやること</span></li></ul>
+          <details class="more"><summary>くわしく見る</summary><div class="more-body">
+<p>予定ごとに設定できる項目：</p>
+<ul>
+<li><b>場所</b>：名前や住所で検索、または Google マップのリンクを貼り付け</li>
+<li><b>種類／タイトル</b>：場所を入力すると、タイトルを自動入力し、種類も選びます</li>
+<li><b>添付</b>：写真 App の画像、ファイル App のファイル、URL（電子チケットなど）</li>
+<li><b>時間</b>：開始と終了で別のタイムゾーン（台北で離陸、沖縄に着陸など）、終日の予定（ホテルの宿泊など）、未定の予定（時間が未設定）</li>
+<li><b>やること</b>：「忘れずに予約」など</li>
+</ul>
+<p>予定は、キャンセル（残して取り消し線を付ける）、削除（完全に消す）、後ろへ／前へずらす（後ろの予定と一緒に X 時間 Y 分移動）ができます。</p>
+          </div></details>
+      </article>
+      </div>
             <div class="hw-block" id="home-widgets">
         <div class="hw-head">
-          <p class="eyebrow">ホームのウィジェット</p>
           <h3>ホームに置けるのは<span class="nb">14 種類のウィジェット</span></h3>
           <p>長押しでウィジェットの追加・移動・サイズ変更ができます。配置は旅程ごとに保存されます。ウィジェットをタップすると、ホームでの見た目をプレビューできます。</p>
         </div>
@@ -393,135 +504,14 @@
         <p class="hw-hint">全 14 種類。サイズは小・中・大。無料版は 1 ページ、Premium は複数ページを使えます。</p>
         <div class="hw-strings" hidden><span data-k="s">小</span><span data-k="m">中</span><span data-k="l">大</span><span data-k="size">サイズ</span></div>
       </div>
-      <article class="feature">
-        <div>
-          <p class="eyebrow">01 · カレンダー／タイムライン</p>
-          <h3>今日の予定と<em>移動</em></h3>
-          <p>予定・間隔・移動時間を、1 本のタイムラインに表示します。</p>
-          <ul class="points"><li><svg class="i"><use href="#i-shift"/></svg><span>ドラッグで時間帯を調整</span></li><li><svg class="i"><use href="#i-plus"/></svg><span>未定の予定を時間帯にドラッグ</span></li><li><svg class="i"><use href="#i-clock"/></svg><span>滞在時間と空き時間</span></li><li><svg class="i"><use href="#i-swap"/></svg><span>カレンダーとタイムラインをいつでも切り替え</span></li></ul>
-          <details class="more"><summary>くわしく見る</summary><div class="more-body">
-<p><b>カレンダー表示</b>：予定ひとつがカレンダーの予定ひとつです。ドラッグで別の時間帯へ移動したり、開始・終了時刻を調整したりできます。</p>
-<p><b>タイムライン表示</b>：毎日、何時にどこへ行くか、どれだけ滞在するか、移動にどれだけかかるかを表示します。</p>
-          </div></details>
-        </div>
-        <div class="feature-media">
-          <figure class="ph shot"><img src="/assets/img/shots/v2/ja/calendar.webp" width="720" height="1565" alt="カレンダー：山陽 6 日間の2日目。予定が時間順に並び、朝食とフェリーのあいだに JR 山陽本線の便" loading="lazy"></figure>
-        </div>
-      </article>
-      <article class="feature is-flipped">
-        <div>
-          <p class="eyebrow">02 · 概要</p>
-          <h3>旅の概要は、<em>1日1ページ</em></h3>
-          <p>予定カードにカバーとやることを表示。カードのあいだに移動を表示</p>
-          <ul class="points"><li><svg class="i"><use href="#i-calendar"/></svg><span>1日1ページ、左右にスワイプで日を切り替え</span></li><li><svg class="i"><use href="#i-clip"/></svg><span>予定カードにカバー、やることはカード上でチェック</span></li><li><svg class="i"><use href="#i-todo"/></svg><span>カードのあいだに移動を表示</span></li></ul>
-          <details class="more"><summary>くわしく見る</summary><div class="more-body">
-<p>概要は 1 日 1 ページで、左右にスワイプして日を切り替えます。写真のない予定カードには地図またはアイコンを表示し、カードのあいだに移動と所要時間を表示します。未定の予定と重要なやることは概要ページにあります。</p>
-          </div></details>
-        </div>
-        <div class="feature-media">
-          <figure class="ph shot"><img src="/assets/img/shots/v2/ja/overview.webp" width="720" height="1565" alt="概要：山陽 6 日間の1日目。カバー付きの予定カードとやること、カードのあいだに移動" loading="lazy"></figure>
-        </div>
-      </article>
-      <article class="feature">
-        <div>
-          <p class="eyebrow">03 · インスピレーション</p>
-          <h3>他の App からの共有先は<em class="mix"><span>インスピレーション</span></em></h3>
-          <p>Safari・地図・SNS・写真から共有して、そのまま予定にできます。</p>
-          <ul class="points"><li><svg class="i"><use href="#i-link"/></svg><span>Web ページ・地図・投稿・写真を TripEZGo に共有して保存</span></li><li><svg class="i"><use href="#i-image"/></svg><span>タイトルとプレビュー画像は自動で補完。整理いらず</span></li><li><svg class="i"><use href="#i-check"/></svg><span>未読と未関連の印を表示</span></li><li><svg class="i"><use href="#i-calendar"/></svg><span>予定、メモ、買い物リスト、添付、地図マーカーとして保存</span></li></ul>
-          <details class="more"><summary>くわしく見る</summary><div class="more-body">
-<p><b>他の App から共有</b>：Safari、Google マップ、Instagram、Threads などで共有ボタンを押し、TripEZGo を選びます。「資料 › インスピレーション」に保存されます。</p>
-<p><b>まず保存して、あとで決める</b>：今すぐ日を決める必要はありません。タイトルとプレビュー画像は自動で追加されます。未確認のものは未読になり、「未関連」で絞り込めます。</p>
-<p><b>関連を追加</b>：「関連を追加」を押すと、インスピレーションをカレンダーの予定、メモ、買い物リスト、予定の添付、地図マーカーにできます。</p>
-          </div></details>
-        </div>
-        <div class="feature-media">
-          <figure class="ph shot"><img src="/assets/img/shots/v2/ja/inspiration-flow.webp" width="720" height="1565" alt="インスピレーション：Web ページで共有をタップして TripEZGo を選び、「資料 › インスピレーション」に保存。そこからカレンダーの予定に関連づけ" loading="lazy"></figure>
-        </div>
-      </article>
-      <article class="feature is-flipped">
-        <div>
-          <p class="eyebrow">04 · 地図</p>
-          <h3>地図が示す<em>毎日のルート</em></h3>
-          <p>予定がルートでつながります。道沿いの店も地図に表示されます。</p>
-          <ul class="points"><li><svg class="i"><use href="#i-route"/></svg><span>1日のルートと移動</span></li><li><svg class="i"><use href="#i-pin"/></svg><span>行きたい場所にマーカー</span></li><li><svg class="i"><use href="#i-bag"/></svg><span>日本の店舗の場所と営業状況</span></li><li><svg class="i"><use href="#i-nav"/></svg><span>徒歩ナビ</span></li></ul>
-          <details class="more"><summary>くわしく見る</summary><div class="more-body">
-<p>予定に場所を設定すると、地図に毎日のルートと予定どうしの位置が表示されます。</p>
-<p>行きたい場所のマーカーを追加できます。「近く」に切り替えると、周りの予定とマーカーを距離順に表示します。日本の店舗の場所と営業状況を内蔵しています。</p>
-<p>徒歩ナビ：場所を選んで、ナビを開始します。</p>
-          </div></details>
-        </div>
-        <div class="feature-media">
-          <div class="duo">
-            <figure class="ph shot"><img src="/assets/img/shots/v2/ja/map-route.webp" width="720" height="1565" alt="地図を開いたときの画面：今日の予定が番号順にルートでつながり、そばに自分のマーカーと近くのコンビニ" loading="lazy"></figure>
-            <figure class="ph shot"><img src="/assets/img/shots/v2/ja/map-live.webp" width="720" height="1565" alt="地図：2日目、原爆ドームへ徒歩ナビ中。道沿いにコンビニと旅の仲間の位置" loading="lazy"></figure>
-          </div>
-        </div>
-      </article>
-      <article class="feature">
-        <div>
-          <p class="eyebrow">05 · 予定を組む</p>
-          <h3>チケットとやることを<em>予定に追加</em></h3>
-          <p>チケット、予約確認、やることを予定に追加します。添付をタップして開きます。</p>
-          <ul class="points"><li><svg class="i"><use href="#i-pin"/></svg><span>場所を検索、Google マップのリンクを貼るだけでも</span></li><li><svg class="i"><use href="#i-clip"/></svg><span>写真・ファイル・電子チケットのリンク</span></li><li><svg class="i"><use href="#i-clock"/></svg><span>出発と到着で違うタイムゾーン、終日・未定の予定</span></li><li><svg class="i"><use href="#i-todo"/></svg><span>出発前にチェックするやること</span></li></ul>
-          <details class="more"><summary>くわしく見る</summary><div class="more-body">
-<p>予定ごとに設定できる項目：</p>
-<ul>
-<li><b>場所</b>：名前や住所で検索、または Google マップのリンクを貼り付け</li>
-<li><b>種類／タイトル</b>：場所を入力すると、タイトルを自動入力し、種類も選びます</li>
-<li><b>添付</b>：写真 App の画像、ファイル App のファイル、URL（電子チケットなど）</li>
-<li><b>時間</b>：開始と終了で別のタイムゾーン（台北で離陸、沖縄に着陸など）、終日の予定（ホテルの宿泊など）、未定の予定（時間が未設定）</li>
-<li><b>やること</b>：「忘れずに予約」など</li>
-</ul>
-<p>予定は、キャンセル（残して取り消し線を付ける）、削除（完全に消す）、後ろへ／前へずらす（後ろの予定と一緒に X 時間 Y 分移動）ができます。</p>
-          </div></details>
-        </div>
-        <div class="feature-media">
-          <figure class="ph shot"><img src="/assets/img/shots/v2/ja/event-airport.webp" width="720" height="1565" alt="予定の詳細：桃園空港でのチェックイン。やることリストと添付（Web リンク、PDF の電子搭乗券、パスポートの写真）" loading="lazy"></figure>
-        </div>
-      </article>
-      <article class="feature is-flipped">
-        <div>
-          <p class="eyebrow">06 · 移動</p>
-          <h3>予定と予定のあいだの<em>移動時間を自動で計算</em></h3>
-          <p>予定と予定のあいだに移動があります。地図が所要時間を見積もります。</p>
-          <ul class="points"><li><svg class="i"><use href="#i-route"/></svg><span>徒歩・車・自転車・公共交通。所要時間は自動で計算</span></li><li><svg class="i"><use href="#i-bell"/></svg><span>移動が空き時間より長いと、「遅刻」を表示</span></li><li><svg class="i"><use href="#i-train"/></svg><span>便をいくつも登録、旅先ではいちばん近い便をお知らせ</span></li></ul>
-          
-          <details class="more"><summary>くわしく見る</summary><div class="more-body">
-<p>予定と予定のあいだに移動を設定できます。徒歩、車、自転車、公共交通、その他。移動が予定間の空き時間より長いときは、「遅刻」を表示します。</p>
-<p>公共交通は、便を複数あらかじめ入力できます。旅程中は、いまにいちばん近い便を通知します。乗り遅れたときは、次の便に切り替えられます。</p>
-          </div></details>
-        </div>
-        <div class="feature-media">
-          <figure class="ph shot"><img src="/assets/img/shots/v2/ja/leg.webp" width="720" height="1565" alt="移動：3つの便が並び、選んだ便の発車・到着・待ち時間を表示" loading="lazy"></figure>
-        </div>
-      </article>
-      <article class="feature">
-        <div>
-          <p class="eyebrow">07 · 旅の仲間との共同編集・位置の共有</p>
-          <h3>旅の仲間との共同編集と<em>位置の共有</em></h3>
-          <p>旅の仲間と予定・メモ・添付を共同編集できます。旅程中は位置を共有できます。</p>
-          <ul class="points"><li><svg class="i"><use href="#i-users"/></svg><span>招待リンクを送るか、QR コードを読み取って旅程に参加</span></li><li><svg class="i"><use href="#i-pin"/></svg><span>旅の仲間の位置が地図に表示</span></li><li><svg class="i"><use href="#i-eyeoff"/></svg><span>メモ・添付・やること・買い物リストは、旅の仲間に共有するかを選べる</span></li></ul>
-          <details class="more"><summary>くわしく見る</summary><div class="more-body">
-<p>旅の仲間は同じ旅程を一緒に編集できます。旅程中に「現在地を共有」をオンにすると、旅の仲間が地図に表示され、最終更新からの時間も表示されます。位置は、この旅程の旅の仲間にだけ共有され、いつでもオフにできます。</p>
-<p>メモ・添付・やること・買い物リストは、それぞれ旅の仲間に共有するかどうかを設定できます。</p>
-          </div></details>
-        </div>
-        <div class="feature-media">
-          <div class="duo">
-            <figure class="ph shot"><img src="/assets/img/shots/v2/ja/members.webp" width="720" height="1565" alt="旅程の共同編集：共有スイッチ、招待リンクと QR コード、その下に旅の仲間" loading="lazy"></figure>
-            <figure class="ph shot"><img src="/assets/img/shots/v2/ja/map-mates.webp" width="720" height="1565" alt="位置の共有：旅の仲間の位置が地図に表示されます。グレーは 1 時間以上更新がありません" loading="lazy"></figure>
-          </div>
-        </div>
-      </article>
     </div>
   </section>
 
-  <section class="section section-alt" id="glance">
+  <section class="section" id="glance">
     <div class="wrap">
       <article class="feature">
         <div>
-          <p class="eyebrow">App を開かずに</p>
-          <h3>ライブアクティビティと<em>ウィジェット</em></h3>
+          <h3>ライブアクティビティと <em>ウィジェット</em></h3>
           <p>現在の予定、残り時間、次の目的地を表示します。</p>
           <ul class="points"><li><svg class="i"><use href="#i-island"/></svg><span>ライブアクティビティ：ロック画面とダイナミックアイランドで、進行中の予定をいつでも</span></li><li><svg class="i"><use href="#i-bell"/></svg><span>通知：出発前、予定の開始前、やることが残っているときにお知らせ</span></li><li><svg class="i"><use href="#i-widget"/></svg><span>ウィジェット：ホーム画面とロック画面に今日の予定。やることはその場でチェック</span></li></ul>
           <details class="more"><summary>くわしく見る</summary><div class="more-body">
@@ -540,10 +530,9 @@
     </div>
   </section>
 
-  <section class="section" id="tools">
+  <section class="section section-alt" id="tools">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">資料</p>
         <h2>インスピレーション、メモ、<span class="nb">買い物リスト</span></h2>
         <p class="lede">右上の「ツール」に、QR コードのスキャンと為替換算があります。</p>
       </div>
@@ -574,10 +563,9 @@
     </div>
   </section>
 
-  <section class="section section-alt" id="more">
+  <section class="section" id="more">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">連携</p>
         <h2>iPhone の App と <span class="nb">連携</span></h2>
       </div>
       <div class="tools is-two">
@@ -600,11 +588,10 @@
     </div>
   </section>
 
-    <section class="section ann" id="announcements" aria-labelledby="ann-title" hidden>
+    <section class="section section-alt ann" id="announcements" aria-labelledby="ann-title" hidden>
     <div class="wrap">
       <div class="ann-head">
         <div>
-          <p class="eyebrow">お知らせ</p>
           <h2 id="ann-title">最近のお知らせ</h2>
         </div>
         <a class="ann-all" href="/ja/announcements/">すべてのお知らせ<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -617,7 +604,6 @@
     <div class="wrap">
       <div class="rm-head">
         <div class="section-head">
-          <p class="eyebrow">ロードマップ</p>
           <h2 id="rm-title">一枚のデザインから、<span class="nb">次の駅へ</span></h2>
           <p class="lede">終わったこと、進めていること、これからのこと。ぜんぶこの路線の上に。</p>
         </div>
@@ -1034,7 +1020,6 @@
   <section class="section section-alt" id="plans">
     <div class="wrap">
       <div class="section-head plans-head">
-        <p class="eyebrow">料金</p>
         <h2>無料ではじめて、<span class="nb">必要なときにアップグレード</span></h2>
         <p class="lede">無料版と Premium の違いは 6 つです。</p>
       </div>
@@ -1078,7 +1063,6 @@
   <section class="section" id="about">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">この App について</p>
         <h2>つくっている人と、<span class="nb">なぜ作ったのか</span></h2>
       </div>
       <div class="about-grid">

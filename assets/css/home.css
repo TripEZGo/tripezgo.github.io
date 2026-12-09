@@ -1,5 +1,5 @@
 @charset "utf-8";
-@import url("site.css?v=f0e62c2902");
+@import url("site.css?v=fa39c554a9");
 
 /* ==========================================================================
    TripEZGo 首頁（2026-10 改版）
@@ -1139,3 +1139,76 @@ html, body { overflow-x: clip; overscroll-behavior-x: none; }
   .ann-item .chev { grid-column:2; grid-row:1 / span 2; }
 }
 @media (prefers-reduced-motion:reduce) { .ann-item .chev { transition:none; } }
+
+/* ==========================================================================
+   打磨（2026-12-09，使用者裁定「都照建議」）：對照 awesome-design-md 的 Apple、Airbnb DESIGN.md。
+   設計稿：Open Design 專案 tripezgo 的 rd/10-site-polish.html；設計系統寫在 DESIGN.md。
+   1 標題單色：青綠只給按鈕與連結　2 按鈕膠囊＋灰底次按鈕　3 功能區四大列＋2×2 卡片
+   4 區塊只靠白／暖白交替分段，不加細線與外框大卡　另：段落字 --fg-2、拿掉 eyebrow、卡片與按鈕不加陰影
+   ========================================================================== */
+:root { --text-base:17px; --leading-body:1.6; }
+
+/* 1 標題單色 */
+h1, h2, h3 { font-weight:600; }
+.hero h1 em, .feature h2 em, .feature h3 em, .promo h2 em { color:inherit; }
+.feature h2 em, .feature h3 em { display:inline; font-style:normal; }
+.feature h3 em.mix span, .feature h2 em.mix span { color:inherit; }
+.lede, .feature p, .ai-band p, .cap p, .hw-head p:not(.eyebrow), .tool p, .ann-text { color:var(--fg-2); }
+
+/* 2 按鈕：膠囊；次按鈕灰底、不用外框；按下縮一點 */
+.btn { border-radius:var(--radius-pill); }
+.btn-primary:hover { transform:none; }
+.btn-ghost { background:var(--sunken); border-color:transparent; color:var(--fg); }
+.btn-ghost:hover { background:color-mix(in srgb, var(--sunken) 86%, var(--fg)); border-color:transparent; color:var(--fg); }
+.btn:active { transform:scale(.97); }
+
+/* 主視覺：限時活動改成一行文字連結；三個賣點是純文字，不是按鈕 */
+.promo-jump { display:inline-flex; flex-wrap:wrap; gap:0; padding:0; border-radius:0; background:none; box-shadow:none; color:var(--accent-ink); }
+.promo-jump-tag { display:inline; padding:0; background:none; color:inherit; font-size:inherit; font-weight:inherit; }
+.promo-jump-tag::after { content:"："; }
+html[lang^="en"] .promo-jump-tag::after, html[lang^="ko"] .promo-jump-tag::after { content:":"; }
+html[lang^="en"] .promo-jump-tag, html[lang^="ko"] .promo-jump-tag { margin-inline-end:.3em; }
+.promo-jump-go { display:inline-block; margin-inline-start:4px; }
+@media (hover:hover) { .promo-jump:hover { background:none; color:var(--fg); transform:none; } }
+.hero-tags { gap:6px 20px; }
+.hero-tags li { padding:0; border:0; color:var(--muted); }
+
+/* 4 分段：底色交替就是分隔線 */
+.section-alt { border-block:0; }
+.section { padding:clamp(56px, 8vw, 104px) 0; }
+/* 公告沒有內容時整段 hidden：後面的區塊底色對調，交替才不會斷 */
+.ann[hidden] ~ .section:not(.section-alt) { background:var(--surface); }
+.ann[hidden] ~ .section.section-alt { background:var(--page); }
+.ann-feature { box-shadow:none; }
+
+/* AI：拿掉外框大卡片；「即將推出」是標題下的一行字；三條路是細線分隔的列表 */
+.ai-band { background:none; border:0; border-radius:0; padding:0; }
+.section-alt .ai-band { background:none; }
+.ai-band .soon-line { margin:8px 0 0; font-size:var(--text-sm); color:var(--muted); }
+.ai-band .soon-line + p { margin-top:14px; }
+.ai-band .caps.one { gap:0; }
+.ai-band .cap { border:0; border-top:1px solid var(--border); border-radius:0; background:none; padding:14px 0; }
+.ai-band .cap:last-child { border-bottom:1px solid var(--border); }
+
+/* 3 功能區：四大列各自一段 */
+.feature-band .feature { padding:0; }
+.feature h2 { font-size:clamp(26px, 3.6vw, var(--text-3xl)); margin:0 0 14px; }
+@media (min-width:880px) { .feature-band .feature { align-items:center; } .feature-band .feature > div:not(.feature-media) { padding-top:0; } }
+
+/* 3 其餘四項：2×2 卡片，截圖在上 */
+.cards { display:grid; gap:clamp(16px, 2.4vw, 24px); grid-template-columns:minmax(0, 1fr); }
+@media (min-width:780px) { .cards { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.card { background:var(--page); border:1px solid var(--border-soft); border-radius:var(--radius-lg); padding:clamp(18px, 2.4vw, 24px); }
+.card-shot { height:clamp(220px, 24vw, 280px); overflow:hidden; border-radius:calc(var(--radius-lg) - 6px); background:var(--sunken);
+  display:flex; justify-content:center; padding-top:24px; margin-bottom:18px; }
+.card-shot img { width:clamp(150px, 16vw, 200px); height:auto; align-self:flex-start; border-radius:22px;
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--fg) 12%, transparent); }
+.card h3 { font-size:var(--text-xl); margin:0 0 6px; }
+.card h3 em { font-style:normal; color:inherit; }
+.card h3 em.mix span { color:inherit; }
+.card > p { margin:0; color:var(--fg-2); }
+.card .points li { font-size:var(--text-sm); }
+.cards + .hw-block { margin-top:clamp(48px, 7vw, 88px); }
+.hw-head h3 { font-weight:600; }
+/* 日文標題照詞組斷行（「予定に追／加」這種斷法不要）；不支援的瀏覽器照舊 */
+html[lang^="ja"] h1, html[lang^="ja"] h2, html[lang^="ja"] h3 { word-break:auto-phrase; }

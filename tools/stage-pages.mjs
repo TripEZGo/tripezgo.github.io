@@ -26,7 +26,7 @@ export const PUBLISH = [
 ];
 /** 刻意不發佈：開發用或專案文件。`.git`、`node_modules` 等工具產物不用列，下面的 IGNORED 直接略過。 */
 export const KEEP_OUT = [
-  '.github', '.gitignore', '.obsidian', '_posts', 'CONTEXT.md', 'README.md', 'package-lock.json', 'package.json',
+  '.github', '.gitignore', '.obsidian', '_posts', 'CONTEXT.md', 'DESIGN.md', 'README.md', 'package-lock.json', 'package.json',
   'playwright.config.mjs', 'tests', 'tools',
 ];
 /** share-styles/ 只發佈 App 要下載的東西：manifest.json 與各風格資料夾裡的模板。

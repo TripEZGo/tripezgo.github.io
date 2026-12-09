@@ -13,7 +13,8 @@
   --surface: #fbf8f4;
   --sunken:  #f3ede5;
   --fg:      #241d17;
-  --muted:   #7c6f63;
+  --fg-2:    #4a4038;   /* 段落字：墨色淡一階（APCA Lc 93，2026-12-09） */
+  --muted:   #6b5f54;   /* 次要字：#7c6f63 → 加深，暖白底上 Lc 77（2026-12-09） */
   --border:      #dbd5cd;
   --border-soft: color-mix(in srgb, var(--border) 55%, var(--bg));
 
@@ -57,7 +58,8 @@
     --surface: #221c17;
     --sunken:  #2b241e;
     --fg:      #f3ede5;
-    --muted:   #a2958a;
+    --fg-2:    #d9d0c6;
+    --muted:   #c4b8ac;   /* #a2958a 只有 Lc 45，提亮到 Lc 64（2026-12-09） */
     --border:  #382f27;
 
     --accent:     #5cc6c3;

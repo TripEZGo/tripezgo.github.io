@@ -322,7 +322,7 @@ T = {
   '從其他 App 分享進來': ('Share in from other apps', 'ほかの App から共有', '다른 앱에서 공유해 가져오기'),
   # 02 靈感（1.4.0；原「整合 › 從其他 App 分享進來」併進來。用詞照 App 字串表：Inspiration／インスピレーション／영감、未關聯 Not added／未関連／미연결、新增關聯 Add to…／関連を追加／연결 추가）
   '03 · 靈感': ('03 · Inspiration', '03 · インスピレーション', '03 · 영감'),
-  '從其他 App 分享進': ('Share from other apps to', '他の App からの共有先は', '다른 앱에서 공유하는 곳은'),
+  '從其他 App 分享進': ('Share from other apps to ', '他の App からの共有先は', '다른 앱에서 공유하는 곳은 '),
   '靈感': ('inspiration', 'インスピレーション', '영감'),
   
   'Safari、地圖、社群、相簿分享進來，可直接排成行程。': ('Share from Safari, Maps, social apps and Photos. Turn any item into an event.', 'Safari・地図・SNS・写真から共有して、そのまま予定にできます。', 'Safari, 지도, SNS, 사진에서 공유하면 바로 일정으로 만들 수 있어요.'),
@@ -640,6 +640,7 @@ T = {
   # 公告（使用者 2026-10-26；內容在 assets/data/announcements.json，這裡是區塊的固定字；用詞照 App 的 Scripts/i18n/maps）
   '公告': ('Announcements', 'お知らせ', '공지'),
   '最近的公告': ('Latest announcements', '最近のお知らせ', '최근 공지'),
+  '還有這些': ('And more', 'ほかにも', '그 밖에도'),   # 功能區 2×2 卡片的標題（2026-12-09 打磨）
   '所有公告': ('All announcements', 'すべてのお知らせ', '모든 공지'),
   # 限時活動（assets/js/promo.js 放會變的字與 26 則文案；這裡是頁面上固定的字）
   '限時活動': ('Limited-time offer', '期間限定', '기간 한정'),
