@@ -24,20 +24,20 @@
 <meta property="og:description" content="TripEZGo 是 iPhone、iPad 上的旅行规划 App：日历排行程，时间轴排路程，旅伴共编。票券和待办加在行程上。无需注册、离线可用，免费下载。">
 <meta property="og:url" content="https://tripezgo.com/zh-cn/">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:locale:alternate" content="zh_TW">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="ja_JP">
 <meta property="og:locale:alternate" content="ko_KR">
-<meta property="og:image" content="https://tripezgo.com/assets/img/og-zh-cn.png">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:image" content="https://tripezgo.com/assets/img/og-zh.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TripEZGo：行程、路程、地图和旅伴共编">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TripEZGo — 旅行规划 App｜日历排行程、旅伴共编">
 <meta name="twitter:description" content="TripEZGo 是 iPhone、iPad 上的旅行规划 App：日历排行程，时间轴排路程，旅伴共编。票券和待办加在行程上。无需注册、离线可用，免费下载。">
-<meta name="twitter:image" content="https://tripezgo.com/assets/img/og-zh-cn.png">
+<meta name="twitter:image" content="https://tripezgo.com/assets/img/og-zh.png">
 <link rel="stylesheet" href="/assets/css/home.css?v=8883406fdc">
-<link rel="stylesheet" href="/assets/css/redesign.css?v=6c170a7784">
+<link rel="stylesheet" href="/assets/css/redesign.css?v=a30478d272">
 <script type="module" src="/assets/js/home.js?v=a6a596b68d"></script>
 <script type="module" src="/assets/js/promo.js?v=e27c91c38d"></script>
 <script type="application/ld+json">
@@ -49,7 +49,7 @@
   "operatingSystem": "iOS, iPadOS",
   "downloadUrl": "https://apps.apple.com/app/id6801536372",
   "description": "TripEZGo 是 iPhone、iPad 上的旅行规划 App：日历排行程，时间轴排路程，旅伴共编。票券和待办加在行程上。无需注册、离线可用，免费下载。",
-  "url": "https://tripezgo.com/zh-cn/",
+  "url": "https://tripezgo.com/",
   "inLanguage": [
     "zh-Hant",
     "en",
@@ -62,7 +62,7 @@
     "price": "0",
     "priceCurrency": "TWD"
   },
-  "image": "https://tripezgo.com/assets/img/og-zh-cn.png",
+  "image": "https://tripezgo.com/assets/img/og-zh.png",
   "author": {
     "@type": "Person",
     "name": "Harry Li (ZhgChg Li)",
@@ -70,51 +70,6 @@
   }
 }
 </script>
-<!-- embed:start — tools/embed.mjs 產生，不要手改 -->
-<script>
-(function () {
-  if (!/[?&]mode=embed(?:&|$)/.test(location.search)) return;
-  var d = document.documentElement;
-  d.classList.add('embed');
-  var robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex';
-  document.head.appendChild(robots);
-  // 同站連結補 mode=embed；只有 # 的錨點、外站、mailto 不動
-  function tag(a) {
-    var raw = a.getAttribute('href');
-    if (!raw || raw.charAt(0) === '#') return;
-    var u; try { u = new URL(raw, location.href); } catch (e) { return; }
-    if (u.origin !== location.origin || u.searchParams.get('mode') === 'embed') return;
-    u.searchParams.set('mode', 'embed');
-    a.setAttribute('href', u.pathname + u.search + u.hash);
-  }
-  function all() { Array.prototype.forEach.call(document.querySelectorAll('a[href]'), tag); }
-  document.addEventListener('DOMContentLoaded', all);
-  // 之後才由程式加進來的連結：點下去那一刻再補
-  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a) tag(a); }, true);
-})();
-</script>
-<style>
-  html.embed .site-header, html.embed .skip-link, html.embed .hero, html.embed .site-footer, html.embed .fab-dl,
-  html.embed .plans-cta, html.embed .nav-menu, html.embed .fab-qr, html.embed a[href*="apps.apple.com"],
-  html.embed .promo, html.embed .promo-jump { display: none !important; }
-  html.embed { scroll-padding-top: 16px; }
-  /* viewport-fit=cover 的頁（聯絡我們）在 App 的 WebView 裡會鋪到導覽列與分頁列底下；平常頁首替它讓位，
-     embed 藏掉頁首後就要自己讓出安全區域。沒有 cover 的頁 env() 是 0，不受影響。 */
-  html.embed body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  html.embed .hero + .section { padding-top: clamp(24px, 4vw, 40px); }
-  html.embed .legal { padding-top: clamp(24px, 4vw, 40px); }
-  /* 首頁的章節定位按鈕（使用者 2026-10-13）：頁首只留同頁錨點（隱私／功能／方案／關於），做成置頂的一排膠囊；
-     只有首頁的導覽是 # 開頭，隱私、條款、聯絡頁的頁首照舊整個藏掉。 */
-  html.embed .site-header:has(.site-nav > a[href^="#"]) { display: block !important; }
-  html.embed:has(.site-nav > a[href^="#"]) { scroll-padding-top: 64px; }
-  html.embed .site-header .brand, html.embed .site-header .lang-menu { display: none; }
-  html.embed .site-header .wrap { min-height: 52px; justify-content: center; }
-  html.embed .site-nav { margin-inline: auto; justify-content: safe center; gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 8px 0; }
-  html.embed .site-nav::-webkit-scrollbar { display: none; }
-  html.embed .site-nav > a.hide-sm { display: inline-block; padding: 5px 9px; font-size: var(--text-xs); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--fg); }
-  html.embed .site-nav > a.hide-sm:hover, html.embed .site-nav > a.hide-sm:active { border-color: var(--accent); color: var(--accent-ink); }
-</style>
-<!-- embed:end -->
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1060,6 +1015,18 @@
       </div>
     </div>
   </section>
+
+    <template id="faq">
+        <details class="faq-q"><summary>TripEZGo 是什么？</summary><p>TripEZGo 是 iPhone、iPad 上的旅行规划 App。用日历排行程、时间轴排路程、地图看每天要去的地方，也能和旅伴一起编辑同一趟旅程。</p></details>
+        <details class="faq-q"><summary>TripEZGo 要付费吗？</summary><p>免费下载，排行程、地图、旅伴共编都免费。Premium 去掉数量限制与广告，再加上实时活动与日历集成。</p></details>
+        <details class="faq-q"><summary>需要注册账号吗？</summary><p>不用。打开 App 就能开始排行程，不需要账号，也不用登录。</p></details>
+        <details class="faq-q"><summary>我的旅程数据存在哪里？</summary><p>只存在你的设备与你的 iCloud。TripEZGo 没有自己的服务器，看不到你的旅程。</p></details>
+        <details class="faq-q"><summary>没有网络也能用吗？</summary><p>可以。没有网络时能查看与编辑所有数据，连上网络后再同步。</p></details>
+        <details class="faq-q"><summary>可以和旅伴一起排行程吗？</summary><p>可以。发邀请链接或扫二维码加入旅程，大家编辑同一趟旅程，通过 iCloud 实时同步，也能看到彼此的位置。</p></details>
+        <details class="faq-q"><summary>可以用 AI 排行程吗？</summary><p>1.11.0 即将推出 AI 行程规划，完全免费。可以用 Apple Private Cloud Compute、TripEZGo MCP，或你自己的 API 密钥（Claude、OpenAI、Gemini）。</p></details>
+        <details class="faq-q"><summary>支持哪些语言？</summary><p>繁体中文、简体中文、英文、日文和韩文。</p></details>
+  </template>
+  <script type="application/ld+json" id="faq-ld">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "TripEZGo 是什么？", "acceptedAnswer": {"@type": "Answer", "text": "TripEZGo 是 iPhone、iPad 上的旅行规划 App。用日历排行程、时间轴排路程、地图看每天要去的地方，也能和旅伴一起编辑同一趟旅程。"}}, {"@type": "Question", "name": "TripEZGo 要付费吗？", "acceptedAnswer": {"@type": "Answer", "text": "免费下载，排行程、地图、旅伴共编都免费。Premium 去掉数量限制与广告，再加上实时活动与日历集成。"}}, {"@type": "Question", "name": "需要注册账号吗？", "acceptedAnswer": {"@type": "Answer", "text": "不用。打开 App 就能开始排行程，不需要账号，也不用登录。"}}, {"@type": "Question", "name": "我的旅程数据存在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "只存在你的设备与你的 iCloud。TripEZGo 没有自己的服务器，看不到你的旅程。"}}, {"@type": "Question", "name": "没有网络也能用吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。没有网络时能查看与编辑所有数据，连上网络后再同步。"}}, {"@type": "Question", "name": "可以和旅伴一起排行程吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。发邀请链接或扫二维码加入旅程，大家编辑同一趟旅程，通过 iCloud 实时同步，也能看到彼此的位置。"}}, {"@type": "Question", "name": "可以用 AI 排行程吗？", "acceptedAnswer": {"@type": "Answer", "text": "1.11.0 即将推出 AI 行程规划，完全免费。可以用 Apple Private Cloud Compute、TripEZGo MCP，或你自己的 API 密钥（Claude、OpenAI、Gemini）。"}}, {"@type": "Question", "name": "支持哪些语言？", "acceptedAnswer": {"@type": "Answer", "text": "繁体中文、简体中文、英文、日文和韩文。"}}]}</script>
 
   <section class="section" id="about">
     <div class="wrap">

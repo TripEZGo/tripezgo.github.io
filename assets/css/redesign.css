@@ -473,3 +473,4 @@ details.more + .more-link { margin-top:16px !important; }
 
 /* 深色底的區塊（隱私區淺色模式也是深底）：展開介紹裡的粗體小標跟著段落的字色走，不吃 home.css 的 var(--fg)（深字疊深底看不到；使用者 2026-12-11） */
 .more-body b { color:inherit; }
+

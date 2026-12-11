@@ -37,7 +37,7 @@
 <meta name="twitter:description" content="Travel planner app for iPhone and iPad. Plan events on a calendar and legs on a timeline, and co-edit with companions. Add tickets and to-dos to events. No sign-up, works offline, free to download.">
 <meta name="twitter:image" content="https://tripezgo.com/assets/img/og-en.png">
 <link rel="stylesheet" href="/assets/css/home.css?v=8883406fdc">
-<link rel="stylesheet" href="/assets/css/redesign.css?v=6c170a7784">
+<link rel="stylesheet" href="/assets/css/redesign.css?v=a30478d272">
 <script type="module" src="/assets/js/home.js?v=a6a596b68d"></script>
 <script type="module" src="/assets/js/promo.js?v=e27c91c38d"></script>
 <script type="application/ld+json">
@@ -70,51 +70,6 @@
   }
 }
 </script>
-<!-- embed:start — tools/embed.mjs 產生，不要手改 -->
-<script>
-(function () {
-  if (!/[?&]mode=embed(?:&|$)/.test(location.search)) return;
-  var d = document.documentElement;
-  d.classList.add('embed');
-  var robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex';
-  document.head.appendChild(robots);
-  // 同站連結補 mode=embed；只有 # 的錨點、外站、mailto 不動
-  function tag(a) {
-    var raw = a.getAttribute('href');
-    if (!raw || raw.charAt(0) === '#') return;
-    var u; try { u = new URL(raw, location.href); } catch (e) { return; }
-    if (u.origin !== location.origin || u.searchParams.get('mode') === 'embed') return;
-    u.searchParams.set('mode', 'embed');
-    a.setAttribute('href', u.pathname + u.search + u.hash);
-  }
-  function all() { Array.prototype.forEach.call(document.querySelectorAll('a[href]'), tag); }
-  document.addEventListener('DOMContentLoaded', all);
-  // 之後才由程式加進來的連結：點下去那一刻再補
-  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a) tag(a); }, true);
-})();
-</script>
-<style>
-  html.embed .site-header, html.embed .skip-link, html.embed .hero, html.embed .site-footer, html.embed .fab-dl,
-  html.embed .plans-cta, html.embed .nav-menu, html.embed .fab-qr, html.embed a[href*="apps.apple.com"],
-  html.embed .promo, html.embed .promo-jump { display: none !important; }
-  html.embed { scroll-padding-top: 16px; }
-  /* viewport-fit=cover 的頁（聯絡我們）在 App 的 WebView 裡會鋪到導覽列與分頁列底下；平常頁首替它讓位，
-     embed 藏掉頁首後就要自己讓出安全區域。沒有 cover 的頁 env() 是 0，不受影響。 */
-  html.embed body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  html.embed .hero + .section { padding-top: clamp(24px, 4vw, 40px); }
-  html.embed .legal { padding-top: clamp(24px, 4vw, 40px); }
-  /* 首頁的章節定位按鈕（使用者 2026-10-13）：頁首只留同頁錨點（隱私／功能／方案／關於），做成置頂的一排膠囊；
-     只有首頁的導覽是 # 開頭，隱私、條款、聯絡頁的頁首照舊整個藏掉。 */
-  html.embed .site-header:has(.site-nav > a[href^="#"]) { display: block !important; }
-  html.embed:has(.site-nav > a[href^="#"]) { scroll-padding-top: 64px; }
-  html.embed .site-header .brand, html.embed .site-header .lang-menu { display: none; }
-  html.embed .site-header .wrap { min-height: 52px; justify-content: center; }
-  html.embed .site-nav { margin-inline: auto; justify-content: safe center; gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 8px 0; }
-  html.embed .site-nav::-webkit-scrollbar { display: none; }
-  html.embed .site-nav > a.hide-sm { display: inline-block; padding: 5px 9px; font-size: var(--text-xs); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--fg); }
-  html.embed .site-nav > a.hide-sm:hover, html.embed .site-nav > a.hide-sm:active { border-color: var(--accent); color: var(--accent-ink); }
-</style>
-<!-- embed:end -->
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1060,6 +1015,18 @@
       </div>
     </div>
   </section>
+
+    <template id="faq">
+        <details class="faq-q"><summary>What is TripEZGo?</summary><p>TripEZGo is a trip planning app for iPhone and iPad. Plan events on a calendar, travel time on a timeline and each day’s places on a map, and co-edit the same trip with your companions.</p></details>
+        <details class="faq-q"><summary>Is TripEZGo free?</summary><p>It’s free to download, and planning, maps and co-editing are free. Premium removes the limits and ads, and adds Live Activities and calendar integration.</p></details>
+        <details class="faq-q"><summary>Do I need an account?</summary><p>No. Open the app and start planning. There’s no account and no sign-in.</p></details>
+        <details class="faq-q"><summary>Where is my trip data stored?</summary><p>Only on your devices and in your iCloud. TripEZGo has no servers of its own and can’t see your trips.</p></details>
+        <details class="faq-q"><summary>Does it work offline?</summary><p>Yes. You can view and edit everything without a connection, and it syncs when you’re back online.</p></details>
+        <details class="faq-q"><summary>Can I plan with my companions?</summary><p>Yes. Send an invite link or scan a QR code to join. Everyone edits the same trip, synced live through iCloud, and you can see each other’s location.</p></details>
+        <details class="faq-q"><summary>Can AI plan my trip?</summary><p>AI trip planning is coming in 1.11.0, completely free. Use Apple Private Cloud Compute, TripEZGo MCP or your own API key (Claude, OpenAI, Gemini).</p></details>
+        <details class="faq-q"><summary>Which languages are supported?</summary><p>Traditional Chinese, Simplified Chinese, English, Japanese and Korean.</p></details>
+  </template>
+  <script type="application/ld+json" id="faq-ld">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is TripEZGo?", "acceptedAnswer": {"@type": "Answer", "text": "TripEZGo is a trip planning app for iPhone and iPad. Plan events on a calendar, travel time on a timeline and each day’s places on a map, and co-edit the same trip with your companions."}}, {"@type": "Question", "name": "Is TripEZGo free?", "acceptedAnswer": {"@type": "Answer", "text": "It’s free to download, and planning, maps and co-editing are free. Premium removes the limits and ads, and adds Live Activities and calendar integration."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. Open the app and start planning. There’s no account and no sign-in."}}, {"@type": "Question", "name": "Where is my trip data stored?", "acceptedAnswer": {"@type": "Answer", "text": "Only on your devices and in your iCloud. TripEZGo has no servers of its own and can’t see your trips."}}, {"@type": "Question", "name": "Does it work offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can view and edit everything without a connection, and it syncs when you’re back online."}}, {"@type": "Question", "name": "Can I plan with my companions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Send an invite link or scan a QR code to join. Everyone edits the same trip, synced live through iCloud, and you can see each other’s location."}}, {"@type": "Question", "name": "Can AI plan my trip?", "acceptedAnswer": {"@type": "Answer", "text": "AI trip planning is coming in 1.11.0, completely free. Use Apple Private Cloud Compute, TripEZGo MCP or your own API key (Claude, OpenAI, Gemini)."}}, {"@type": "Question", "name": "Which languages are supported?", "acceptedAnswer": {"@type": "Answer", "text": "Traditional Chinese, Simplified Chinese, English, Japanese and Korean."}}]}</script>
 
   <section class="section" id="about">
     <div class="wrap">

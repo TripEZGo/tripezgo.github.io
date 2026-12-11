@@ -37,7 +37,7 @@
 <meta name="twitter:description" content="iPhone·iPad 여행 플래너 앱. 캘린더로 일정을 짜고 타임라인으로 이동을 짜며, 동행과 공동 편집합니다. 승차권과 할 일은 일정에 추가. 회원가입 없이 오프라인에서 사용, 무료 다운로드.">
 <meta name="twitter:image" content="https://tripezgo.com/assets/img/og-ko.png">
 <link rel="stylesheet" href="/assets/css/home.css?v=8883406fdc">
-<link rel="stylesheet" href="/assets/css/redesign.css?v=6c170a7784">
+<link rel="stylesheet" href="/assets/css/redesign.css?v=a30478d272">
 <script type="module" src="/assets/js/home.js?v=a6a596b68d"></script>
 <script type="module" src="/assets/js/promo.js?v=e27c91c38d"></script>
 <script type="application/ld+json">
@@ -70,51 +70,6 @@
   }
 }
 </script>
-<!-- embed:start — tools/embed.mjs 產生，不要手改 -->
-<script>
-(function () {
-  if (!/[?&]mode=embed(?:&|$)/.test(location.search)) return;
-  var d = document.documentElement;
-  d.classList.add('embed');
-  var robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex';
-  document.head.appendChild(robots);
-  // 同站連結補 mode=embed；只有 # 的錨點、外站、mailto 不動
-  function tag(a) {
-    var raw = a.getAttribute('href');
-    if (!raw || raw.charAt(0) === '#') return;
-    var u; try { u = new URL(raw, location.href); } catch (e) { return; }
-    if (u.origin !== location.origin || u.searchParams.get('mode') === 'embed') return;
-    u.searchParams.set('mode', 'embed');
-    a.setAttribute('href', u.pathname + u.search + u.hash);
-  }
-  function all() { Array.prototype.forEach.call(document.querySelectorAll('a[href]'), tag); }
-  document.addEventListener('DOMContentLoaded', all);
-  // 之後才由程式加進來的連結：點下去那一刻再補
-  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a) tag(a); }, true);
-})();
-</script>
-<style>
-  html.embed .site-header, html.embed .skip-link, html.embed .hero, html.embed .site-footer, html.embed .fab-dl,
-  html.embed .plans-cta, html.embed .nav-menu, html.embed .fab-qr, html.embed a[href*="apps.apple.com"],
-  html.embed .promo, html.embed .promo-jump { display: none !important; }
-  html.embed { scroll-padding-top: 16px; }
-  /* viewport-fit=cover 的頁（聯絡我們）在 App 的 WebView 裡會鋪到導覽列與分頁列底下；平常頁首替它讓位，
-     embed 藏掉頁首後就要自己讓出安全區域。沒有 cover 的頁 env() 是 0，不受影響。 */
-  html.embed body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  html.embed .hero + .section { padding-top: clamp(24px, 4vw, 40px); }
-  html.embed .legal { padding-top: clamp(24px, 4vw, 40px); }
-  /* 首頁的章節定位按鈕（使用者 2026-10-13）：頁首只留同頁錨點（隱私／功能／方案／關於），做成置頂的一排膠囊；
-     只有首頁的導覽是 # 開頭，隱私、條款、聯絡頁的頁首照舊整個藏掉。 */
-  html.embed .site-header:has(.site-nav > a[href^="#"]) { display: block !important; }
-  html.embed:has(.site-nav > a[href^="#"]) { scroll-padding-top: 64px; }
-  html.embed .site-header .brand, html.embed .site-header .lang-menu { display: none; }
-  html.embed .site-header .wrap { min-height: 52px; justify-content: center; }
-  html.embed .site-nav { margin-inline: auto; justify-content: safe center; gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 8px 0; }
-  html.embed .site-nav::-webkit-scrollbar { display: none; }
-  html.embed .site-nav > a.hide-sm { display: inline-block; padding: 5px 9px; font-size: var(--text-xs); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--fg); }
-  html.embed .site-nav > a.hide-sm:hover, html.embed .site-nav > a.hide-sm:active { border-color: var(--accent); color: var(--accent-ink); }
-</style>
-<!-- embed:end -->
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1060,6 +1015,18 @@
       </div>
     </div>
   </section>
+
+    <template id="faq">
+        <details class="faq-q"><summary>TripEZGo는 어떤 앱인가요?</summary><p>TripEZGo는 iPhone·iPad용 여행 계획 앱입니다. 일정은 캘린더로, 이동은 타임라인으로, 매일 갈 곳은 지도로 짜고, 동행과 같은 여행을 공동 편집할 수 있습니다.</p></details>
+        <details class="faq-q"><summary>TripEZGo는 무료인가요?</summary><p>무료로 다운로드할 수 있고 일정 짜기, 지도, 공동 편집은 무료입니다. Premium은 개수 제한과 광고를 없애고 라이브 액티비티와 캘린더 연동을 더합니다.</p></details>
+        <details class="faq-q"><summary>계정이 필요한가요?</summary><p>필요 없습니다. 앱을 열면 바로 일정을 짤 수 있고, 계정도 로그인도 없습니다.</p></details>
+        <details class="faq-q"><summary>여행 데이터는 어디에 저장되나요?</summary><p>내 기기와 내 iCloud에만 저장됩니다. TripEZGo는 자체 서버가 없어 여행 내용을 볼 수 없습니다.</p></details>
+        <details class="faq-q"><summary>인터넷 없이도 쓸 수 있나요?</summary><p>네. 인터넷이 없어도 모든 데이터를 보고 편집할 수 있고, 다시 연결되면 동기화됩니다.</p></details>
+        <details class="faq-q"><summary>동행과 함께 일정을 짤 수 있나요?</summary><p>네. 초대 링크를 보내거나 QR 코드를 스캔해 여행에 참여합니다. 모두가 같은 여행을 편집하고 iCloud로 실시간 동기화되며 서로의 위치도 볼 수 있습니다.</p></details>
+        <details class="faq-q"><summary>AI로 일정을 짤 수 있나요?</summary><p>1.11.0에서 AI 일정 짜기가 출시될 예정이며 완전 무료입니다. Apple Private Cloud Compute, TripEZGo MCP 또는 내 API 키(Claude, OpenAI, Gemini)를 사용할 수 있습니다.</p></details>
+        <details class="faq-q"><summary>어떤 언어를 지원하나요?</summary><p>중국어 번체, 중국어 간체, 영어, 일본어, 한국어를 지원합니다.</p></details>
+  </template>
+  <script type="application/ld+json" id="faq-ld">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "TripEZGo는 어떤 앱인가요?", "acceptedAnswer": {"@type": "Answer", "text": "TripEZGo는 iPhone·iPad용 여행 계획 앱입니다. 일정은 캘린더로, 이동은 타임라인으로, 매일 갈 곳은 지도로 짜고, 동행과 같은 여행을 공동 편집할 수 있습니다."}}, {"@type": "Question", "name": "TripEZGo는 무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "무료로 다운로드할 수 있고 일정 짜기, 지도, 공동 편집은 무료입니다. Premium은 개수 제한과 광고를 없애고 라이브 액티비티와 캘린더 연동을 더합니다."}}, {"@type": "Question", "name": "계정이 필요한가요?", "acceptedAnswer": {"@type": "Answer", "text": "필요 없습니다. 앱을 열면 바로 일정을 짤 수 있고, 계정도 로그인도 없습니다."}}, {"@type": "Question", "name": "여행 데이터는 어디에 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "내 기기와 내 iCloud에만 저장됩니다. TripEZGo는 자체 서버가 없어 여행 내용을 볼 수 없습니다."}}, {"@type": "Question", "name": "인터넷 없이도 쓸 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 인터넷이 없어도 모든 데이터를 보고 편집할 수 있고, 다시 연결되면 동기화됩니다."}}, {"@type": "Question", "name": "동행과 함께 일정을 짤 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 초대 링크를 보내거나 QR 코드를 스캔해 여행에 참여합니다. 모두가 같은 여행을 편집하고 iCloud로 실시간 동기화되며 서로의 위치도 볼 수 있습니다."}}, {"@type": "Question", "name": "AI로 일정을 짤 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "1.11.0에서 AI 일정 짜기가 출시될 예정이며 완전 무료입니다. Apple Private Cloud Compute, TripEZGo MCP 또는 내 API 키(Claude, OpenAI, Gemini)를 사용할 수 있습니다."}}, {"@type": "Question", "name": "어떤 언어를 지원하나요?", "acceptedAnswer": {"@type": "Answer", "text": "중국어 번체, 중국어 간체, 영어, 일본어, 한국어를 지원합니다."}}]}</script>
 
   <section class="section" id="about">
     <div class="wrap">

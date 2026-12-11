@@ -37,7 +37,7 @@
 <meta name="twitter:description" content="TripEZGo 是 iPhone、iPad 的旅行規劃 App：行事曆排行程，時間軸排路程，旅伴共編。票券與待辦加在行程上。免註冊、離線可用、免費下載。">
 <meta name="twitter:image" content="https://tripezgo.com/assets/img/og-zh.png">
 <link rel="stylesheet" href="/assets/css/home.css?v=8883406fdc">
-<link rel="stylesheet" href="/assets/css/redesign.css?v=6c170a7784">
+<link rel="stylesheet" href="/assets/css/redesign.css?v=a30478d272">
 <script type="module" src="/assets/js/home.js?v=a6a596b68d"></script>
 <script type="module" src="/assets/js/promo.js?v=e27c91c38d"></script>
 <script type="application/ld+json">
@@ -1076,6 +1076,20 @@
       </div>
     </div>
   </section>
+
+  <!-- 常見問題（AEO，使用者 2026-12-11「只給 AI 爬蟲看，不用給使用者看」）：放在 <template>，瀏覽器不畫、HTML 原始碼裡讀得到；
+       FAQPage JSON-LD 由 tools/home-i18n.py 從這些 <details> 產生，五語跟著翻 -->
+  <template id="faq">
+        <details class="faq-q"><summary>TripEZGo 是什麼？</summary><p>TripEZGo 是 iPhone、iPad 上的旅行規劃 App。用行事曆排行程、時間軸排路程、地圖看每天要去的地方，也能和旅伴一起編輯同一趟旅程。</p></details>
+        <details class="faq-q"><summary>TripEZGo 要付費嗎？</summary><p>免費下載，排行程、地圖、旅伴共編都免費。Premium 拿掉數量限制與廣告，再加上即時動態與行事曆整合。</p></details>
+        <details class="faq-q"><summary>需要註冊帳號嗎？</summary><p>不用。打開 App 就能開始排行程，不需要帳號，也不用登入。</p></details>
+        <details class="faq-q"><summary>我的旅程資料存在哪裡？</summary><p>只存在你的裝置與你的 iCloud。TripEZGo 沒有自己的伺服器，看不到你的旅程。</p></details>
+        <details class="faq-q"><summary>沒有網路也能用嗎？</summary><p>可以。沒有網路時能查看與編輯所有資料，連上網路後再同步。</p></details>
+        <details class="faq-q"><summary>可以和旅伴一起排行程嗎？</summary><p>可以。傳邀請連結或掃 QR Code 加入旅程，大家編輯同一趟旅程，透過 iCloud 即時同步，也能看到彼此的位置。</p></details>
+        <details class="faq-q"><summary>可以用 AI 排行程嗎？</summary><p>1.11.0 即將推出 AI 行程規劃，完全免費。可以用 Apple Private Cloud Compute、TripEZGo MCP，或你自己的 API 金鑰（Claude、OpenAI、Gemini）。</p></details>
+        <details class="faq-q"><summary>支援哪些語言？</summary><p>繁體中文、簡體中文、英文、日文與韓文。</p></details>
+  </template>
+  <script type="application/ld+json" id="faq-ld">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "TripEZGo 是什麼？", "acceptedAnswer": {"@type": "Answer", "text": "TripEZGo 是 iPhone、iPad 上的旅行規劃 App。用行事曆排行程、時間軸排路程、地圖看每天要去的地方，也能和旅伴一起編輯同一趟旅程。"}}, {"@type": "Question", "name": "TripEZGo 要付費嗎？", "acceptedAnswer": {"@type": "Answer", "text": "免費下載，排行程、地圖、旅伴共編都免費。Premium 拿掉數量限制與廣告，再加上即時動態與行事曆整合。"}}, {"@type": "Question", "name": "需要註冊帳號嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不用。打開 App 就能開始排行程，不需要帳號，也不用登入。"}}, {"@type": "Question", "name": "我的旅程資料存在哪裡？", "acceptedAnswer": {"@type": "Answer", "text": "只存在你的裝置與你的 iCloud。TripEZGo 沒有自己的伺服器，看不到你的旅程。"}}, {"@type": "Question", "name": "沒有網路也能用嗎？", "acceptedAnswer": {"@type": "Answer", "text": "可以。沒有網路時能查看與編輯所有資料，連上網路後再同步。"}}, {"@type": "Question", "name": "可以和旅伴一起排行程嗎？", "acceptedAnswer": {"@type": "Answer", "text": "可以。傳邀請連結或掃 QR Code 加入旅程，大家編輯同一趟旅程，透過 iCloud 即時同步，也能看到彼此的位置。"}}, {"@type": "Question", "name": "可以用 AI 排行程嗎？", "acceptedAnswer": {"@type": "Answer", "text": "1.11.0 即將推出 AI 行程規劃，完全免費。可以用 Apple Private Cloud Compute、TripEZGo MCP，或你自己的 API 金鑰（Claude、OpenAI、Gemini）。"}}, {"@type": "Question", "name": "支援哪些語言？", "acceptedAnswer": {"@type": "Answer", "text": "繁體中文、簡體中文、英文、日文與韓文。"}}]}</script>
 
   <section class="section" id="about">
     <div class="wrap">

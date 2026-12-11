@@ -18,6 +18,22 @@ import json, os, re, sys
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 SRC = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 
+# 常見問題（AEO，使用者 2026-12-11）：FAQPage 的 JSON-LD 不手寫，從畫面上的 <details class="faq-q"> 產生——
+# 母版與各語言都一樣，問答翻好之後再產，結構化資料永遠跟看得到的字一致。
+FAQ_LD = re.compile(r'<script type="application/ld\+json" id="faq-ld">.*?</script>', re.S)
+def faq_ld(body):
+    qa = re.findall(r'<details class="faq-q"><summary>(.*?)</summary><p>(.*?)</p></details>', body, re.S)
+    plain = lambda t: re.sub(r'<[^>]+>', '', t).strip()
+    data = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': plain(q), 'acceptedAnswer': {'@type': 'Answer', 'text': plain(a)}} for q, a in qa]}
+    return '<script type="application/ld+json" id="faq-ld">' + json.dumps(data, ensure_ascii=False) + '</script>'
+_m = FAQ_LD.search(SRC)
+if _m:
+    _new = faq_ld(SRC)
+    if _m.group(0) != _new:
+        SRC = SRC[:_m.start()] + _new + SRC[_m.end():]
+        open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(SRC)
+
 # 開發故事的文章連結：zhgchg.li 每篇都有英日版（文章頁的 hreflang），英日首頁連到同語言那一篇；
 # 沒有韓文版，韓文首頁連到英文那一篇
 POSTS = {
@@ -635,6 +651,23 @@ T = {
   'tokens 消耗': ('tokens used', 'トークン消費', '토큰 사용'),
   '輸出 2.20 億・快取讀取 1,036 億': ('220M output · 103.6B cache reads', '出力 2.20 億・キャッシュ読み取り 1,036 億', '출력 2.20억 · 캐시 읽기 1,036억'),
   '份 ADR': ('ADRs', '件の ADR', '건의 ADR'),
+  # 常見問題（AEO）
+  'TripEZGo 是什麼？': ('What is TripEZGo?', 'TripEZGo とは？', 'TripEZGo는 어떤 앱인가요?'),
+  'TripEZGo 是 iPhone、iPad 上的旅行規劃 App。用行事曆排行程、時間軸排路程、地圖看每天要去的地方，也能和旅伴一起編輯同一趟旅程。': ('TripEZGo is a trip planning app for iPhone and iPad. Plan events on a calendar, travel time on a timeline and each day’s places on a map, and co-edit the same trip with your companions.', 'TripEZGo は iPhone・iPad 向けの旅行計画アプリです。予定はカレンダー、移動はタイムライン、毎日の行き先はマップで組み立て、旅の仲間と同じ旅を共同編集できます。', 'TripEZGo는 iPhone·iPad용 여행 계획 앱입니다. 일정은 캘린더로, 이동은 타임라인으로, 매일 갈 곳은 지도로 짜고, 동행과 같은 여행을 공동 편집할 수 있습니다.'),
+  'TripEZGo 要付費嗎？': ('Is TripEZGo free?', 'TripEZGo は無料ですか？', 'TripEZGo는 무료인가요?'),
+  '免費下載，排行程、地圖、旅伴共編都免費。Premium 拿掉數量限制與廣告，再加上即時動態與行事曆整合。': ('It’s free to download, and planning, maps and co-editing are free. Premium removes the limits and ads, and adds Live Activities and calendar integration.', '無料でダウンロードでき、旅程づくり・マップ・共同編集は無料です。Premium では数の制限と広告がなくなり、ライブアクティビティとカレンダー連携が加わります。', '무료로 다운로드할 수 있고 일정 짜기, 지도, 공동 편집은 무료입니다. Premium은 개수 제한과 광고를 없애고 라이브 액티비티와 캘린더 연동을 더합니다.'),
+  '需要註冊帳號嗎？': ('Do I need an account?', 'アカウント登録は必要ですか？', '계정이 필요한가요?'),
+  '不用。打開 App 就能開始排行程，不需要帳號，也不用登入。': ('No. Open the app and start planning. There’s no account and no sign-in.', '不要です。アプリを開けばすぐに旅程づくりを始められます。アカウントもログインもいりません。', '필요 없습니다. 앱을 열면 바로 일정을 짤 수 있고, 계정도 로그인도 없습니다.'),
+  '我的旅程資料存在哪裡？': ('Where is my trip data stored?', '旅のデータはどこに保存されますか？', '여행 데이터는 어디에 저장되나요?'),
+  '只存在你的裝置與你的 iCloud。TripEZGo 沒有自己的伺服器，看不到你的旅程。': ('Only on your devices and in your iCloud. TripEZGo has no servers of its own and can’t see your trips.', 'あなたのデバイスと iCloud だけです。TripEZGo は自前のサーバーを持たず、あなたの旅を見ることはできません。', '내 기기와 내 iCloud에만 저장됩니다. TripEZGo는 자체 서버가 없어 여행 내용을 볼 수 없습니다.'),
+  '沒有網路也能用嗎？': ('Does it work offline?', 'オフラインでも使えますか？', '인터넷 없이도 쓸 수 있나요?'),
+  '可以。沒有網路時能查看與編輯所有資料，連上網路後再同步。': ('Yes. You can view and edit everything without a connection, and it syncs when you’re back online.', 'はい。通信がなくてもすべてのデータを見て編集でき、オンラインに戻ると同期します。', '네. 인터넷이 없어도 모든 데이터를 보고 편집할 수 있고, 다시 연결되면 동기화됩니다.'),
+  '可以和旅伴一起排行程嗎？': ('Can I plan with my companions?', '旅の仲間と一緒に計画できますか？', '동행과 함께 일정을 짤 수 있나요?'),
+  '可以。傳邀請連結或掃 QR Code 加入旅程，大家編輯同一趟旅程，透過 iCloud 即時同步，也能看到彼此的位置。': ('Yes. Send an invite link or scan a QR code to join. Everyone edits the same trip, synced live through iCloud, and you can see each other’s location.', 'はい。招待リンクか QR コードで旅に参加できます。みんなで同じ旅を編集し、iCloud でリアルタイムに同期され、お互いの位置も見られます。', '네. 초대 링크를 보내거나 QR 코드를 스캔해 여행에 참여합니다. 모두가 같은 여행을 편집하고 iCloud로 실시간 동기화되며 서로의 위치도 볼 수 있습니다.'),
+  '可以用 AI 排行程嗎？': ('Can AI plan my trip?', 'AI で旅程を組めますか？', 'AI로 일정을 짤 수 있나요?'),
+  '1.11.0 即將推出 AI 行程規劃，完全免費。可以用 Apple Private Cloud Compute、TripEZGo MCP，或你自己的 API 金鑰（Claude、OpenAI、Gemini）。': ('AI trip planning is coming in 1.11.0, completely free. Use Apple Private Cloud Compute, TripEZGo MCP or your own API key (Claude, OpenAI, Gemini).', '1.11.0 で AI による旅程づくりが登場予定です。完全無料で、Apple Private Cloud Compute、TripEZGo MCP、または自分の API キー（Claude、OpenAI、Gemini）を使えます。', '1.11.0에서 AI 일정 짜기가 출시될 예정이며 완전 무료입니다. Apple Private Cloud Compute, TripEZGo MCP 또는 내 API 키(Claude, OpenAI, Gemini)를 사용할 수 있습니다.'),
+  '支援哪些語言？': ('Which languages are supported?', '対応言語は？', '어떤 언어를 지원하나요?'),
+  '繁體中文、簡體中文、英文、日文與韓文。': ('Traditional Chinese, Simplified Chinese, English, Japanese and Korean.', '繁体字中国語、簡体字中国語、英語、日本語、韓国語です。', '중국어 번체, 중국어 간체, 영어, 일본어, 한국어를 지원합니다.'),
   '架構決策紀錄': ('architecture decision records', 'アーキテクチャ決定記録', '아키텍처 결정 기록'),
   '對話裡反覆打磨的產品優化，大字是提到最多次的主題。': ('Product refinements worked over again and again in those messages. The biggest words are the topics that came up most.', '会話の中で何度も磨いた改善点。大きな文字ほど、よく話題にのぼったテーマです。', '대화에서 거듭 다듬은 제품 개선 사항. 글자가 클수록 자주 나온 주제예요.'),
   # 公告（使用者 2026-10-26；內容在 assets/data/announcements.json，這裡是區塊的固定字；用詞照 App 的 Scripts/i18n/maps）
@@ -698,6 +731,7 @@ def build(lang):
 
     body = SRC[SRC.index('<body>'):SRC.index('</body>')]
     body = re.sub(r'<!--.*?-->\n?', '', body, flags=re.S)  # 註解是繁中的設計說明，英日頁不帶
+    body = FAQ_LD.sub('\x01', body)
     missing = set()
     # 含 HTML 的對照（展開介紹、開發故事裡整段的 <p>／<li>）先整段換成佔位符：
     # 段落裡有 <b>、<a>，拆成碎片逐句翻會不自然；佔位符也讓日文譯文裡的漢字不會再被當成沒對到的中文。
@@ -717,6 +751,7 @@ def build(lang):
     body = re.sub(r'>([^<>]+)<', text, body)
     body = re.sub(r'(alt|aria-label|title)="([^"]+)"', lambda m: f'{m.group(1)}="{tr(m.group(2))}"', body)
     body = re.sub(r'\x00(\d+)\x00', lambda m: held[int(m.group(1))], body)
+    body = body.replace('\x01', faq_ld(body))
     if lang in ('en', 'ko'):
         # 中文標題的片段之間不需要空白，英文、韓文要：nb 片段、<em> 前面補一個
         body = re.sub(r'(?<=[^\s>])(<span class="nb">|<em>)', r' \1', body)
@@ -764,6 +799,7 @@ HEAD_CN = dict(title='TripEZGo — 旅行规划 App｜日历排行程、旅伴�
 def build_cn():
     body = SRC[SRC.index('<body>'):SRC.index('</body>')]
     body = re.sub(r'<!--.*?-->\n?', '', body, flags=re.S)
+    body = FAQ_LD.sub('\x01', body)
     missing, held = set(), []
     for k, v in TH.items():
         if '<' in k and k in body:
@@ -784,6 +820,7 @@ def build_cn():
     body = re.sub(r'>([^<>]+)<', text, body)
     body = re.sub(r'(alt|aria-label|title)="([^"]+)"', lambda m: f'{m.group(1)}="{tr(m.group(2))}"', body)
     body = re.sub(r'\x00(\d+)\x00', lambda m: held[int(m.group(1))], body)
+    body = body.replace('\x01', faq_ld(body))
     body = body.replace('/assets/img/shots/v2/zh/', '/assets/img/shots/v2/zh-Hans/')
     # 隱私、條款、聯絡、公告還沒有簡體版：連結照舊指到繁中那一份
     zh_link = '<a class="lang" href="/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>'
