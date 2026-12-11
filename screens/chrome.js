@@ -47,6 +47,8 @@ if (ipad) document.documentElement.classList.add('ipad');
 if (duo) document.documentElement.classList.add('duo');
 const htmlLang = { 'zh-Hant-TW': 'zh-Hant-TW', en: 'en', ja: 'ja', ko: 'ko' }[lang] || 'zh-Hant-TW';
 document.documentElement.lang = HANS_MODE ? 'zh-Hans' : htmlLang;
+// 簡中：畫面先照繁中畫，hansPass() 換完才給看；不然字型還沒到的那幾秒，首頁的手機裡看得到繁體（2026-12-12）
+if (HANS_MODE) document.documentElement.style.visibility = 'hidden';
 
 export async function loadTrip() {
   const res = await fetch(`./data/sanyo.${dataLang}.json`);
@@ -250,13 +252,17 @@ async function hansPass() {
     }
   };
   walk(document.body);
-  new MutationObserver(ms => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1) walk(nd); else if (nd.nodeType === 3) { const v = conv(nd.nodeValue); if (v !== nd.nodeValue) nd.nodeValue = v; } })
-    .observe(document.body, { childList: true, subtree: true });
+  // 新加進來的節點之外，也要接「改既有文字節點的內容」（時鐘、旅伴名字這類直接改 nodeValue 的）：不接的話簡中頁會冒出繁體（2026-12-12）
+  const fix = nd => { const v = conv(nd.nodeValue); if (v !== nd.nodeValue) nd.nodeValue = v; };
+  new MutationObserver(ms => { for (const m of ms) {
+    if (m.type === 'characterData') { fix(m.target); continue; }
+    for (const nd of m.addedNodes) if (nd.nodeType === 1) walk(nd); else if (nd.nodeType === 3) fix(nd);
+  } }).observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 
 export function ready() {
   document.fonts.ready.then(async () => {
-    if (HANS_MODE) await hansPass();
+    if (HANS_MODE) { try { await hansPass(); } finally { document.documentElement.style.visibility = ''; } }
     fitTitles();
     document.body.dataset.ready = '1';
     if (embed && parent !== window) parent.postMessage({ type: 'tz-ready' }, '*');   // 打包進 App 的示範：殼（demo.html）等這一則才把新的一頁換上來

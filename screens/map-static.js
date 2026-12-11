@@ -15,7 +15,7 @@ const d = document.getElementById('d');
 const MATES_MODE = params.get('focus') === 'mates';
 const [trip, bounds, routes] = await Promise.all([loadTrip(), fetch('./data/mapdemo.json').then((r) => r.json()), fetch('./data/mapdemo-routes.json').then((r) => r.json()), loadCategories()]);
 const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-const IMG_LANG = ['zh-Hant-TW', 'en', 'ja'].includes(lang) ? lang : 'en';
+const IMG_LANG = ['zh-Hant-TW', 'en', 'ja', 'ko'].includes(lang) ? lang : 'en';
 const IMG = `img/mapdemo-${IMG_LANG}-${theme}.webp`;
 const todayNo = 2, start = new Date('2026-10-10T00:00:00');
 const dateOf = (n) => new Date(start.getTime() + (n - 1) * 864e5);
@@ -40,9 +40,20 @@ const S = {
     man: { straight: '直進', slightLeft: '左寄り', left: '左折', slightRight: '右寄り', right: '右折', uTurn: 'Uターン', arrive: '到着' },
     then: (u) => `${u} 先`, status: (a, b) => `徒歩ナビ · 残り ${a} · ${b}`, headingTo: (s) => `${s} へ移動中`, openDest: '目的地を開く',
     endTitle: '徒歩ナビを終了しますか？', endMsg: '地図上のルートとナビの両方が終了します。', cancel: 'キャンセル', endConfirm: 'ナビを終了', unit: { m: 'm', km: 'km' } },
+  // 韓文：照 map-live.js 同一份（App 的 Map.json／UI.json）。少了它韓文頁的搜尋列、分段、晶片全是 undefined（2026-12-12）
+  ko: { all: '전체', search: '랜드마크나 주소 검색', live: '내 위치 공유', liveOn: '위치 공유 중', openEvent: '일정 상세 열기', openInMaps: '지도에서 열기',
+    open24: '24시간 영업', open: x => `영업 중 · ${x} 마감`, openNow: '영업 중', soon: x => `곧 마감 · ${x}`, closed: x => `휴무 · ${x} 영업 시작`,
+    closedNow: '영업 종료', unknown: '영업시간 정보 없음', note: s => `${s} 기준 데이터입니다. 실제와 다를 수 있습니다.`, noteDate: '2026. 10. 10.',
+    updated: s => `${s} 업데이트`, wiu: '상대는 앱 사용 중에만 위치를 허용했습니다. iOS가 TripEZGo를 종료하면 마지막으로 업데이트된 위치가 계속 보입니다.',
+    man: { straight: '계속 직진', slightLeft: '왼쪽으로', left: '좌회전', slightRight: '오른쪽으로', right: '우회전', uTurn: '유턴', arrive: '도착' },
+    then: u => `${u} 앞`, status: (a, b) => `도보 내비 · ${a} · ${b} 남음`, headingTo: s => `${s}(으)로 이동 중`, openDest: '목적지 열기',
+    endTitle: '도보 내비게이션을 종료할까요?', endMsg: '지도의 경로와 내비게이션이 모두 종료됩니다.', cancel: '취소', endConfirm: '내비게이션 종료',
+    signage: { donki: '돈키호테', matsukiyo: '마츠모토키요시', daikoku: '다이코쿠 드러그' },
+    unit: { m: 'm', km: 'km' },
+    poster: { man: '계속 직진', dist: '360', unit: 'm', status: '도보 내비 · 710 m · 9분 남음', dest: '広島若草町(으)로 이동 중' } },
 }[lang] || null;
 const L = S || {};
-const LOCALE = { 'zh-Hant-TW': 'zh-TW', en: 'en-US', ja: 'ja' }[lang] || 'en-US';
+const LOCALE = { 'zh-Hant-TW': 'zh-TW', en: 'en-US', ja: 'ja', ko: 'ko-KR' }[lang] || 'en-US';
 const IMPERIAL = lang === 'en';
 const TABS_JA = ['概要', '旅程', '地図', '資料', '設定'];
 
@@ -123,7 +134,7 @@ for (let i = 1; i < dayEvents.length; i++) {
 const NAV_ROUTES = Object.fromEntries(places.map((p, i) => [p.id, i ? routeBy(places[i - 1], p) : null]).filter(([, r]) => r));
 
 // ── 旅伴樣本（名字與顏色同 share-location.html；位置擺在表參道到嚴島神社之間，圖上的點） ──
-const MATE_NAMES = { 'zh-Hant-TW': ['小雯', '凱文', '美琪'], en: ['Mia', 'Ken', 'Sara'], ja: ['美咲', '健太', 'さくら'] }[lang] || ['Mia', 'Ken', 'Sara'];
+const MATE_NAMES = { 'zh-Hant-TW': ['小雯', '凱文', '美琪'], en: ['Mia', 'Ken', 'Sara'], ja: ['美咲', '健太', 'さくら'], ko: ['지우', '민준', '서연'] }[lang] || ['Mia', 'Ken', 'Sara'];
 const MATES = [
   { id: 'm0', name: MATE_NAMES[0], colour: 'eat', px: [380, 318], ageMin: 2, wiu: true },
   { id: 'm1', name: MATE_NAMES[1], colour: 'stay', px: [130, 520], ageMin: 14 },
@@ -142,6 +153,7 @@ const P10 = {
   'zh-Hant-TW': { byDay: '依日程', nearby: '附近', chips: ['行程', '餐廳', '咖啡', '博物館', '公園', '大眾運輸', '停車場', '購物'] },
   en: { byDay: 'By Day', nearby: 'Nearby', chips: ['Events', 'Restaurants', 'Cafés', 'Museums', 'Parks', 'Transit', 'Parking', 'Shopping'] },
   ja: { byDay: '日程順', nearby: '近く', chips: ['予定', 'レストラン', 'カフェ', '博物館', '公園', '公共交通', '駐車場', 'ショッピング'] },
+  ko: { byDay: '일정별', nearby: '주변', chips: ['일정', '음식점', '카페', '박물관', '공원', '대중교통', '주차장', '쇼핑'] },
 }[lang] || {};
 const CHIP_ICON = [null, 'restaurant', 'cafe', 'museum', 'park', 'rail-metro', 'parking', 'shop'];
 const sv = (inner, sw = 1.8) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;

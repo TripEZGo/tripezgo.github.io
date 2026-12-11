@@ -1,7 +1,7 @@
 /* 打包進 App 的離線地圖底圖（ADR-0050）：用真的 MapKit JS 在 tripezgo.com origin 畫一次，截成靜態圖，
  * 再算出圖的四角座標。只在要換底圖時跑（需要網路；正常打包 tools/app-demos.mjs 不跑它）。
  *
- *   node tools/app-demos-capture-map.mjs            → screens/img/mapdemo-<lang>-<theme>.webp ＋ screens/data/mapdemo.json
+ *   node tools/app-demos-capture-map.mjs [lang…]    → screens/img/mapdemo-<lang>-<theme>.webp ＋ screens/data/mapdemo.json
  *
  * 取景是宮島表參道到嚴島神社那一帶（歡迎頁地圖／旅伴示範用）：圖比手機畫面大一圈（603×1044pt、2x），
  * 示範裡的鏡頭在這張圖之內移動、縮放（screens/map-static.js）。 */
@@ -13,7 +13,10 @@ import { chromium } from 'playwright';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const W = 603, H = 1044;
 const CENTER = [34.2946, 132.3225], SPAN = [0.0339, 0.02375];
-const LANGS = { 'zh-Hant-TW': 'zh-Hant', en: 'en', ja: 'ja' };
+const ALL = { 'zh-Hant-TW': 'zh-Hant', en: 'en', ja: 'ja', ko: 'ko' };   // ko：首頁韓文版的主視覺地圖（2026-12-12）
+// 只重擷某幾種語言：node tools/app-demos-capture-map.mjs ko（不給就全部）。範圍每種語言都一樣，只有圖上的地名換語言
+const pick = process.argv.slice(2);
+const LANGS = Object.fromEntries(Object.entries(ALL).filter(([l]) => !pick.length || pick.includes(l)));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 const tmp = fs.mkdtempSync('/tmp/mapdemo-');
 const browser = await chromium.launch();

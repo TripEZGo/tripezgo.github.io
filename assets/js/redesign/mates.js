@@ -20,7 +20,7 @@
   const YOU = { zh: '你', en: 'You', ja: 'あなた', ko: '나', hans: '你' }[L];
   // 旅伴＝小安（App 引導頁 onboardingart.mates.name）。地圖畫面（map-static.js 的 MATE_NAMES）本來的第一位旅伴改名成小安
   const MATE = { zh: '小安', en: 'Amy', ja: 'あや', ko: '민지', hans: '小安' }[L];
-  const MAP_MATE = { zh: '小雯', en: 'Mia', ja: '美咲', ko: 'Mia', hans: 'Mia' }[L];
+  const MAP_MATE = { zh: '小雯', en: 'Mia', ja: '美咲', ko: '지우', hans: '小雯' }[L];   // 地圖畫面原本的旅伴名（screens/map-static.js 的 MATE_NAMES[0]；簡中照繁中跑）
   // 新排進去的那一則：第 2 天最後一則（晚餐，19:47 結束）之後真的空著的那一段（中間的空檔都有路程，不能放）；跟引導頁一樣排在最後一則後面、沒有地點
   const NEW = {
     zh: ['飯後甜點：紅葉饅頭', '20:15 – 21:15 · 60 分'], en: ['Dessert: momiji manju', '20:15 – 21:15 · 60 min'],
