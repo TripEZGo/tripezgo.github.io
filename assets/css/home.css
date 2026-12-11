@@ -1199,10 +1199,10 @@ html[lang^="en"] .promo-jump-tag, html[lang^="ko"] .promo-jump-tag { margin-inli
 .cards { display:grid; gap:clamp(16px, 2.4vw, 24px); grid-template-columns:minmax(0, 1fr); }
 @media (min-width:780px) { .cards { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 .card { background:var(--page); border:1px solid var(--border-soft); border-radius:var(--radius-lg); padding:clamp(18px, 2.4vw, 24px); }
-.card-shot { height:clamp(220px, 24vw, 280px); overflow:hidden; border-radius:calc(var(--radius-lg) - 6px); background:var(--sunken);
-  display:flex; justify-content:center; padding-top:24px; margin-bottom:18px; }
-.card-shot img { width:clamp(150px, 16vw, 200px); height:auto; align-self:flex-start; border-radius:22px;
-  box-shadow:0 0 0 1px color-mix(in srgb, var(--fg) 12%, transparent); }
+/* 卡片上的手機是完整的互動畫面（home.js 把 figure.ph.shot 換成 /screens/ 的 iframe），不能裁切 */
+.card-shot { border-radius:calc(var(--radius-lg) - 6px); background:var(--sunken);
+  display:flex; justify-content:center; padding:24px 16px; margin-bottom:18px; }
+.card-shot .ph { --w:clamp(180px, 22vw, 232px); margin:0; }
 .card h3 { font-size:var(--text-xl); margin:0 0 6px; }
 .card h3 em { font-style:normal; color:inherit; }
 .card h3 em.mix span { color:inherit; }

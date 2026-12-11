@@ -36,9 +36,10 @@
 <meta name="twitter:title" content="TripEZGo — Travel Planner & Itinerary App for iPhone and iPad">
 <meta name="twitter:description" content="Travel planner app for iPhone and iPad. Plan events on a calendar and legs on a timeline, and co-edit with companions. Add tickets and to-dos to events. No sign-up, works offline, free to download.">
 <meta name="twitter:image" content="https://tripezgo.com/assets/img/og-en.png">
-<link rel="stylesheet" href="/assets/css/home.css?v=3d400e8852">
-<script type="module" src="/assets/js/home.js?v=2062d601be"></script>
-<script type="module" src="/assets/js/promo.js?v=5d20a329c9"></script>
+<link rel="stylesheet" href="/assets/css/home.css?v=8883406fdc">
+<link rel="stylesheet" href="/assets/css/redesign.css?v=8560a68103">
+<script type="module" src="/assets/js/home.js?v=a6a596b68d"></script>
+<script type="module" src="/assets/js/promo.js?v=e27c91c38d"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -420,13 +421,13 @@
       <div class="section-head"><h2>And more</h2></div>
       <div class="cards">
       <article class="card">
-        <div class="card-shot"><img src="/assets/img/shots/v2/en/home.webp" width="720" height="1565" alt="Home: the cover shows day 1 of the 6-day Sanyo trip, with Live Activity, today’s to-dos, currency and overview cards below" loading="lazy"></div>
+        <div class="card-shot"><figure class="ph shot"><img src="/assets/img/shots/v2/en/home.webp" width="720" height="1565" alt="Home: the cover shows day 1 of the 6-day Sanyo trip, with Live Activity, today’s to-dos, currency and overview cards below" loading="lazy"></figure></div>
           <h3><em class="mix"><span>Home</span> cards, arranged by you</em></h3>
           <p>Live Activity, to-dos, currency and overview. Touch and hold to move.</p>
           <ul class="points"><li><svg class="i"><use href="#i-clock"/></svg><span>The cover shows the countdown to departure, and the day number during the trip</span></li><li><svg class="i"><use href="#i-shift"/></svg><span>Press and hold to edit, then drag a card to a new spot</span></li><li><svg class="i"><use href="#i-plus"/></svg><span>Cards can have several pages. Swipe sideways to switch</span></li></ul>
       </article>
       <article class="card">
-        <div class="card-shot"><img src="/assets/img/shots/v2/en/overview.webp" width="720" height="1565" alt="Overview: day 1 of the six-day San'yō trip, event cards with covers and to-dos, and the legs marked between them" loading="lazy"></div>
+        <div class="card-shot"><figure class="ph shot"><img src="/assets/img/shots/v2/en/overview.webp" width="720" height="1565" alt="Overview: day 1 of the six-day San'yō trip, event cards with covers and to-dos, and the legs marked between them" loading="lazy"></figure></div>
           <h3>Your trip overview, <em>a page a day</em></h3>
           <p>Event cards show a cover and to-dos. Legs appear between cards.</p>
           <ul class="points"><li><svg class="i"><use href="#i-calendar"/></svg><span>One page a day. Swipe sideways to change day</span></li><li><svg class="i"><use href="#i-clip"/></svg><span>Event cards with covers. Tick to-dos right on the card</span></li><li><svg class="i"><use href="#i-todo"/></svg><span>Legs are marked between the cards</span></li></ul>
@@ -435,7 +436,7 @@
           </div></details>
       </article>
       <article class="card">
-        <div class="card-shot"><img src="/assets/img/shots/v2/en/inspiration-flow.webp" width="720" height="1565" alt="Inspiration: tap Share on a web page, pick TripEZGo, save it to Library › Inspiration, then add it to the calendar as an event" loading="lazy"></div>
+        <div class="card-shot"><figure class="ph shot"><img src="/assets/img/shots/v2/en/inspiration-flow.webp" width="720" height="1565" alt="Inspiration: tap Share on a web page, pick TripEZGo, save it to Library › Inspiration, then add it to the calendar as an event" loading="lazy"></figure></div>
           <h3>Share from other apps to <em class="mix"><span>inspiration</span></em></h3>
           <p>Share from Safari, Maps, social apps and Photos. Turn any item into an event.</p>
           <ul class="points"><li><svg class="i"><use href="#i-link"/></svg><span>Share web pages, maps, posts and photos to TripEZGo to save them</span></li><li><svg class="i"><use href="#i-image"/></svg><span>Title and preview image fill in on their own. No tidying needed</span></li><li><svg class="i"><use href="#i-check"/></svg><span>Unread and not-added items are marked</span></li><li><svg class="i"><use href="#i-calendar"/></svg><span>Save as an event, note, shopping item, file or map marker</span></li></ul>
@@ -446,7 +447,7 @@
           </div></details>
       </article>
       <article class="card">
-        <div class="card-shot"><img src="/assets/img/shots/v2/en/event-airport.webp" width="720" height="1565" alt="Event details: check-in at Taoyuan Airport, with a to-do list and files (a web link, a PDF boarding pass and a passport photo)" loading="lazy"></div>
+        <div class="card-shot"><figure class="ph shot"><img src="/assets/img/shots/v2/en/event-airport.webp" width="720" height="1565" alt="Event details: check-in at Taoyuan Airport, with a to-do list and files (a web link, a PDF boarding pass and a passport photo)" loading="lazy"></figure></div>
           <h3>Tickets and to-dos <em>added to the event</em></h3>
           <p>Add tickets, booking confirmations and to-dos to an event. Tap a file to open it.</p>
           <ul class="points"><li><svg class="i"><use href="#i-pin"/></svg><span>Search for a place, or just paste a Google Maps link</span></li><li><svg class="i"><use href="#i-clip"/></svg><span>Photos, files and e-ticket links</span></li><li><svg class="i"><use href="#i-clock"/></svg><span>Different start and end time zones, all-day and unscheduled events</span></li><li><svg class="i"><use href="#i-todo"/></svg><span>To-dos to tick off before you leave</span></li></ul>
@@ -1113,18 +1114,18 @@
       <details class="story" id="devlog">
         <summary>
           <span class="eyebrow">Dev log</span>
-          <span class="story-title">TripEZGo dev log (as of 1.4.1, 2026/10/25)</span>
+          <span class="story-title">TripEZGo dev log (as of 2026/12/11)</span>
           <span class="story-toggle">Read the log</span>
         </summary>
         <div class="story-body">
-<p>From the first message on 2026-08-02 to 1.4.1 on the App Store, TripEZGo was built by one person working with AI.</p>
+<p>From the first message on 2026-08-02 to 1.10.0 on the App Store and 1.11.0 in the works, TripEZGo was built by one person working with AI.</p>
       <ul class="dl-stats">
-        <li><b>3,050</b><span>messages</span><small>161,952 characters</small></li>
-        <li><b>85<i>days</i></b><span>of development</span><small>about 1,252 hours of runtime</small></li>
-        <li><b>35.9<i>a day</i></b><span>messages on average</span><small>1,905 characters a day</small></li>
-        <li><b>3,576</b><span>commits</span></li>
-        <li><b>77.8B</b><span>tokens used</span><small>123M output · 76.6B cache reads</small></li>
-        <li><b>43</b><span>ADRs</span><small>architecture decision records</small></li>
+        <li><b>5,701</b><span>messages</span><small>268,977 characters</small></li>
+        <li><b>132<i>days</i></b><span>of development</span><small>about 2,147 hours of runtime</small></li>
+        <li><b>43.2<i>a day</i></b><span>messages on average</span><small>2,038 characters a day</small></li>
+        <li><b>8,680</b><span>commits</span></li>
+        <li><b>105.5B</b><span>tokens used</span><small>220M output · 103.6B cache reads</small></li>
+        <li><b>92</b><span>ADRs</span><small>architecture decision records</small></li>
       </ul>
       <figure class="dl-cloud" data-devlog>
         <canvas aria-hidden="true"></canvas>
@@ -1198,5 +1199,8 @@
   
 </footer>
 
+<script src="/assets/js/redesign/restructure.js?v=556887c4c9"></script>
+<script src="/assets/js/redesign/pdiag.js?v=556887c4c9"></script>
+<script src="/assets/js/redesign/boot.js?v=556887c4c9"></script>
 </body>
 </html>

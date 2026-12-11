@@ -1114,7 +1114,7 @@ html.embed .sb, html.embed .home-bar { display: none; }
   var $ = function (id) { return document.getElementById(id); };
   var hand = $('hand'), ptrack = $('ptrack'), ctrack = $('ctrack');
   var chips = [].slice.call(ctrack.children);
-  var paused = false, token = 0;
+  var paused = false, token = 0, user = false, cur = 0;
 
   function say(type) { try { parent.postMessage({ type: type }, '*'); } catch (e) {} }
   addEventListener('message', function (e) {
@@ -1128,6 +1128,7 @@ html.embed .sb, html.embed .home-bar { display: none; }
       var left = ms, last = performance.now();
       (function tick() {
         var n = performance.now();
+        if (user) return;                               // 使用者自己動手了：故事停在原地，不再往下播
         if (!paused) left -= n - last;
         last = n;
         if (left <= 0) res(); else setTimeout(tick, 30);
@@ -1158,7 +1159,7 @@ html.embed .sb, html.embed .home-bar { display: none; }
     var c = chips[i], over = c.offsetLeft + c.offsetWidth + 20 - 402;
     ctrack.style.transform = 'translateX(' + (-Math.max(0, over)) + 'px)';
   }
-  function goPage(i) { ptrack.style.transform = 'translateX(' + (-402 * i) + 'px)'; select(i); }
+  function goPage(i) { cur = i; ptrack.style.transform = 'translateX(' + (-402 * i) + 'px)'; select(i); }
   async function swipe(to) {
     show(); moveHand(320, 470); await wait(520);
     hand.classList.add('down'); await wait(120);
@@ -1221,6 +1222,49 @@ html.embed .sb, html.embed .home-bar { display: none; }
     say('tz-auto-progress');
     await wait(2200);
     say('tz-auto-loop');
+  }
+
+  /* 互動（首頁的 iPhone 外框，?interactive=1）：點日期晶片換頁、左右滑換天、點待辦打勾、分頁列換畫面。
+     使用者一碰畫面，自動示範就停在原地交給他（同其他畫面的 autoplay）。截圖模式不掛。 */
+  if (q.get('interactive') === '1') {
+    document.documentElement.classList.add('is-interactive');
+    var takeOver = function (e) {
+      if (!e.isTrusted || user) return;
+      user = true; token++; hide(); release();
+      say('tz-auto-user');
+    };
+    addEventListener('pointerdown', takeOver, true);
+    chips.forEach(function (c, i) { c.setAttribute('data-tap', ''); c.addEventListener('click', function () { goPage(i); }); });
+    var pager = document.querySelector('.pager'), sx = null, sy = 0;
+    pager.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; });
+    pager.addEventListener('pointerup', function (e) {
+      if (sx === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      goPage(Math.max(0, Math.min(chips.length - 1, cur + (dx < 0 ? 1 : -1))));
+    });
+    ptrack.addEventListener('click', function (e) {
+      var row = e.target.closest('.tr'); if (!row) return;
+      row.classList.toggle('done');
+    });
+    ptrack.querySelectorAll('.tr').forEach(function (r) { r.setAttribute('data-tap', ''); });
+    var PAGES = ['home', 'overview-170', 'calendar', 'map', 'inspiration'];   // = chrome.js TAB_PAGES
+    [].slice.call(document.querySelectorAll('.gtabs .gt')).forEach(function (t, i) {
+      t.setAttribute('data-tap', '');
+      t.addEventListener('click', function () {
+        if (i === 1) return;
+        var nq = new URLSearchParams(); nq.set('lang', lang); nq.set('interactive', '1');
+        ['theme', 'embed', 'auto', 'av'].forEach(function (k) { if (q.get(k)) nq.set(k, q.get(k)); });
+        if (i === 2) nq.set('day', '2');
+        var url = new URL('./' + PAGES[i] + '.html?' + nq, location.href).href, ok = false;
+        if (parent !== window) {                         // 同 chrome.js go()：請首頁在背景換頁，不閃白
+          var on = function (m) { if (m.source === parent && m.data && m.data.type === 'tz-nav-ok') ok = true; };
+          addEventListener('message', on);
+          parent.postMessage({ type: 'tz-nav', url: url }, '*');
+          setTimeout(function () { removeEventListener('message', on); if (!ok) location.href = url; }, 300);
+        } else location.href = url;
+      });
+    });
   }
 
   var dayQ = parseInt(q.get('day'), 10) || 0;

@@ -335,9 +335,12 @@ document.querySelectorAll('[data-lazy-demo]').forEach((el) => io.observe(el));
    捲到附近時，同一張圖換成那個 HTML 畫面的互動版（iframe，interactive=1）：看起來一模一樣，但可以點。
    沒有 JS、或還沒捲到的時候，就是那張圖。 */
 const SCREEN_OF = {
+  // 2026-12 改版（assets/js/redesign/）：靈感區兩支連動（左＝第三方 App 分享、右＝靈感清單）、旅伴共編兩支（你／小安），由 insp.js、mates.js 演
+  'insp-chain': ['share-igi', ''], 'insp-src': ['share-igi', ''], 'insp-list': ['inspiration', 'chain=1'],
+  'mates-me': ['calendar', 'day=2'], 'mates-them': ['calendar', 'day=2'],
   home: ['home', 'layout=live:m,todo:s,fx:s,overview:m'],
   calendar: ['calendar', 'day=2'], timeline: ['timeline', 'day=2'], overview: ['overview-170', ''],
-  'event-extra': ['event', 'extra=1'], 'event-airport': ['event', 'event=d1-flight-tpe-okj'], leg: ['leg', ''], map: ['map', ''], 'map-place': ['map-live', 'pan=0&nav=0&today=2&sel=d2-itsukushima'],
+  'event-extra': ['event', 'extra=1'], 'event-airport': ['event', 'event=d1-flight-tpe-okj'], leg: ['leg', ''], map: ['map', ''], 'map-place': ['map-demo', '']   /* 主視覺左邊的地圖：引導頁的離線地圖（MapKit 事先畫好的底圖），秒開、不轉圈等 MapKit（使用者 2026-12-11） */,
   'map-store': ['map-store', ''], 'map-nav': ['map-nav', ''], members: ['members', ''],
   'share-location': ['share-location', ''], lock: ['lock', ''], widget: ['widget', ''],
   note: ['note', ''], fx: ['fx', ''], shop: ['shop', ''], scan: ['scan', ''],
@@ -357,7 +360,8 @@ function openPlay(page, q, title) {
       <p class="play-hint"></p><button type="button" class="play-x" aria-label="${CLOSE}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
     document.body.append(playDlg);
     playDlg.querySelector('.play-x').onclick = () => playDlg.close();
-    playDlg.addEventListener('click', (e) => { if (e.target === playDlg) playDlg.close(); });
+    // 點手機以外的地方（背景、提示字）就關；play-wrap 鋪滿整個 dialog，只比 e.target === playDlg 會點不到（使用者 2026-12-10）
+    playDlg.addEventListener('click', (e) => { if (!e.target.closest('.play-phone, .play-x')) playDlg.close(); });
     playDlg.addEventListener('close', () => { playDlg.querySelector('iframe').src = 'about:blank'; document.documentElement.style.overflow = ''; phones.forEach((f) => f._auto?.apply()); });
     new ResizeObserver(() => fitPlay()).observe(playDlg);
   }
@@ -425,10 +429,9 @@ if (hwRoot) {
   new ResizeObserver(fitCard).observe(demo);
   render();
 }
-const DIRECT = new Set(['lock', 'ai-flow']);   // ai-flow：自己播的動畫，不蓋「點了全螢幕」那一層
 // autoplay.js＋stories*.js 的內容雜湊（tools/stamp-home.mjs 蓋）：帶進 iframe 網址，改了腳本手機不會用到快取裡的舊版
 const AUTO_V = '96efeeffed';
-const NO_AUTO = new Set(['note', 'members', 'lock', 'widget', 'apple-calendar', 'scan', 'fx', 'fx-nokbd', 'siri', 'ai-flow']);   // 沒有東西可演的、或使用者自己拖比較好的
+const NO_AUTO = new Set(['mates-me', 'mates-them', 'insp-src', 'insp-list', 'note', 'members', 'lock', 'widget', 'apple-calendar', 'scan', 'fx', 'fx-nokbd', 'siri', 'ai-flow']);   // 沒有東西可演的、或使用者自己拖比較好的
 addEventListener('message', (e) => {
   if (e.data?.type === 'tz-esc' && playDlg?.open) { playDlg.close(); return; }
   if (e.data?.type === 'tz-auto-hello') { for (const f of phones) if (f._fr?.contentWindow === e.source) f._auto?.apply(); return; }
@@ -512,7 +515,8 @@ function mountPhone(f) {
   const [page, q] = SCREEN_OF[f.dataset.screen];
   // MapKit JS 的 token 只認 tripezgo.com；本機用 tools/mapkit-dev-token.mjs 簽的那張（只認 localhost:8770）。
   // 其他網域兩張都沒有，地圖畫不出來，留著預覽圖就好
-  if (page === 'map-live' && !['tripezgo.com', 'localhost'].includes(location.hostname)) return;
+  // 區網預覽（192.168.x／10.x）也掛：用 tools/mapkit-dev-token.mjs http://<區網IP>:<port> 簽的那張（使用者 2026-12-10）
+  if (page === 'map-live' && !['tripezgo.com', 'localhost'].includes(location.hostname) && !/^(192\.168|10)\./.test(location.hostname)) return;
   const fr = document.createElement('iframe');
   // 自動示範只給有東西可操作的段落：Hero 三張與筆記不跑（使用者 2026-10-11）
   const auto = !f.closest('.hero') && !NO_AUTO.has(f.dataset.screen);
@@ -545,7 +549,7 @@ function mountPhone(f) {
   };
   f._auto = { st, apply };
   // 鎖定畫面：時間條要在首頁上直接拖，不蓋「點了就全螢幕」那一層
-  f.append(...(DIRECT.has(f.dataset.screen) ? [] : [hit]));
+  f.append(hit);   // 每一支都能點了放大、親自操作（使用者 2026-12-10）；鎖定畫面的時間拉桿在手機外面，照樣直接拖
   if (auto) f.insertAdjacentHTML('beforeend', '<span class="auto-prog" aria-hidden="true"><i></i></span>');
   if (auto) f.classList.add('has-prog');
   vio.observe(f);

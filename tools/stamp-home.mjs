@@ -27,6 +27,12 @@ swap('assets/js/home.js', /const DEMO_V = '[^']*';/, `const DEMO_V = '${hash(...
 swap('index.html', /href="\/assets\/css\/home\.css[^"]*"/, `href="/assets/css/home.css?v=${hash('assets/css/home.css')}"`);
 swap('index.html', /src="\/assets\/js\/home\.js[^"]*"/, `src="/assets/js/home.js?v=${hash('assets/js/home.js')}"`);
 swap('index.html', /src="\/assets\/js\/promo\.js[^"]*"/, `src="/assets/js/promo.js?v=${hash('assets/js/promo.js')}"`);   // 首頁的限時活動
+// 2026-12 改版：redesign.css 與 assets/js/redesign/*.js（boot.js 把自己的 ?v= 帶給後面載的每一支）
+const rd = readdirSync(new URL('assets/js/redesign/', root)).sort().map((f) => 'assets/js/redesign/' + f);
+swap('index.html', /href="\/assets\/css\/redesign\.css[^"]*"/, `href="/assets/css/redesign.css?v=${hash('assets/css/redesign.css', 'assets/img/hero-pixel.png')}"`);
+{ const rv = hash(...rd), s = read('index.html').toString();
+  if (!/src="\/assets\/js\/redesign\//.test(s)) throw new Error('index.html 裡找不到 assets/js/redesign/');
+  writeFileSync(new URL('index.html', root), s.replace(/(src="\/assets\/js\/redesign\/[a-z]+\.js)\?v=[^"]*"/g, `$1?v=${rv}"`)); }
 execFileSync('python3', [new URL('tools/home-i18n.py', root).pathname], { stdio: 'ignore' });
 execFileSync('python3', [new URL('tools/seo.py', root).pathname], { stdio: 'ignore' });
 execFileSync('node', [new URL('tools/gen-contact.mjs', root).pathname], { stdio: 'ignore' });   // canonical／hreflang／og／twitter／JSON-LD

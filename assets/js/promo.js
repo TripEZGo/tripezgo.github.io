@@ -294,14 +294,21 @@ function start() {
   });
   // 其他：系統分享表（share extension），帶著當下那則文案；瀏覽器沒有 navigator.share 就不顯示
   const more = root.querySelector('[data-act="more"]');
-  if (navigator.share) {
-    more.hidden = false;
-    more.addEventListener('click', (e) => {
-      if (!allowed(2, e)) return;
-      more.classList.add('is-done');
-      navigator.share({ text }).then(() => { shared = true; advance(3); }).catch(() => {});
-    });
-  }
+  // 「其他」一律顯示（使用者 2026-12-11）：有系統分享表就開；沒有（電腦、非 https）就複製當下那則文案
+  more.hidden = false;
+  more.addEventListener('click', (e) => {
+    if (!allowed(2, e)) return;
+    if (navigator.share) { more.classList.add('is-done'); navigator.share({ text }).then(() => { shared = true; advance(3); }).catch(() => {}); return; }
+    const ta = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.append(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    ta.remove(); getSelection()?.removeAllRanges();
+    const label = more.textContent;
+    more.textContent = ok ? T.copied : T.copyFailed; more.classList.add('is-done');
+    setTimeout(() => { more.textContent = label; }, 2000);
+    if (ok) { shared = true; advance(3); }
+  });
   const back = () => { if (shared && document.visibilityState === 'visible') advance(3); };
   document.addEventListener('visibilitychange', back);
   window.addEventListener('focus', back);

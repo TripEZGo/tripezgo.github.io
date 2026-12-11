@@ -9,7 +9,7 @@
   整合・行事曆：iOS 26 的 Apple 行事曆「單日」檢視，第 2 天（2026-10-11）——TripEZGo 同步進去的那幾則。
   參數：?lang=zh-Hant-TW|en|ja &legs=1（打開「連路程一起加入」）&cancelled=1（打開「同步已取消的行程」）
         &top=7（畫面最上面那一條時刻線是幾點）
-  靜態畫面，沒有互動。
+  靜態畫面（截圖）；首頁外框帶 ?interactive=1 時可以點週列換天、左右滑換天、上下拖看整天。
 
   寫進去哪幾則（App：Modules/Domain/…/UseCase/TripCalendarSyncUseCase.swift `callAsFunction`）：
     - 有時刻的行程一則一則寫；標題就是行程標題，地點是 `event.placeName`（行事曆上第二行顯示地點）。
@@ -67,7 +67,8 @@
   .ad .ic svg { width: 11px; height: 11px; stroke: #fff; stroke-width: 2.2; }
   .ad .t { overflow: hidden; text-overflow: ellipsis; }
 
-  .grid { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; }
+  .grid { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; }
+  .gin { position: relative; height: 100%; transition: none; }
   .hr { position: absolute; left: 0; right: 0; height: 0; }
   .hr::after { content: ""; position: absolute; left: 62px; right: 0; top: 0; border-top: 1px solid var(--line); }
   .hr span { position: absolute; right: calc(402px - 55px); top: -8px; white-space: nowrap; font: 400 13px/16px var(--cf); color: #5c5c5e; }
@@ -108,11 +109,11 @@
 <body>
 <div class="device" id="d"></div>
 <script type="module">
-import { fmt, lang, params, chrome, ready, loadTrip, toMin, theme } from './chrome.js';
+import { fmt, lang, params, chrome, ready, loadTrip, toMin, theme, interactive } from './chrome.js';
 
 const d = document.getElementById('d');
 const trip = await loadTrip();
-const DAY = 2;
+let DAY = 2;   // 互動模式點週列的日期或左右滑會換（第 1 天＝10/10）
 const opt = { legs: params.get('legs') === '1', cancelled: params.get('cancelled') === '1' };
 const TOP_HOUR = +(params.get('top') || 7);
 
@@ -171,6 +172,16 @@ function travelMinutes(leg) {
   return leg.durationMinutes > 0 ? leg.durationMinutes : null;
 }
 
+// 第幾天的那一頁（互動模式會重畫）
+const cal = document.createElement('div'); cal.style.display = 'contents'; d.append(cal);
+let scrollY0 = 0;
+const HEAD = (n) => { const wd = new Date(2026, 9, n).getDay(); return {
+  'zh-Hant-TW': `10月${n}日 星期${'日一二三四五六'[wd]}`,
+  en: `${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][wd]} – Oct ${n}, 2026`,
+  ja: `2026年10月${n}日(${'日月火水木金土'[wd]})`,
+  ko: `2026년 10월 ${n}일 ${['일','월','화','수','목','금','토'][wd]}요일`,
+}[lang]; };
+function paint() {
 // TripCalendarSyncUseCase 對第 2 天寫出來的那幾則
 const allDay = [], timed = [];
 for (const a of trip.allDayEvents ?? []) {
@@ -178,7 +189,7 @@ for (const a of trip.allDayEvents ?? []) {
   if (a.isCancelled && !opt.cancelled) continue;
   allDay.push({ title: a.isCancelled ? S.cancelled(a.title) : a.title });
 }
-for (const e of trip.days.find(x => x.day === DAY).events) {
+for (const e of (trip.days.find(x => x.day === DAY)?.events ?? [])) {
   if (!e.start || !e.end) continue;
   if (e.isCancelled && !opt.cancelled) continue;
   const s = toMin(e.start), en = toMin(e.end);
@@ -212,7 +223,7 @@ const firstLine = gridTop + 26; // 第一條時刻線離全日列下緣的距離
 const hours = [];
 for (let h = TOP_HOUR; h <= 24; h++) {
   const y = firstLine - gridTop + (h - TOP_HOUR) * HOUR;
-  if (y > 874) break;
+  if (y > 874 && !interactive) break;   // 互動模式畫到 24 時，可以上下拖
   const [a, b] = S.hour(h % 24 === 0 ? 0 : h);
   hours.push(`<div class="hr" style="top:${y}px"><span class="${h === 12 ? 'noon' : ''}">${a}${b ? `<small>${b}</small>` : ''}</span></div>`);
 }
@@ -239,9 +250,9 @@ const evs = timed.map(x => {
 }).join('');
 
 const wk = S.wk.map((w, i) => `<span class="${i === 0 || i === 6 ? 'we' : ''}">${w}</span>`).join('');
-const dt = [11, 12, 13, 14, 15, 16, 17].map((n, i) => `<span class="${i === 0 ? 'sel' : i === 6 ? 'we' : ''}">${n}</span>`).join('');
+const dt = [11, 12, 13, 14, 15, 16, 17].map((n, i) => `<span class="${n === DAY + 9 ? 'sel' : i === 0 || i === 6 ? 'we' : ''}" data-date="${n}">${n}</span>`).join('');
 
-d.insertAdjacentHTML('beforeend', `
+cal.innerHTML = (`
   <div class="glass back"><svg class="i" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>${S.month}</div>
   <div class="glass tools">
     <svg class="i" viewBox="0 0 24 24"><rect x="6" y="5" width="15" height="14" rx="2.5"/><path d="M6 12h15M2.5 5.5v.1M2.5 9v.1M2.5 12.5v.1M2.5 16v.1M2.5 19v.1"/></svg>
@@ -250,14 +261,36 @@ d.insertAdjacentHTML('beforeend', `
   <div class="wk">${wk}</div>
   <div class="dt">${dt}</div>
   <div class="rule" style="top:182px"></div>
-  <div class="head">${S.head}</div>
+  <div class="head">${DAY === 2 ? S.head : HEAD(DAY + 9)}</div>
   ${allDay.length ? `<div class="ad-wrap"><span class="ad-lab">${S.allDay}</span>${allDay.map(a => `<div class="ad"><span class="ic">${CALG}</span><span class="t">${fmt(a.title)}</span></div>`).join('')}</div>` : ''}
-  <div class="grid" style="top:${gridTop}px"><div class="rule" style="top:0"></div>${hours.join('')}${evs}</div>
+  <div class="grid" style="top:${gridTop}px"><div class="gin" style="transform:translateY(${-scrollY0}px)"><div class="rule" style="top:0"></div>${hours.join('')}${evs}</div></div>
   <div class="fade"></div>
   <div class="bar today">${S.today}</div>
   <div class="bar inbox">
     <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg>
     <svg class="i" viewBox="0 0 24 24"><path d="M3.5 13.5 6 6h12l2.5 7.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18zM3.5 13.5H8.5a3.5 3.5 0 0 0 7 0h5"/></svg></div>`);
+
+}
+paint();
+
+/* 互動（首頁的 iPhone 外框）：點週列的日期換天、左右滑換天、上下拖看整天。截圖模式不掛，畫面跟原本一樣。 */
+if (interactive) {
+  const setDay = (n) => { n = Math.max(11, Math.min(17, n)); if (n === DAY + 9) return; DAY = n - 9; scrollY0 = 0; paint(); };
+  d.addEventListener('click', (e) => { const el = e.target.closest('.dt span'); if (el) setDay(+el.dataset.date); });
+  let sx = null, sy = 0, base = 0, mode = '';
+  d.addEventListener('pointerdown', (e) => { if (!e.target.closest('.grid')) return; sx = e.clientX; sy = e.clientY; base = scrollY0; mode = ''; d.setPointerCapture?.(e.pointerId); });
+  d.addEventListener('pointermove', (e) => {
+    if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!mode && Math.hypot(dx, dy) > 8) mode = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (mode !== 'y') return;
+    const g = d.querySelector('.grid'), gin = d.querySelector('.gin');
+    const max = Math.max(0, gin.scrollHeight + 60 - g.clientHeight);
+    scrollY0 = Math.max(0, Math.min(max, base - dy)); gin.style.transform = `translateY(${-scrollY0}px)`;
+  });
+  d.addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (mode === 'x' && Math.abs(dx) > 40) setDay(DAY + 9 + (dx < 0 ? 1 : -1)); });
+  d.querySelectorAll('.dt span').forEach((el) => el.setAttribute('data-tap', ''));
+  new MutationObserver(() => d.querySelectorAll('.dt span:not([data-tap])').forEach((el) => el.setAttribute('data-tap', ''))).observe(cal, { childList: true });
+}
 
 chrome(d);
 ready();
