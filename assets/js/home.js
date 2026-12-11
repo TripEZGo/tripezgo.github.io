@@ -737,7 +737,7 @@ phones.forEach((f) => { (SCREEN_OF[f.dataset.screen][0] === 'map-live' ? mio : p
   }
 }
 
-/* 開發紀錄的標籤雲（使用者 2026-10-25）：資料是 assets/data/devlog.json（四語，[字, 大小]），
+/* 開發紀錄的標籤雲（使用者 2026-10-25）：資料是 assets/data/devlog.json（[字, 大小]；zh／en／ja／ko，簡中版另有 hans，2026-12-11），
    排版用 wordcloud2.js（assets/js/vendor，MIT）。快到這一段才載；換寬度、換深淺色就重畫。 */
 {
   const fig = document.querySelector('[data-devlog]');
@@ -769,7 +769,7 @@ phones.forEach((f) => { (SCREEN_OF[f.dataset.screen][0] === 'map-live' ? mio : p
       });
     };
     const start = () => Promise.all([lib(), fetch(`/assets/data/devlog.json?v=${v}`).then((r) => r.json())])
-      .then(([, data]) => { list = data[LANG] || data.en; return document.fonts?.ready; }).then(draw).catch(() => { fig.hidden = true; });
+      .then(([, data]) => { list = (document.documentElement.lang === 'zh-Hans' && data.hans) || data[LANG] || data.en; return document.fonts?.ready; }).then(draw).catch(() => { fig.hidden = true; });
     new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '600px' }).observe(fig);
     let t = 0;
     new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { if (fig.clientWidth !== drawnFig) draw(); }, 200); }).observe(fig);
