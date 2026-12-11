@@ -474,3 +474,14 @@ details.more + .more-link { margin-top:16px !important; }
 /* 深色底的區塊（隱私區淺色模式也是深底）：展開介紹裡的粗體小標跟著段落的字色走，不吃 home.css 的 var(--fg)（深字疊深底看不到；使用者 2026-12-11） */
 .more-body b { color:inherit; }
 
+
+/* 分享進靈感：存好的那一則變成小卡，從左邊手機飛進右邊清單（assets/js/redesign/insp.js；引導頁的子圖飛進清單）。
+   尺寸用手機畫面的單位（寬 390），由 transform 照手機縮放；高度跟著內容走 */
+.insp-fly { position:fixed; left:0; top:0; z-index:50; display:flex; align-items:center; gap:12px; padding:10px 14px; box-sizing:border-box; pointer-events:none;
+  transform-origin:0 0; border-radius:16px; background:var(--page); color:var(--fg); border:1px solid color-mix(in srgb, currentColor 16%, transparent);
+  font-size:16px; line-height:1.35; }
+.insp-fly.go { transition:transform .7s cubic-bezier(.5,0,.2,1), width .7s ease, opacity .7s ease-in; }
+.insp-fly .th { flex:0 0 auto; width:48px; height:48px; border-radius:10px; overflow:hidden; display:grid; place-items:center; background:color-mix(in srgb, currentColor 8%, transparent); }
+.insp-fly .th img { width:100%; height:100%; object-fit:cover; }
+.insp-fly .th .n { display:none; }
+.insp-fly b { min-width:0; font-weight:600; text-wrap:pretty; }
