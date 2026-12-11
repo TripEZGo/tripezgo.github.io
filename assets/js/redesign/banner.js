@@ -11,7 +11,6 @@
   const lang = document.documentElement.lang;
   const L = lang.startsWith('ja') ? 'ja' : lang.startsWith('en') ? 'en' : lang.startsWith('ko') ? 'ko' : lang === 'zh-Hans' ? 'hans' : 'zh';
   const C = { zh: 0, en: 1, ja: 2, ko: 3, hans: 4 }[L];
-  const TAG = ['最新公告', 'Latest news', '最新のお知らせ', '최신 공지', '最新公告'][C];
 
   const ticker = document.createElement('div');
   ticker.className = 'hero-ticker';
@@ -55,8 +54,8 @@
     const a = document.createElement('a');
     a.className = 'promo-jump ann-jump tk-item';
     a.href = '#announcements';
-    a.innerHTML = `<span class="promo-jump-tag"></span><span class="tk-text"></span><span class="promo-jump-go" aria-hidden="true">→</span>`;
-    a.querySelector('.promo-jump-tag').textContent = TAG;
+    // 公告直接放標題，不加「最新公告：」前綴（使用者 2026-12-11）
+    a.innerHTML = `<span class="tk-text"></span><span class="promo-jump-go" aria-hidden="true">→</span>`;
     a.querySelector('.tk-text').textContent = title;
     track.append(a);
     rebuild();
