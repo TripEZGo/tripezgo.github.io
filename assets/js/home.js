@@ -379,7 +379,8 @@ function fitPlay() {
   f.style.setProperty('--w', w + 'px');
   f.querySelector('iframe').style.transform = `scale(${w / 402})`;
 }
-// 主頁小工具（#home-widgets）：左邊網格點一支，右邊（窄的時候是下面）換成那一支的 demo；預設天氣。
+// 主頁小工具（#home-widgets）：左邊網格點一支，右邊（窄的時候是下面）換成那一支的 demo；預設即時動態：
+// 跟主頁那支手機的第一格、redesign/homew.js 尺寸拉桿的起點（curW = 'live'）同一支，不然一開始拉尺寸換到的不是亮著的那支（使用者 2026-12-12）。
 // 名稱、說明、尺寸字都在 HTML 裡（四語由 tools/home-i18n*.py 翻），卡片是 /screens/home.html?solo=<id>:<s|m|l> 的 iframe
 // （步數用第 5 天：第 2 天只有兩天的長條，卡片幾乎是空的）：畫面是卡片＋四周 16 的透明邊（402 寬畫布的卡片尺寸），縮放進舞台。
 const HW_SIZE = { s: [175, 175], m: [362, 175], l: [362, 362] };
@@ -387,7 +388,7 @@ const hwRoot = document.getElementById('home-widgets');
 if (hwRoot) {
   const btns = [...hwRoot.querySelectorAll('.hw-btn')], demo = hwRoot.querySelector('.hw-demo');
   const str = (k) => hwRoot.querySelector(`.hw-strings [data-k="${k}"]`)?.textContent || k;
-  let cur = Math.max(0, btns.findIndex((b) => b.dataset.w === 'weather')), size = 'm', live = false;
+  let cur = Math.max(0, btns.findIndex((b) => b.dataset.w === 'live')), size = 'm', live = false;
   const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
   const fitCard = () => {
     const box = demo.querySelector('.hw-card'); if (!box) return;
