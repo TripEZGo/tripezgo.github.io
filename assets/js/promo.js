@@ -11,6 +11,13 @@
 
 const END = Date.parse('2026-12-31T23:59:59+08:00');
 const SITE = 'https://tripezgo.com/';
+// 分享出去的連結：在哪一個語言站就帶哪一個（ko.tripezgo.com…），本機測試（http）退回 SITE
+const PAGE = location.protocol === 'https:' ? location.origin + '/' : SITE;
+// KakaoTalk（使用者 2026-12-12，參考 mangomarket.ai.kr 的分享）：Kakao Developers 的 JavaScript 金鑰。
+// 有金鑰（而且 Kakao Developers 的網站網域登記了 tripezgo.com 與五個語言子網域）才走官方 SDK 的 Kakao.Share.sendDefault，直接開 KakaoTalk；
+// 空字串＝還沒有金鑰：手機開系統分享表（KakaoTalk 在表上，文案帶進去），電腦複製文案。
+const KAKAO_KEY = '';
+const KAKAO_SDK = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js';
 
 const LANG = document.documentElement.lang.startsWith('ja') ? 'ja' : document.documentElement.lang.startsWith('en') ? 'en'
   : document.documentElement.lang.startsWith('ko') ? 'ko' : document.documentElement.lang === 'zh-Hans' ? 'hans' : 'zh';
@@ -251,6 +258,26 @@ function start() {
   const advance = (to) => { if (stage < to) { stage = to; render(); } };
   render();
 
+  // 同一個手勢裡同步複製（隱藏 textarea＋execCommand）；回傳有沒有複製成功
+  const copyNow = (value) => {
+    const ta = Object.assign(document.createElement('textarea'), { value, readOnly: true });
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';   // 16px：iOS 不會因為選取而放大頁面
+    document.body.append(ta); ta.select(); ta.setSelectionRange(0, value.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove(); getSelection()?.removeAllRanges();
+    return ok;
+  };
+  // 系統分享表（參考頁的做法）：標題、文案、網址分開給，收到網址的 App 會畫連結預覽；按取消（AbortError）不算分享
+  const systemShare = (btn) => navigator.share({ title: 'TripEZGo', text, url: PAGE })
+    .then(() => { shared = true; advance(3); }, () => { btn.classList.remove('is-done'); });
+  // 沒有系統分享表（電腦、非 https）：按鈕上暫時寫「已複製」，複製成功就算分享完
+  const copiedOn = (btn, ok) => {
+    const label = btn.textContent;
+    btn.textContent = ok ? T.copied : T.copyFailed; btn.classList.add('is-done');
+    setTimeout(() => { btn.textContent = label; }, 2000);
+    if (ok) { shared = true; advance(3); }
+  };
   const copyBtn = root.querySelector('[data-act="copy"]'), copyLabel = copyBtn.querySelector('span');
   // 換一個：複製過但還沒分享的話，回到第 1 步重新複製（不然貼出去的是舊的那則）
   root.querySelector('[data-act="shuffle"]').addEventListener('click', () => {
@@ -263,12 +290,7 @@ function start() {
   // iPhone Safari 等 navigator.clipboard 的 Promise 時第一下看起來沒反應（使用者 2026-10-24），這條只在同步複製失敗時才走。
   const copied = (ok) => { copyLabel.textContent = ok ? T.copied : T.copyFailed; copyBtn.classList.add('is-done'); advance(2); };
   copyBtn.addEventListener('click', () => {
-    const ta = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
-    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';   // 16px：iOS 不會因為選取而放大頁面
-    document.body.append(ta); ta.select(); ta.setSelectionRange(0, text.length);
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch {}
-    ta.remove(); getSelection()?.removeAllRanges();
+    const ok = copyNow(text);
     if (ok || !navigator.clipboard) return copied(ok);
     navigator.clipboard.writeText(text).then(() => copied(true), () => copied(false));
   });
@@ -292,22 +314,40 @@ function start() {
       }
     });
   });
-  // 其他：系統分享表（share extension），帶著當下那則文案；瀏覽器沒有 navigator.share 就不顯示
+  // 其他（使用者 2026-12-12 參考 mangomarket.ai.kr）：先複製文案（分享目標吃掉文字時還能貼），再開系統分享表；
+  // 沒有系統分享表（電腦、非 https）就只複製。一律顯示（使用者 2026-12-11）
   const more = root.querySelector('[data-act="more"]');
-  // 「其他」一律顯示（使用者 2026-12-11）：有系統分享表就開；沒有（電腦、非 https）就複製當下那則文案
   more.hidden = false;
   more.addEventListener('click', (e) => {
     if (!allowed(2, e)) return;
-    if (navigator.share) { more.classList.add('is-done'); navigator.share({ text }).then(() => { shared = true; advance(3); }).catch(() => {}); return; }
-    const ta = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
-    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
-    document.body.append(ta); ta.select(); ta.setSelectionRange(0, text.length);
-    let ok = false; try { ok = document.execCommand('copy'); } catch {}
-    ta.remove(); getSelection()?.removeAllRanges();
-    const label = more.textContent;
-    more.textContent = ok ? T.copied : T.copyFailed; more.classList.add('is-done');
-    setTimeout(() => { more.textContent = label; }, 2000);
-    if (ok) { shared = true; advance(3); }
+    const ok = copyNow(text);
+    if (navigator.share) { more.classList.add('is-done'); systemShare(more); return; }
+    copiedOn(more, ok);
+  });
+  // KakaoTalk：有金鑰走官方 SDK（活動一開始就先載好，按下去同一個手勢裡開，電腦版的彈出視窗才不會被擋）
+  const kakao = root.querySelector('[data-act="kakao"]');
+  let kakaoReady = null;
+  if (KAKAO_KEY) kakaoReady = new Promise((done) => {
+    const init = () => { try { if (!Kakao.isInitialized()) Kakao.init(KAKAO_KEY); done(true); } catch { done(false); } };
+    if (window.Kakao) return init();
+    const sc = Object.assign(document.createElement('script'), { src: KAKAO_SDK, async: true, crossOrigin: 'anonymous' });
+    sc.onload = init; sc.onerror = () => done(false); document.head.append(sc);
+  });
+  let kakaoOk = false; kakaoReady?.then((ok) => { kakaoOk = ok; });
+  kakao.addEventListener('click', (e) => {
+    if (!allowed(2, e)) return;
+    const ok = copyNow(text);   // 先複製：KakaoTalk 的分享卡片只放得下開頭幾行，整段可以貼上
+    kakao.classList.add('is-done');
+    if (kakaoOk) {
+      try {
+        Kakao.Share.sendDefault({ objectType: 'feed',
+          content: { title: 'TripEZGo', description: text, imageUrl: document.querySelector('meta[property="og:image"]')?.content || SITE + 'assets/img/og-en.png', link: { mobileWebUrl: PAGE, webUrl: PAGE } },
+          buttons: [{ title: 'TripEZGo', link: { mobileWebUrl: PAGE, webUrl: PAGE } }] });
+        shared = true; return;
+      } catch {}
+    }
+    if (navigator.share && mobile()) { systemShare(kakao); return; }
+    copiedOn(kakao, ok);
   });
   const back = () => { if (shared && document.visibilityState === 'visible') advance(3); };
   document.addEventListener('visibilitychange', back);
