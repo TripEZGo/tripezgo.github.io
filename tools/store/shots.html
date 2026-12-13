@@ -269,18 +269,24 @@
   .shot.pair .pair-row .device { position: relative; left: auto; bottom: auto; transform: none; }   /* relative：iPad 機身上緣的 .rail 要相對機身定位 */
   .shot.pair .pair-row { bottom: calc(var(--dev-bottom) + var(--tg-size) * 2.6); }   /* 名牌掛在機身下面，整排往上讓出一行 */
   .shot[data-device="iphone"].pair { --title: 138px; --sub: 56px; --sub-gap: 34px; --halo-top: 900px; }
-  .shot[data-device="iphone"].pair .pair-row { gap: 24px; }
   .shot[data-device="iphone"].pair .pair-row .device { padding: 16px; border-radius: 82px; }
-  .shot[data-device="iphone"].pair .pair-row .device img.screen { width: 600px; border-radius: 66px; }
-  .shot[data-device="iphone"].pair .pair-row .device.up { margin-bottom: 100px; }
-  .shot[data-device="ipad"].pair .pair-row { gap: 40px; }
+  .shot[data-device="iphone"].pair .pair-row .device img.screen { width: 666px; border-radius: 66px; }
+  .shot[data-device="iphone"].pair .pair-row .device.back img.screen { width: 638px; }
+  .shot[data-device="iphone"].pair .pair-row .device.up { margin-bottom: 110px; }
   .shot[data-device="ipad"].pair .pair-row .device { padding: 20px; }
-  .shot[data-device="ipad"].pair .pair-row .device img.screen { width: 880px; border-radius: 22px; }
+  .shot[data-device="ipad"].pair .pair-row .device img.screen { width: 1001px; border-radius: 22px; }
+  .shot[data-device="ipad"].pair .pair-row .device.back img.screen { width: 960px; }
   .shot[data-device="ipad"].pair .pair-row .device.up { margin-bottom: 130px; }
-  .shot[data-device="duo"].pair .pair-row { gap: 40px; }
   .shot[data-device="duo"].pair .pair-row .device { padding: 18px; }
-  .shot[data-device="duo"].pair .pair-row .device img.screen { width: 1260px; border-radius: 26px; }
+  .shot[data-device="duo"].pair .pair-row .device img.screen { width: 1382px; border-radius: 26px; }
+  .shot[data-device="duo"].pair .pair-row .device.back img.screen { width: 1330px; }
   .shot[data-device="duo"].pair .pair-row .device.up { margin-bottom: 100px; }
+  /* 照 App 引導頁 TwinPhoneShowcase：兩支錯開、略重疊——左前（較低）壓在右後（較高、略小）上面 */
+  .shot.pair .pair-row { gap: 0; }
+  .shot.pair .pair-row .device.front { z-index: 2; }
+  .shot.pair .pair-row .device.back { z-index: 1; margin-left: -80px; }
+  .shot[data-device="ipad"].pair .pair-row .device.back { margin-left: -60px; }
+  .shot[data-device="duo"].pair .pair-row .device.back { margin-left: -40px; }
 </style>
 </head>
 <body>
@@ -419,7 +425,7 @@
          + ' alt="TripEZGo ' + LANG_NAME[lang] + ' ' + D.name + ' ' + n + '">' + (tag ? '<span class="tg ' + (tagCls || '') + '">' + tag + '</span>' : '') + '</div>';
       return d;
     }
-    if (i === PAIR) { sec.classList.add('pair'); h += '<div class="pair-row" data-od-id="' + sec.id + '-pair">' + dev(n + 'a', 'up', MATES_TAG[lang][0], 'me') + dev(n + 'b', '', MATES_TAG[lang][1]) + '</div>'; }
+    if (i === PAIR) { sec.classList.add('pair'); h += '<div class="pair-row" data-od-id="' + sec.id + '-pair">' + dev(n + 'a', 'front', MATES_TAG[lang][0], 'me') + dev(n + 'b', 'up back', MATES_TAG[lang][1]) + '</div>'; }
     else h += dev(n);
     sec.innerHTML = h;
     return sec;
