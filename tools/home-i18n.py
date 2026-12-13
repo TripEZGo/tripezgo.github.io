@@ -806,7 +806,6 @@ def build(lang):
         body = re.sub(r'(?<=[^\s>])(<span class="nb">|<em>)', r' \1', body)
         body = body.replace('</span><span class="nb">', '</span> <span class="nb">')
     # 連結與語言切換
-    body = body.replace('/assets/img/shots/v2/zh/', f'/assets/img/shots/v2/{lang}/')
     body = body.replace('href="/privacy.html"', f'href="/{lang}/privacy.html"').replace('href="/terms.html"', f'href="/{lang}/terms.html"')
     body = body.replace('class="brand" href="/"', f'class="brand" href="/{lang}/"')
     body = body.replace('href="/#about"', f'href="/{lang}/#about"')
@@ -870,7 +869,6 @@ def build_cn():
     body = re.sub(r'(alt|aria-label|title)="([^"]+)"', lambda m: f'{m.group(1)}="{tr(m.group(2))}"', body)
     body = re.sub(r'\x00(\d+)\x00', lambda m: held[int(m.group(1))], body)
     body = body.replace('\x01', faq_ld(body))
-    body = body.replace('/assets/img/shots/v2/zh/', '/assets/img/shots/v2/zh-Hans/')
     # 隱私、條款、聯絡、公告還沒有簡體版：連結照舊指到繁中那一份
     zh_link = '<a class="lang" href="/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>'
     cn_link = '<a class="lang" href="/zh-cn/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>'

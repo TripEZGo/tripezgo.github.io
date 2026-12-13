@@ -537,11 +537,9 @@ h3 { font-size:var(--text-xl); margin:0 0 10px; font-weight:600; }
 /* ─── iPhone 外框：圖（預覽）→ 捲到附近換成可操作的 HTML 畫面 ─────────── */
 .ph.shot.phone { position:relative; overflow:hidden; background:#000;
   box-shadow:0 0 0 calc(var(--w) * .022) #1b1b1d, 0 0 0 calc(var(--w) * .028) #3a3a3d, var(--shadow-lg); }
-.ph.shot.phone > img { position:absolute; inset:0; transition:opacity .25s; }
 .ph.shot.phone > iframe { position:absolute; top:0; left:0; width:402px; height:874px; border:0; transform-origin:0 0;
   opacity:0; transition:opacity .25s; background:#fff; }
 .ph.shot.phone.is-live > iframe { opacity:1; }
-.ph.shot.phone.is-live > img { opacity:0; }
 /* 整合卡片裡的手機 */
 .tool > .ph:not(.shot), .tool > .ph.shot { --w:min(100%, 200px); margin:0 auto 18px; }
 /* 小工具／整合卡片裡的手機：卡片多寬就多寬（上限 220），手機兩欄時也撐得住 */
@@ -560,13 +558,12 @@ h3 { font-size:var(--text-xl); margin:0 0 10px; font-weight:600; }
     var(--shadow-lg);
   margin:calc(var(--bz) + 3px);
 }
-.ph.shot.phone > img, .ph.shot.phone > iframe { border-radius:inherit; }
+.ph.shot.phone > iframe { border-radius:inherit; }
 .ph.shot.phone > iframe { clip-path:inset(0 round 59px); }   /* iframe 座標（402 寬）裡的 .148 × 402 */
 .ph.shot.phone::before, .ph.shot.phone::after { content:""; position:absolute; width:calc(var(--bz) * .9);
   background:linear-gradient(90deg, #2c2c2e, #6e6e73); border-radius:2px; pointer-events:none; }
 .ph.shot.phone::before { left:calc(-1 * var(--bz) - 2.4px - var(--bz) * .8); top:22%; height:12%; }   /* 音量鍵 */
 .ph.shot.phone::after  { right:calc(-1 * var(--bz) - 2.4px - var(--bz) * .8); top:26%; height:16%; }  /* 側邊按鈕 */
-.ph.shot.phone > img { overflow:hidden; }
 
 /* 自動示範的進度：就是螢幕底部那條 Home 指示條本身，黑色往右填，不用主題色（使用者 2026-10-12）。
    跟畫面裡的 .home 同一個位置大小（141×5、離底 8，402 寬），照手機寬等比縮放；有示範的畫面把原生那條藏掉（autoplay.js） */

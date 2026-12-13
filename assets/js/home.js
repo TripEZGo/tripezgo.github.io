@@ -331,16 +331,16 @@ const io = new IntersectionObserver((entries) => entries.forEach((en) => {
 document.querySelectorAll('[data-lazy-demo]').forEach((el) => io.observe(el));
 
 /* ── iPhone 外框裡的 App 畫面 ────────────────────────────────────────────
-   每張 App 截圖（/assets/img/shots/v2/<lang>/<name>.webp）本來就是 screens/<page>.html 渲染出來的。
-   捲到附近時，同一張圖換成那個 HTML 畫面的互動版（iframe，interactive=1）：看起來一模一樣，但可以點。
-   沒有 JS、或還沒捲到的時候，就是那張圖。 */
+   網站上不放任何 App 畫面的截圖（使用者 2026-12-14）：每支手機是 <figure class="ph shot" data-screen-page="<name>" aria-label="…">，
+   捲到附近時掛上 screens/<page>.html 的互動版（iframe，interactive=1）。
+   沒有 JS、或還沒捲到的時候，就是空的手機外框（有 JS 時加轉圈）。 */
 const SCREEN_OF = {
   // 2026-12 改版（assets/js/redesign/）：靈感區兩支連動（左＝第三方 App 分享、右＝靈感清單）、旅伴共編兩支（你／小安），由 insp.js、mates.js 演
   'insp-chain': ['share-igi', ''], 'insp-src': ['share-igi', ''], 'insp-list': ['inspiration', 'chain=1'],
   'mates-me': ['calendar', 'day=2'], 'mates-them': ['calendar', 'day=2'],
   home: ['home', 'layout=live:m,todo:s,fx:s,overview:m'],
   calendar: ['calendar', 'day=2'], timeline: ['timeline', 'day=2'], overview: ['overview-170', ''],
-  'event-extra': ['event', 'extra=1'], 'event-airport': ['event', 'event=d1-flight-tpe-okj'], leg: ['leg', ''], map: ['map', ''], 'map-place': ['map-demo', '']   /* 主視覺左邊的地圖：引導頁的離線地圖（MapKit 事先畫好的底圖），秒開、不轉圈等 MapKit（使用者 2026-12-11） */,
+  'event-extra': ['event', 'extra=1'], 'event-airport': ['event', 'event=d1-flight-tpe-okj'], leg: ['leg', ''], map: ['map', ''], 'map-place': ['map-live', 'pan=0&nav=0&today=2&sel=d2-itsukushima'],
   'map-store': ['map-store', ''], 'map-nav': ['map-nav', ''], members: ['members', ''],
   'share-location': ['share-location', ''], lock: ['lock', ''], widget: ['widget', ''],
   note: ['note', ''], fx: ['fx', ''], shop: ['shop', ''], scan: ['scan', ''],
@@ -467,10 +467,11 @@ const vio = new IntersectionObserver((es) => es.forEach((en) => {
   a.st.visible = en.isIntersecting; a.apply();
 }), { threshold: 0.35 });
 const phones = [...document.querySelectorAll('figure.ph.shot')].filter((f) => {
-  const m = f.querySelector('img')?.getAttribute('src')?.match(/\/shots\/v2\/[\w-]+\/([\w-]+)\.webp$/);
-  const key = f.dataset.screenPage || m?.[1];   // data-screen-page：圖還是舊的，畫面換成新的那一支
-  if (!m || !SCREEN_OF[key]) return false;
-  f.dataset.screen = key; f.classList.add('phone'); return true;
+  const key = f.dataset.screenPage;   // data-screen-page：這支手機要掛 SCREEN_OF 的哪一個畫面
+  if (!key || !SCREEN_OF[key]) return false;
+  f.dataset.screen = key; f.classList.add('phone');
+  f.insertAdjacentHTML('beforeend', '<span class="ph-loading" aria-hidden="true"></span>');   // 畫面掛好之前：空的手機外框＋轉圈
+  return true;
 });
 // 外框粗細用像素寬算（--wpx）：--w 有時是百分比，拿百分比去乘在 box-shadow 裡無效，整個外框會被丟掉
 // 一輪播完：背景開一份新的（新的 name＝乾淨的狀態），畫好後淡入蓋過舊的，再拿掉舊的——不閃白
@@ -515,7 +516,7 @@ function mountPhone(f) {
   if (f._mounted) return; f._mounted = true;
   const [page, q] = SCREEN_OF[f.dataset.screen];
   // MapKit JS 的 token 只認 tripezgo.com；本機用 tools/mapkit-dev-token.mjs 簽的那張（只認 localhost:8770）。
-  // 其他網域兩張都沒有，地圖畫不出來，留著預覽圖就好
+  // 其他網域兩張都沒有（預覽部署），地圖畫不出來，手機維持空框
   // 區網預覽（192.168.x／10.x）也掛：用 tools/mapkit-dev-token.mjs http://<區網IP>:<port> 簽的那張（使用者 2026-12-10）
   if (page === 'map-live' && !['tripezgo.com', 'localhost'].includes(location.hostname) && !location.hostname.endsWith('.tripezgo.com') && !/^(192\.168|10)\./.test(location.hostname)) return;
   const fr = document.createElement('iframe');
@@ -524,11 +525,10 @@ function mountPhone(f) {
   fr.src = `/screens/${page}.html?lang=${SCREEN_LANG}&interactive=1${auto ? '&auto=' + f.dataset.screen + '&av=' + AUTO_V : ''}${f.dataset.screen === 'lock' ? '&ext=1' : ''}${q ? '&' + q : ''}`;
   // 每支手機自己的狀態 id（autoplay、demo-state 用）。demo-state 只認 tzd[a-z0-9]+，其他的會被它換成亂數
   fr.name = `tzdp${phones.indexOf(f)}${f.dataset.screen.replace(/[^a-z0-9]/g, '')}`;
-  fr.title = f.querySelector('img').alt; fr.width = 402; fr.height = 874;
+  fr.title = f.getAttribute('aria-label') || f.dataset.screen; fr.width = 402; fr.height = 874;
   const isMap = page === 'map-live';
   if (!isMap) fr.loading = 'lazy';
-  // 地圖：iframe 的 load 只代表 HTML 到了，MapKit 還沒取完景（畫面一片白）。先蓋著預覽圖＋轉圈，畫面回報 ready 才換上（使用者 2026-10-12）
-  if (isMap) f.insertAdjacentHTML('beforeend', '<span class="ph-loading" aria-hidden="true"></span>');
+  // 地圖：iframe 的 load 只代表 HTML 到了，MapKit 還沒取完景（畫面一片白）。轉圈蓋著，畫面回報 ready 才露出（使用者 2026-10-12）
   const live = () => { f.classList.add('is-live'); f._auto?.apply(); };   // 載入前送的 play/pause 會掉，載入後補送一次
   fr.addEventListener('load', () => {
     if (!isMap) return live();
@@ -542,7 +542,7 @@ function mountPhone(f) {
   const st = { visible: false };   // visible 由 vio 回報；捲進畫面才播
   const hit = document.createElement('button');
   hit.type = 'button'; hit.className = 'phone-hit'; hit.setAttribute('aria-label', ZOOM); hit.title = ZOOM;
-  hit.onclick = () => { openPlay(page, q, f.querySelector('img').alt); apply(); };
+  hit.onclick = () => { openPlay(page, q, fr.title); apply(); };
   // 沒有暫停鈕，使用者也停不了（使用者 2026-10-12）：只在捲出畫面、或全螢幕試玩開著的時候停，關掉就接著播
   const apply = () => {
     const p = !st.visible || !!playDlg?.open;

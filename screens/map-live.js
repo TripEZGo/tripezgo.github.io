@@ -430,11 +430,9 @@ function setNavChrome(on) {
   d.querySelectorAll('.tab')[3].insertAdjacentHTML('beforeend', '<i class="tab-dot"></i>');
 }
 
-// ── 退回底圖：MapKit 起不來（token 只認 tripezgo.com） → 畫成 map-nav.html 那一張 ──
+// ── MapKit 起不來（token 不認這個 origin／沒網路）：不放任何底圖截圖（使用者 2026-12-14），HTML 的導航卡照畫，底下是地圖底色 ──
 function poster() {
   isPoster = true;
-  mkEl.className = 'map';
-  mkEl.style.backgroundImage = `url(img/${{ en: 'en/', ja: 'ja/', ko: 'en/' }[lang] || ''}map-nav.jpg)`;   // ko 沒有模擬器底圖，借英文那一份
   const P = S.poster;
   setPanel(navPageHtml({ man: 'straight', manText: P.man, dist: P.dist, unit: P.unit, status: P.status, dest: P.dest, progress: 0 }), 'medium');
   setNavChrome(true);
