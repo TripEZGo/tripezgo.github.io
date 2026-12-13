@@ -256,6 +256,16 @@
 
   /* 第 5 張（1.6.0）：行程詳情＋路程兩台並排（不重疊，兩台都完整露出），左邊那台抬高。畫面寬＝原圖等比縮放。
      iPhone：畫面 600、邊框 16 → 機身 632；iPad：畫面 880、邊框 20 → 機身 920；Duo：畫面 1260、邊框 18 → 機身 1296 */
+  /* 第 9 張的放大卡（行程卡樣式照 calendar.html 的 .ev.sw-eat 放大；單位 --u ＝ 畫面 1pt × 1.7 倍）：只有描邊與底色，沒有陰影 */
+  .shot .co-mark { position: absolute; z-index: 3; border: 5px solid #2f918e; box-sizing: border-box; pointer-events: none; }
+  .shot .co { position: absolute; z-index: 4; }
+  .shot .co-card { position: relative; width: max-content; padding: calc(8 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u));
+    background: #e5dbd0; border: 3px solid #bea998; border-radius: calc(8 * var(--u)); overflow: hidden; }
+  .shot .co-bar { position: absolute; left: 0; top: 0; bottom: 0; width: calc(4 * var(--u)); background: #7f4238; }
+  .shot .co-t { font-size: calc(13 * var(--u)); line-height: calc(17 * var(--u)); font-weight: 600; color: var(--ink, #241d17); white-space: nowrap; }
+  .shot .co-m { font-size: calc(12 * var(--u)); line-height: calc(16 * var(--u)); color: #7c6f63; white-space: nowrap; }
+  .shot .co-by { margin: calc(6 * var(--u)) 0 0 calc(14 * var(--u)); font-size: calc(11 * var(--u)); line-height: calc(15 * var(--u)); color: #7c6f63; white-space: nowrap; }
+  .shot .co-line { position: absolute; z-index: 3; width: 3px; background: #7c6f63; }
   /* 第 9 張的名牌（官網 .mt-tag：色點＋名字，你＝青綠點、旅伴＝赭紅點），掛在機身下面 */
   .shot .device .tg { position: absolute; left: 50%; top: calc(100% + var(--tg-gap, 30px)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: .4em;
     font-size: var(--tg-size, 44px); font-weight: 600; color: var(--ink, #241d17); white-space: nowrap; }
@@ -386,6 +396,39 @@
     return { html: html, segs: segs };
   }
 
+  /* 第 9 張（旅程共編）的放大卡：旅伴新增的那則行程放大約 1.7 倍，浮在機身右上、部分越出機身邊框；原位置用細描邊框起來，一條細線連過去；
+     下面一行「小安 加的」（App 的 ui.addedby ＋官網 mates.js 的旅伴名）。不用陰影、光暈、漸層——細描邊＋底色區隔。
+     行程卡的樣式照 screens/calendar.html 的 .ev.sw-eat（底 #e5dbd0、邊 #bea998、左色條 #7f4238、標題 13 semibold、時間與類別 12 muted）。 */
+  var CO = {
+    'zh-Hant': { t: '飯後甜點：紅葉饅頭', m: '20:15 – 21:15 · 1 小時', c: '餐廳', by: '小安 加的' },
+    'zh-Hans': { t: '饭后甜点：红叶馒头', m: '20:15 – 21:15 · 1 小时', c: '餐厅', by: '小安 加的' },
+    ja: { t: 'デザート：もみじ饅頭', m: '20:15 – 21:15 · 1 時間', c: '食事', by: 'あや が追加' },
+    en: { t: 'Dessert: momiji manju', m: '20:15 – 21:15 · 1 h', c: 'Dining', by: 'Added by Amy' },
+    ko: { t: '디저트: 모미지 만주', m: '20:15 – 21:15 · 1시간', c: '식사', by: '민지 님이 추가' }
+  };
+  /* 每種裝置：畫面寬（--screen）、邊框、畫布大小、下緣留白、畫面 pt 尺寸、那則行程在畫面上的 [x, y, w, h]（pt；calendar.html 量得，iPhone／iPad top=19、Duo top=20） */
+  var COGEO = {
+    iphone: { scr: 980, bz: 22, W: 1320, H: 2868, bot: 80, w: 402, h: 874, ev: [56, 396, 326, 60], gap: 150, over: 60, side: 'right' },
+    ipad: { scr: 1560, bz: 28, W: 2064, H: 2752, bot: 88, w: 1032, h: 1376, ev: [56, 430, 956, 60], gap: 140, over: 70, side: 'right' },
+    duo: { scr: 2000, bz: 22, W: 2853, H: 2007, bot: 64, w: 951, h: 669, ev: [56, 252, 791, 60], gap: 280, over: 90, side: 'left' }
+  };
+  /* 放大卡放在原位置下面那一片空白的時間格上（不蓋到別的行程）：Duo 右邊有直排分頁列、左邊有時間標籤：放大卡往下放到 24:00 那條線以下的空白（gap 280），往左越出機身 */
+  function calloutHTML(device, lang, id) {
+    var G = COGEO[device], c = CO[lang], S = G.scr / G.w, u = S * 1.7;
+    var scrH = G.scr * G.h / G.w, devW = G.scr + 2 * G.bz, devH = scrH + 2 * G.bz;
+    var devL = (G.W - devW) / 2, devTop = G.H - G.bot - devH;
+    var ex = devL + G.bz + G.ev[0] * S, ey = devTop + G.bz + G.ev[1] * S, ew = G.ev[2] * S, eh = G.ev[3] * S;
+    var pad = 6 * S / 2.4, mb = ey + eh + pad, cardTop = mb + G.gap;
+    var h = '<div class="co-mark" data-od-id="' + id + '-mark" style="left:' + (ex - pad) + 'px;top:' + (ey - pad) + 'px;width:' + (ew + 2 * pad) + 'px;height:' + (eh + 2 * pad) + 'px;border-radius:' + (8 * S + pad) + 'px"></div>';
+    var pos, lineX;
+    if (G.side === 'right') { var re = devL + devW + G.over; pos = 'right:' + (G.W - re) + 'px'; lineX = Math.min(re - 28 * u, ex + ew - 40); }
+    else { var le = devL - G.over; pos = 'left:' + le + 'px'; lineX = Math.max(le + 28 * u, ex + 40); }
+    h += '<div class="co" data-od-id="' + id + '-callout" style="--u:' + u + 'px;' + pos + ';top:' + cardTop + 'px">'
+      + '<div class="co-card"><i class="co-bar"></i><div class="co-t">' + c.t + '</div><div class="co-m">' + c.m + '</div><div class="co-m">' + c.c + '</div></div>'
+      + '<div class="co-by"' + (G.side === 'left' ? ' style="margin-left:' + (G.over + G.bz + 24) + 'px"' : '') + '>' + c.by + '</div></div>';
+    h += '<i class="co-line" data-od-id="' + id + '-line" style="left:' + lineX + 'px;top:' + mb + 'px;height:' + G.gap + 'px"></i>';
+    return h;
+  }
   function buildShot(lang, device, i, lazy) {
     var n = ('0' + (i + 1)).slice(-2);
     var D = DEVICES[device];
@@ -427,6 +470,7 @@
     }
     if (i === PAIR) { sec.classList.add('pair'); h += '<div class="pair-row" data-od-id="' + sec.id + '-pair">' + dev(n + 'a', 'front', MATES_TAG[lang][0], 'me') + dev(n + 'b', 'up back', MATES_TAG[lang][1]) + '</div>'; }
     else h += dev(n);
+    if (i === 8) h += calloutHTML(device, lang, sec.id);
     sec.innerHTML = h;
     return sec;
   }

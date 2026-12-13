@@ -31,7 +31,7 @@ const SLOTS = [
   ['legs', 'leg', ''],   // 1.11.0（2026-12-13）：第 6 格路程與票券（官網「路程、票券與待辦，一次排好」）、第 7 格內建超商藥妝店圖資（官網新段落同一畫面）；隱私那格不做（App Store 2.3.3：截圖要有 App 畫面）
   ['stores', 'map-live', 'nav=0&today=2&focus=shops'],
   ['map', 'map-live', 'nav=0&today=2&mates=1'],   // 1.10.0：地圖滿版＋底部面板到中，今天的行程排成照片卡（ADR-0091）；2026-12-13 使用者裁定第 8 格放回地圖並介紹旅伴位置（購物清單與筆記那格拿掉）；mates=1＝原本地圖格（面板在中、行程照片卡）多一位旅伴的位置圖釘（map-live.js 的 MATES_ONE；官網 map-mates／focus=mates 不受影響）
-  ['collaboration', 'overview-summary', ''],   // 1.11.0（2026-12-13 使用者裁定）：旅程共編＝總覽頁（第 0 顆 chip）——重要事項裡一則待辦的第二行寫「小安 加的」（App：TodoRowText.metaLine＋ui.addedby；自己加的不寫）。畫面是 overview-170（iPad／Duo 是 overview-170-wide）的 ?day=0&author=1&scroll=…，見 DEVICES 的 pageOf／queryOf
+  ['collaboration', 'calendar-co', ''],   // 1.11.0（2026-12-13 使用者最終裁定）：旅程共編＝第 2 天行事曆（calendar.html?newev=1 那則「飯後甜點」）加一張放大卡（旅伴新增的那則放大、下面一行「小安 加的」），放大卡畫在 shots.html（要越出機身）。top 與 DEVICES 的 queryOf 見下
   ['live-activity', 'lock', ''],
 ];
 const LOCALES = { zh: 'zh-Hant', hans: 'zh-Hans', en: 'en-US', ja: 'ja', ko: 'ko' };
@@ -40,10 +40,10 @@ const TEMPLATE_LANG = { zh: 'zh-Hant', hans: 'zh-Hans', en: 'en', ja: 'ja', ko: 
 // screens.mjs 的輸出：iPad 那一張叫 ipad-<頁>.png；商城檔名 iPad 加 ipad- 前綴
 const DEVICES = {
   // pageOf：這個裝置某一格改畫別的頁。總覽那一格 iPhone 先換成 1.7.0 新總覽（overview-170，day=1：停在第 1 天，行程卡、封面、待辦、路程都看得到）；iPad／Duo 的新總覽版面還沒有稿（見 .scratch/v170-todo 票 33），先沿用舊的
-  iphone: { query: '', prefix: '', viewport: { width: 1320, height: 2868 }, pageOf: { overview: 'overview-170', 'overview-summary': 'overview-170' }, queryOf: { overview: 'day=1', 'overview-summary': 'day=0&author=1&scroll=470' } },
-  ipad: { query: 'device=ipad', prefix: 'ipad-', viewport: { width: 2064, height: 2752 }, pageOf: { overview: 'overview-170-wide', 'overview-summary': 'overview-170-wide' }, queryOf: { overview: 'day=1', 'overview-summary': 'day=0&author=1' } },
+  iphone: { query: '', prefix: '', viewport: { width: 1320, height: 2868 }, pageOf: { overview: 'overview-170', 'calendar-co': 'calendar' }, queryOf: { overview: 'day=1', 'calendar-co': 'day=2&top=19&newev=1' } },
+  ipad: { query: 'device=ipad', prefix: 'ipad-', viewport: { width: 2064, height: 2752 }, pageOf: { overview: 'overview-170-wide', 'calendar-co': 'calendar' }, queryOf: { overview: 'day=1', 'calendar-co': 'day=2&top=19&newev=1' } },
   // iPhone Duo 內側螢幕橫放：951×669pt @3x ＝ 2853×2007（screens/ 的 ?device=duo）；商城檔名加 duo- 前綴
-  duo: { query: 'device=duo', prefix: 'duo-', viewport: { width: 2853, height: 2007 }, pageOf: { overview: 'overview-170-wide', 'overview-summary': 'overview-170-wide' }, queryOf: { overview: 'day=1', 'overview-summary': 'day=0&author=1&scroll=300' } },
+  duo: { query: 'device=duo', prefix: 'duo-', viewport: { width: 2853, height: 2007 }, pageOf: { overview: 'overview-170-wide', 'calendar-co': 'calendar' }, queryOf: { overview: 'day=1', 'calendar-co': 'day=2&top=20&newev=1' } },
 };
 
 // 地圖那幾格要連 MapKit 的圖磚，偶爾等不到 data-ready（15 秒）——同一格最多再試八次（MapKit 圖磚偶爾載不齊，iPad 的位置共享那格尤其常等不到）
