@@ -461,7 +461,7 @@ async function loadMapKit(timeoutMs = 9000) {
       const mk = window.mapkit;
       mk.addEventListener('configuration-change', e => { if (e.status === 'Initialized') { clearTimeout(timer); resolve(mk); } });
       mk.addEventListener('error', e => { clearTimeout(timer); reject(new Error(e.status || 'mapkit error')); });
-      mk.init({ authorizationCallback: done => done(CONFIG.mapkitToken), language: { 'zh-Hant-TW': 'zh-Hant', en: 'en', ja: 'ja', ko: 'ko' }[lang] || 'zh-Hant' });
+      mk.init({ authorizationCallback: done => done(CONFIG.mapkitTokens?.[location.origin] || CONFIG.mapkitToken), language: { 'zh-Hant-TW': 'zh-Hant', en: 'en', ja: 'ja', ko: 'ko' }[lang] || 'zh-Hant' });
     };
     document.head.appendChild(el);
   });

@@ -400,7 +400,7 @@ function loadMapKit() {
       el.src = 'https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js';
       el.crossOrigin = 'anonymous';
       el.onload = () => {
-        window.mapkit.init({ authorizationCallback: (done) => done(CONFIG.mapkitToken) });
+        window.mapkit.init({ authorizationCallback: (done) => done(CONFIG.mapkitTokens?.[location.origin] || CONFIG.mapkitToken) });
         resolve(window.mapkit);
       };
       el.onerror = reject;

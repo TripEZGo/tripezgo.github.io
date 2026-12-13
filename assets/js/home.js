@@ -517,7 +517,7 @@ function mountPhone(f) {
   // MapKit JS 的 token 只認 tripezgo.com；本機用 tools/mapkit-dev-token.mjs 簽的那張（只認 localhost:8770）。
   // 其他網域兩張都沒有，地圖畫不出來，留著預覽圖就好
   // 區網預覽（192.168.x／10.x）也掛：用 tools/mapkit-dev-token.mjs http://<區網IP>:<port> 簽的那張（使用者 2026-12-10）
-  if (page === 'map-live' && !['tripezgo.com', 'localhost'].includes(location.hostname) && !/^(192\.168|10)\./.test(location.hostname)) return;
+  if (page === 'map-live' && !['tripezgo.com', 'localhost'].includes(location.hostname) && !location.hostname.endsWith('.tripezgo.com') && !/^(192\.168|10)\./.test(location.hostname)) return;
   const fr = document.createElement('iframe');
   // 自動示範只給有東西可操作的段落：Hero 三張與筆記不跑（使用者 2026-10-11）
   const auto = !f.closest('.hero') && !NO_AUTO.has(f.dataset.screen);
