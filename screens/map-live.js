@@ -255,6 +255,9 @@ const L10 = {
 }[lang] || {};
 const CHIP_ICON = [null, 'restaurant', 'cafe', 'museum', 'park', 'rail-metro', 'parking', 'shop'];
 const LIVE_ON = params.get('focus') === 'mates';
+// focus=shops：官網「內建超商藥妝店圖資」那一段與商城第 8 張——面板收到最低、鏡頭拉到商家最密的那一帶（frameDay 的 SHOPS_FOCUS 那一支）
+const SHOPS_FOCUS = params.get('focus') === 'shops';
+const PANEL_SMALL = LIVE_ON || SHOPS_FOCUS;
 // nav=0 是「打開地圖的預設樣子」：選在今天，看今天的路線與標記（App 開地圖時預選今天）
 let day = params.get('nav') === '0' ? todayNo : NAV_DAY;
 const chipHtml = () => [`<div class="chip all${day == null ? ' on' : ''}" data-day=""${interactive ? ' data-tap' : ''}><b>${S.all}</b></div>`].concat(Array.from({ length: trip.dayCount }, (_, i) => {
@@ -394,7 +397,7 @@ function jaWrap(root) {
   }
 }
 let isPoster = false;
-let panelTop = LIVE_ON ? DETENT.small : DETENT.medium;
+let panelTop = PANEL_SMALL ? DETENT.small : DETENT.medium;
 function setPanel(html, detent) {
   panelTop = DETENT[detent] ?? DETENT.medium;
   pnl.style.top = `${panelTop}px`;
@@ -407,7 +410,7 @@ function setPanel(html, detent) {
   jaWrap(cardSlot);
   if (lang === 'en') cardSlot.querySelectorAll('.pg-detail, .nv-status').forEach(el => { el.innerHTML = el.innerHTML.replace(/ · /g, '<span class="mdot"> · </span>'); });
 }
-const setCard = html => setPanel(html, html ? 'medium' : (LIVE_ON ? 'small' : 'medium'));
+const setCard = html => setPanel(html, html ? 'medium' : (PANEL_SMALL ? 'small' : 'medium'));
 ['search', 'live'].forEach(c => jaWrap(d.querySelector('.' + c)));
 jaWrap(d.querySelector('#chips')); jaWrap(d.querySelector('.lrail'));
 // 導航中：狀態列 9:41 後面一枚定位箭頭、地圖分頁的 icon 掛一顆點（同 map.js）
@@ -677,7 +680,7 @@ async function live(mk) {
     else if (sel?.kind === 'shop') setPanel(shopPageHtml(SHOPS.find(s => s.id === sel.id)), 'medium');
     else if (sel?.kind === 'mate') setPanel(matePageHtml(MATES.find(m => m.id === sel.id)), 'medium');
     else if (nav) setPanel(navPageHtml({ ...nav.card, target: nav.target }), 'medium');
-    else setPanel(rowsHtml(), LIVE_ON ? 'small' : 'medium');
+    else setPanel(rowsHtml(), PANEL_SMALL ? 'small' : 'medium');
   }
 
   // ── 步行導航（WalkingNavigationUseCase.linking ＋ progress、MapViewController.card(from:)） ──
@@ -814,6 +817,12 @@ async function live(mk) {
 
   // ── 鏡頭：這一天最大的一串相近站（相鄰 3 公里內）框進來 ──
   function frameDay() {
+    if (SHOPS_FOCUS) {
+      // 商家最密的那一點（300 公尺內鄰居最多的店）為中心；跨度要壓在 3 公里內（shopVisibleMaxSpanMetres），商家圖釘才會畫
+      const hub = SHOPS.map(a => ({ a, n: SHOPS.filter(b => metresBetween([a.lat, a.lon], [b.lat, b.lon]) < 300).length })).sort((x, y) => y.n - x.n)[0].a;
+      frame([shopAnn[hub.id].ann], { padding: fitPadding(), minimumSpan: new mk.CoordinateSpan(0.0115, 0.0115) }, [[hub.lat, hub.lon]], false);
+      return;
+    }
     const seq = day == null ? trip.days.flatMap(x => routes[x.day]) : routes[day];
     let best = [], cur = [];
     for (const p of seq) { if (cur.length && metresBetween(cur[cur.length - 1].at, p.at) > 3000) { if (cur.length > best.length) best = cur; cur = []; } cur.push(p); }

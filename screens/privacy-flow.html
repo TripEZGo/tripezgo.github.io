@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<!-- stamp-screens:start --><script type="importmap">{"imports":{"/screens/ai-flow-strings.js":"/screens/ai-flow-strings.js?v=c06184c17c","/screens/autoplay.js":"/screens/autoplay.js?v=1190f691ed","/screens/chrome.js":"/screens/chrome.js?v=dfed91d9cd","/screens/demo-state.js":"/screens/demo-state.js?v=9a9fea154c","/screens/hans-dict.js":"/screens/hans-dict.js?v=44d2e654ab","/screens/inspiration-chain.js":"/screens/inspiration-chain.js?v=6d5d165659","/screens/inspiration-data.js":"/screens/inspiration-data.js?v=b870cb0027","/screens/inspiration-strings.js":"/screens/inspiration-strings.js?v=963b6d1355","/screens/map-live.js":"/screens/map-live.js?v=229d142f64","/screens/map-static.js":"/screens/map-static.js?v=125b117e82","/screens/map.js":"/screens/map.js?v=0623c458ce","/screens/pending-state.js":"/screens/pending-state.js?v=4a8a79f431","/screens/share-ext.js":"/screens/share-ext.js?v=b64c731387","/screens/stories-demo-home.js":"/screens/stories-demo-home.js?v=121b109219","/screens/stories-demo-library.js":"/screens/stories-demo-library.js?v=9d80a801a2","/screens/stories-demo-map.js":"/screens/stories-demo-map.js?v=17db08d328","/screens/stories-demo-paywall.js":"/screens/stories-demo-paywall.js?v=58fbe0ec90","/screens/stories-demo-plan.js":"/screens/stories-demo-plan.js?v=5291740d88","/screens/stories-map.js":"/screens/stories-map.js?v=4532c86530","/screens/stories-plan.js":"/screens/stories-plan.js?v=1ff6396919","/screens/stories-tools.js":"/screens/stories-tools.js?v=06af332914","/screens/stories.js":"/screens/stories.js?v=e8193cb5be","/screens/tools.js":"/screens/tools.js?v=6273dbcff9","/screens/type-picker.js":"/screens/type-picker.js?v=105b6ed75a","/screens/zoom.js":"/screens/zoom.js?v=02ec7a2682","/trip/app.js":"/trip/app.js?v=ead80965c2","/trip/cloudkit.js":"/trip/cloudkit.js?v=da0e9f9ebd","/trip/config.js":"/trip/config.js?v=d7fac2d1c8","/trip/core.js":"/trip/core.js?v=49f922643b","/trip/icons.js":"/trip/icons.js?v=179e1f6e03","/trip/looks.js":"/trip/looks.js?v=d145355228","/trip/strings.js":"/trip/strings.js?v=647d020fff"}}</script><!-- stamp-screens:end -->
+<!-- stamp-screens:start --><script type="importmap">{"imports":{"/screens/ai-flow-strings.js":"/screens/ai-flow-strings.js?v=c06184c17c","/screens/autoplay.js":"/screens/autoplay.js?v=1190f691ed","/screens/chrome.js":"/screens/chrome.js?v=dfed91d9cd","/screens/demo-state.js":"/screens/demo-state.js?v=9a9fea154c","/screens/hans-dict.js":"/screens/hans-dict.js?v=44d2e654ab","/screens/inspiration-chain.js":"/screens/inspiration-chain.js?v=6d5d165659","/screens/inspiration-data.js":"/screens/inspiration-data.js?v=b870cb0027","/screens/inspiration-strings.js":"/screens/inspiration-strings.js?v=963b6d1355","/screens/map-live.js":"/screens/map-live.js?v=bfd3282e74","/screens/map-static.js":"/screens/map-static.js?v=125b117e82","/screens/map.js":"/screens/map.js?v=0623c458ce","/screens/pending-state.js":"/screens/pending-state.js?v=4a8a79f431","/screens/share-ext.js":"/screens/share-ext.js?v=b64c731387","/screens/stories-demo-home.js":"/screens/stories-demo-home.js?v=121b109219","/screens/stories-demo-library.js":"/screens/stories-demo-library.js?v=9d80a801a2","/screens/stories-demo-map.js":"/screens/stories-demo-map.js?v=17db08d328","/screens/stories-demo-paywall.js":"/screens/stories-demo-paywall.js?v=58fbe0ec90","/screens/stories-demo-plan.js":"/screens/stories-demo-plan.js?v=5291740d88","/screens/stories-map.js":"/screens/stories-map.js?v=4532c86530","/screens/stories-plan.js":"/screens/stories-plan.js?v=1ff6396919","/screens/stories-tools.js":"/screens/stories-tools.js?v=06af332914","/screens/stories.js":"/screens/stories.js?v=e8193cb5be","/screens/tools.js":"/screens/tools.js?v=6273dbcff9","/screens/type-picker.js":"/screens/type-picker.js?v=105b6ed75a","/screens/zoom.js":"/screens/zoom.js?v=02ec7a2682","/trip/app.js":"/trip/app.js?v=ead80965c2","/trip/cloudkit.js":"/trip/cloudkit.js?v=da0e9f9ebd","/trip/config.js":"/trip/config.js?v=d7fac2d1c8","/trip/core.js":"/trip/core.js?v=49f922643b","/trip/icons.js":"/trip/icons.js?v=179e1f6e03","/trip/looks.js":"/trip/looks.js?v=d145355228","/trip/strings.js":"/trip/strings.js?v=647d020fff"}}</script><!-- stamp-screens:end -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>privacy flow</title>
 <!--
@@ -133,6 +133,8 @@
   var FS = {
     'zh-Hant-TW': { account: '你的 Apple 帳號', me: '你的 iPhone', ipad: '你的 iPad', cloud: 'Apple iCloud', cloudOn: '備份與同步', mates: ['小美', '阿哲', 'Yuki'], shared: '經 iCloud 同步，並與 3 位旅伴共編。' },
     en: { account: 'Your Apple Account', me: 'Your iPhone', ipad: 'Your iPad', cloud: 'Apple iCloud', cloudOn: 'Backup & sync', mates: ['Mia', 'Ken', 'Yuki'], shared: 'Synced through iCloud, co-edited with 3 companions.' },
+    'zh-Hans': { account: '你的 Apple 账号', me: '你的 iPhone', ipad: '你的 iPad', cloud: 'Apple iCloud', cloudOn: '备份与同步', mates: ['小美', '阿哲', 'Yuki'], shared: '经 iCloud 同步，并与 3 位旅伴共编。' },
+    ko: { account: '내 Apple 계정', me: '내 iPhone', ipad: '내 iPad', cloud: 'Apple iCloud', cloudOn: '백업 및 동기화', mates: ['미나', '준', 'Yuki'], shared: 'iCloud로 동기화하고 동행 3명과 공동 편집합니다.' },
     ja: { account: 'あなたの Apple アカウント', me: 'あなたの iPhone', ipad: 'あなたの iPad', cloud: 'Apple iCloud', cloudOn: 'バックアップと同期', mates: ['ミカ', 'ケン', 'ユキ'], shared: 'iCloud で同期し、旅の仲間 3 人と共同編集。' }
   };
   var F = FS[lang] || FS.en;
@@ -167,7 +169,7 @@
     '</div>' +
     '</div>';
   var stage = el.querySelector('.pf-stage'), GAP = 6;
-  function box(n) { var r = n.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { l: r.left - s.left, t: r.top - s.top, r: r.right - s.left, b: r.bottom - s.top, w: r.width, h: r.height }; }
+  function box(n) { var r = n.getBoundingClientRect(), s = stage.getBoundingClientRect(), z = window.__pfZoom || 1; return { l: (r.left - s.left) / z, t: (r.top - s.top) / z, r: (r.right - s.left) / z, b: (r.bottom - s.top) / z, w: r.width / z, h: r.height / z }; }
   function pt(n, side) { var k = box(n); return side === 'left' ? [k.l - GAP, k.t + k.h / 2] : side === 'right' ? [k.r + GAP, k.t + k.h / 2] : side === 'top' ? [k.l + k.w / 2, k.t - GAP] : [k.l + k.w / 2, k.b + GAP]; }
   function hCurve(a, b) { var m = (a[0] + b[0]) / 2; return 'M' + a[0] + ' ' + a[1] + 'C' + m + ' ' + a[1] + ' ' + m + ' ' + b[1] + ' ' + b[0] + ' ' + b[1]; }
   function vCurve(a, b) { var m = (a[1] + b[1]) / 2; return 'M' + a[0] + ' ' + a[1] + 'C' + a[0] + ' ' + m + ' ' + b[0] + ' ' + m + ' ' + b[0] + ' ' + b[1]; }
@@ -180,7 +182,7 @@
     var below = mates ? box(mates).t > box(cloud).b : false;
     el.querySelectorAll('.pf-mate .pf-tile').forEach(function (t, i) { draw('mate-' + (i + 1), below ? vCurve(pt(cloud, 'bottom'), pt(t, 'top')) : hCurve(pt(cloudTile, 'right'), pt(t, 'left'))); });
   }
-  layout(); new ResizeObserver(layout).observe(stage);
+  layout(); new ResizeObserver(layout).observe(stage); window.__pfLayout = layout;   // 商城截圖模式（下面的 module）放大整張圖後要重算線
   // 長按暫停傳輸線、放開繼續：殼（demo.html）蓋在上面接手勢，再用 tz-auto-ctl 訊息通知這一頁。這一頁沒有「播完」，所以點一下不做事。
   addEventListener('message', function (e) {
     var d = e.data || {};
@@ -188,6 +190,28 @@
   });
   try { parent.postMessage({ type: 'tz-auto-hello' }, '*'); } catch (x) {}
 })();
+</script>
+<script type="module">
+// 商城截圖（tools/store/make.mjs 第 6 張）：?store=1（iPhone）、?device=ipad／duo——把資料流向圖放進一支跟其他畫面同尺寸的螢幕（.device#d、狀態列、9:41），
+// 圖照官網的樣子放大、全開、不流動（still）。沒帶這些參數就是原本給引導頁用的那一張卡，一格都不動。
+import { params, ipad, duo, DEV, chrome, ready } from './chrome.js';
+if (params.get('store') === '1' || ipad || duo) {
+  document.documentElement.classList.add('still');
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = './screen.css'; document.head.appendChild(css);
+  await new Promise(r => { css.onload = r; css.onerror = r; });
+  const st = document.createElement('style');
+  const zoom = ipad ? 1.55 : duo ? 1.4 : 1.2; window.__pfZoom = zoom;
+  st.textContent = `html, body { overflow: hidden; } body { display: block; padding: 0; }
+    #d { background: var(--page); display: flex; align-items: center; justify-content: center; ${duo ? `padding-right: ${DEV.bar}px;` : ''} }
+    #d .flow { width: ${ipad ? 620 : duo ? 560 : 306}px; max-width: none; margin: 0; zoom: ${zoom}; }`;
+  document.head.appendChild(st);
+  const d = document.createElement('div'); d.className = 'device'; d.id = 'd';
+  const flow = document.getElementById('flow');
+  document.body.prepend(d); d.appendChild(flow);
+  chrome(d, { tab: null });
+  window.__pfLayout();
+  ready();
+}
 </script>
 </body>
 </html>
