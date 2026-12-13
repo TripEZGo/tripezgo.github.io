@@ -30,7 +30,7 @@
   set(sec('#privacy h2'), 'privacy');
   set(sec('#ai h2'), 'ai');
   const bands = [...document.querySelectorAll('main > section.feature-band')];
-  ['day', 'leg', 'map', 'mates'].forEach((k, i) => { const h = bands[i]?.querySelector('h2, h3'); if (h && !h.dataset.keep) set(h, k); });
+  ['day', 'leg', 'map', 'stores', 'mates'].forEach((k, i) => { const h = bands[i]?.querySelector('h2, h3'); if (h && !h.dataset.keep && T[k]) set(h, k); });   // stores（內建超商藥妝店圖資）的字只在首頁母版與 home-i18n 表裡，這裡沒有對照
   set(sec('#more-features h2'), 'more');
   set(sec('#glance h3, #glance h2'), 'glance');
   set(sec('#tools h2'), 'tools');

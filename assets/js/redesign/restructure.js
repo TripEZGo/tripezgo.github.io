@@ -86,7 +86,7 @@
 
   // 沒有 id 的功能帶補上 id（書籤要跳過去）
   const bands = [...document.querySelectorAll('main > section.feature-band')];
-  ['features', 'leg', 'map', 'mates'].forEach((id, i) => { if (bands[i] && !bands[i].id) bands[i].id = id; });
+  ['features', 'leg', 'map', 'stores', 'mates'].forEach((id, i) => { if (bands[i] && !bands[i].id) bands[i].id = id; });
 
   // 收尾的下載區塊（使用者 2026-12-11「底部的在 App Store 下載 改設計一個區塊」）：取代右下角浮動的「立即下載 App」。
   // App 圖示、一句標題、免註冊／離線可用／免費下載、App Store 按鈕；桌機另放 QR Code（手機自己掃不到自己，不放）。
@@ -130,7 +130,7 @@
   if (promo && ann) ann.after(promo);
 
   // 和旅伴一起編：兩支手機改成引導頁的共編動畫（mates.js）——左前是你、右後是旅伴
-  const matesFigs = [...(document.getElementById('mates') || document.querySelectorAll('main > section.feature-band')[3])?.querySelectorAll('figure.ph.shot') || []];
+  const matesFigs = [...(document.getElementById('mates') || document.querySelectorAll('main > section.feature-band')[4])?.querySelectorAll('figure.ph.shot') || []];
   if (matesFigs.length >= 2) { matesFigs[0].dataset.screenPage = 'mates-me'; matesFigs[1].dataset.screenPage = 'mates-them'; }
 
   // 主視覺背景（使用者 2026-12-11「用我的照片像素畫 要蓋上半透明底 是整個區塊的背景圖」）：宮島大鳥居的照片縮成 128×72、減色的像素畫
