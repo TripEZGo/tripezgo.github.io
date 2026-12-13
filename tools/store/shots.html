@@ -256,9 +256,18 @@
 
   /* 第 5 張（1.6.0）：行程詳情＋路程兩台並排（不重疊，兩台都完整露出），左邊那台抬高。畫面寬＝原圖等比縮放。
      iPhone：畫面 600、邊框 16 → 機身 632；iPad：畫面 880、邊框 20 → 機身 920；Duo：畫面 1260、邊框 18 → 機身 1296 */
+  /* 第 9 張的名牌（官網 .mt-tag：色點＋名字，你＝青綠點、旅伴＝赭紅點），掛在機身下面 */
+  .shot .device .tg { position: absolute; left: 50%; top: calc(100% + var(--tg-gap, 30px)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: .4em;
+    font-size: var(--tg-size, 44px); font-weight: 600; color: var(--ink, #241d17); white-space: nowrap; }
+  .shot .device .tg::before { content: ""; width: .42em; height: .42em; border-radius: 50%; background: #c2693d; }
+  .shot .device .tg.me::before { background: #2f918e; }
+  .shot { --tg-size: 44px; --tg-gap: 30px; }
+  .shot[data-device="ipad"] { --tg-size: 56px; --tg-gap: 34px; }
+  .shot[data-device="duo"] { --tg-size: 52px; --tg-gap: 30px; }
   .shot.pair { --side: 100px; }
   .shot.pair .pair-row { position: absolute; z-index: 1; left: 50%; bottom: var(--dev-bottom); transform: translateX(-50%); display: flex; align-items: flex-end; }
   .shot.pair .pair-row .device { position: relative; left: auto; bottom: auto; transform: none; }   /* relative：iPad 機身上緣的 .rail 要相對機身定位 */
+  .shot.pair .pair-row { bottom: calc(var(--dev-bottom) + var(--tg-size) * 2.6); }   /* 名牌掛在機身下面，整排往上讓出一行 */
   .shot[data-device="iphone"].pair { --title: 138px; --sub: 56px; --sub-gap: 34px; --halo-top: 900px; }
   .shot[data-device="iphone"].pair .pair-row { gap: 24px; }
   .shot[data-device="iphone"].pair .pair-row .device { padding: 16px; border-radius: 82px; }
@@ -286,9 +295,9 @@
       ['行事曆排行程，|[時間軸]排路程', '拖曳調整時段，待排行程拖進時段'],
       ['[總覽]|一天一頁', '行程卡有封面與待辦，卡與卡之間是路程'],
       ['從其他 App|分享進[靈感]', 'Safari、地圖、社群、相簿，可直接排成行程'],
-      ['[隱私優先]|離線可用', '旅程只存在你的裝置與 iCloud，沒有網路也能用'],
       ['[路程、票券]|與待辦一次排好', '路上時間自動估好，票券與訂位確認跟著行程'],
-      ['內建[超商藥妝店]|圖資', '超過 55,000 間店的位置與營業狀態，離線可用'],
+      ['內建[超商藥妝店]|圖資', '超過 55,000 間店，離線可用'],
+      ['[購物清單]|與筆記', '邊買邊勾選，記下實付金額'],
       ['[一起安排]|安心出發', '旅伴一起編行程；出發後開啟位置分享，彼此照應更安心。'],
       ['[即時動態]|與 Widget', '鎖定畫面顯示下一站，不用解鎖']
     ],
@@ -298,9 +307,9 @@
       ['日历排行程，|[时间轴]排路程', '拖动调整时段，待排行程拖进时段'],
       ['[总览]|一天一页', '行程卡有封面和待办，卡片之间是路程'],
       ['从其他 App|分享进[灵感]', 'Safari、地图、社交媒体、相册，可直接排成行程'],
-      ['[隐私优先]|离线可用', '旅程只存在你的设备和 iCloud，没有网络也能用'],
       ['[路程、票券]|与待办一次排好', '路上时间自动估好，票券和订位确认跟着行程'],
-      ['内置[便利店药妆店]|地图数据', '超过 55,000 家店的位置和营业状态，离线可用'],
+      ['内置[便利店药妆店]|地图数据', '超过 55,000 家店，离线可用'],
+      ['[购物清单]|与笔记', '边买边勾选，记下实付金额'],
       ['[一起安排]|安心出发', '旅伴一起编行程；出发后开启位置共享，彼此照应更安心。'],
       ['[实时活动]|与小组件', '锁屏显示下一站，不用解锁']
     ],
@@ -310,9 +319,9 @@
       ['予定はカレンダー、^移動は[タイムライン]', 'ドラッグで時間帯を調整、未定の予定も時間帯へ'],
       ['[概要]は|1日1ページ', '予定カードにカバーとやること、カードのあいだは移動'],
       ['他の App から|[インスピレーション]へ共有', 'Safari・地図・SNS・写真から、そのまま予定に組めます'],
-      ['[プライバシー優先]、|オフライン対応', '旅程はこの端末と iCloud だけに。通信なしでも使えます'],
       ['[移動時間もチケット]も|予定に', '移動時間は地図が見積もり、チケットも予定と一緒に'],
-      ['[コンビニ・ドラッグストア]の|地図を内蔵', '55,000店以上の場所と営業状況を、オフラインでも'],
+      ['[コンビニ・ドラッグストア]の|地図を内蔵', '55,000店以上、オフラインで使える'],
+      ['[買い物リスト]|とメモ', '買いながらチェック、支払額も記録'],
       ['[一緒に組んで]、|安心して出発', '旅の仲間と一緒に予定を組み、出発後は現在地を共有して、お互いに安心。'],
       ['[ライブアクティビティ]と^ウィジェット', 'ロック画面に次の行き先。ロック解除は不要']
     ],
@@ -322,9 +331,9 @@
       ['Plan events on a calendar, |[legs on a timeline]', 'Drag to change the time slot. Drag unscheduled events into a slot'],
       ['[Overview]: |one page a day', 'Event cards with covers and to-dos. Legs appear between cards'],
       ['Share in from other apps |to [Inspiration]', 'Safari, Maps, social apps and Photos. Plan an item as an event'],
-      ['[Privacy first], |works offline', 'Trips stay on your devices and in iCloud. View and edit offline'],
       ['[Travel time, tickets] |and to-dos', 'The map works out each leg. Tickets stay with each event'],
-      ['[Convenience stores] |and drugstores, built in', 'Locations and opening hours for over 55,000 stores, offline'],
+      ['[Convenience stores] |and drugstores, built in', 'Over 55,000 stores, available offline'],
+      ['[Shopping list] |and notes', 'Tick items as you buy, and record what you paid'],
       ['Plan together, |[go with peace of mind]', 'Companions edit the plan together; once you set off, share your locations to look out for each other.'],
       ['[Live Activity] |and widgets', 'The next stop on the Lock Screen. No unlock needed']
     ],
@@ -336,14 +345,16 @@
       ['일정은 캘린더, |이동은 [타임라인]', '끌어서 시간대 조정, 미정 일정은 시간대로 끌어다 놓기'],
       ['[개요]는 |하루 한 페이지', '커버와 할 일이 붙은 일정 카드, 카드 사이에는 이동'],
       ['다른 앱에서 공유해 |[영감]으로', 'Safari, 지도, SNS, 사진에서 바로 일정으로 짤 수 있어요'],
-      ['[개인정보 우선], |오프라인 사용', '여행은 내 기기와 iCloud에만 저장, 인터넷 없이도 사용'],
       ['[이동 시간, 티켓], |할 일까지', '이동 시간은 지도가 계산, 승차권은 일정과 함께'],
-      ['[편의점·드러그스토어] |지도 내장', '55,000곳 이상의 위치와 영업 상태를 오프라인에서도'],
+      ['[편의점·드러그스토어] |지도 내장', '55,000곳 이상, 오프라인에서도'],
+      ['[쇼핑 목록]과 |메모', '사면서 체크하고, 낸 금액도 기록'],
       ['함께 짜고, |[마음 편히 떠나요]', '동행과 함께 일정을 짜고, 출발한 뒤에는 위치를 공유해 서로 더 든든하게.'],
       ['[라이브 액티비티]와 |위젯', '잠금 화면에 다음 장소, 잠금 해제 불필요']
     ]
   };
-  var N = 10, PREMIUM = 9, PAIR = -1;   /* 目前沒有並排的格子（PAIR＝格子索引，-1 ＝無；原本第 7 張 AI 畫布並排，2026-12-13 換掉）；第 10 張（即時動態）掛 Premium 標籤（1.11.0：第 2 張插入 AI 規劃行程、共編與位置分享併成第 9 張） */
+  var N = 10, PREMIUM = 9, PAIR = 8;   /* 第 9 張（共編：你與旅伴兩支手機並排，同一天、都看得到剛排進去的那一則，名牌在機身下面）兩支並排；第 10 張（即時動態）掛 Premium 標籤（1.11.0：第 2 張插入 AI 規劃行程、共編與位置分享併成第 9 張） */
+  /* 名牌（官網旅伴段落 assets/js/redesign/mates.js 的 YOU／MATE，App 引導頁 onboardingart.mates.you／name） */
+  var MATES_TAG = { 'zh-Hant': ['你', '小安'], 'zh-Hans': ['你', '小安'], ja: ['あなた', 'あや'], en: ['You', 'Amy'], ko: ['나', '민지'] };
   var LANGS = ['zh-Hant', 'zh-Hans', 'ja', 'en', 'ko'];
   var LANG_NAME = { 'zh-Hant': '繁體中文', 'zh-Hans': '简体中文', 'ja': '日本語', 'en': 'English', 'ko': '한국어' };
   var DEVICES = {
@@ -399,16 +410,16 @@
     h += '<h2 class="title" data-lines="' + maxT + '" data-od-id="' + sec.id + '-title">' + t.html + '</h2>';
     h += '<p class="sub" data-lines="' + maxS + '" data-od-id="' + sec.id + '-sub">' + esc(c[1]) + '</p>';
     h += '</div>';
-    function dev(file, cls) {
+    function dev(file, cls, tag, tagCls) {
       var d = '<div class="device ' + (cls || '') + '" data-od-id="' + sec.id + '-device">';
       if (device === 'ipad') d += '<i class="rail pwr"></i><i class="rail vol"></i>';
       d += '<img class="screen" src="raw/' + lang + '/' + device + '/' + file + '.png"'
          + ' width="' + D.iw + '" height="' + D.ih + '"'
          + (lazy ? ' loading="lazy"' : '') + ' decoding="async"'
-         + ' alt="TripEZGo ' + LANG_NAME[lang] + ' ' + D.name + ' ' + n + '"></div>';
+         + ' alt="TripEZGo ' + LANG_NAME[lang] + ' ' + D.name + ' ' + n + '">' + (tag ? '<span class="tg ' + (tagCls || '') + '">' + tag + '</span>' : '') + '</div>';
       return d;
     }
-    if (i === PAIR) { sec.classList.add('pair'); h += '<div class="pair-row" data-od-id="' + sec.id + '-pair">' + dev(n + 'a', 'up') + dev(n + 'b') + '</div>'; }
+    if (i === PAIR) { sec.classList.add('pair'); h += '<div class="pair-row" data-od-id="' + sec.id + '-pair">' + dev(n + 'a', 'up', MATES_TAG[lang][0], 'me') + dev(n + 'b', '', MATES_TAG[lang][1]) + '</div>'; }
     else h += dev(n);
     sec.innerHTML = h;
     return sec;

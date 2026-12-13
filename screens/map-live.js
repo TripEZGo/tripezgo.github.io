@@ -259,7 +259,7 @@ const LIVE_ON = params.get('focus') === 'mates';
 //   店名、地址、營業狀態、資料更新日都是 data/shops-sanyo.json 的真實那一筆（稿上寫的「宮島口店」宮島一帶沒有這份資料）
 const SHOPS_FOCUS = params.get('focus') === 'shops';
 const PANEL_SMALL = LIVE_ON;
-DETENT.shop = SHOPS_FOCUS ? Math.round(DEV.h * (DEV.w === 1032 ? .6 : .66)) : DETENT.medium;   // 商家卡那一頁只有標題、狀態、一顆鈕與一行註記：面板停在卡片剛好放得下的高度，地圖多露一些
+DETENT.shop = SHOPS_FOCUS ? Math.round(DEV.h * (DEV.w === 1032 ? .8 : .66)) : DETENT.medium;   // 商家卡那一頁只有標題、狀態、一顆鈕與一行註記：面板停在卡片剛好放得下的高度，地圖多露一些
 // nav=0 是「打開地圖的預設樣子」：選在今天，看今天的路線與標記（App 開地圖時預選今天）
 let day = params.get('nav') === '0' ? todayNo : NAV_DAY;
 const chipHtml = () => [`<div class="chip all${day == null ? ' on' : ''}" data-day=""${interactive ? ' data-tap' : ''}><b>${S.all}</b></div>`].concat(Array.from({ length: trip.dayCount }, (_, i) => {

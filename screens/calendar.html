@@ -194,7 +194,7 @@
 <body>
 <div class="device" id="d"></div>
 <script type="module">
-import { fmt, params, lang, t, loadTrip, loadCategories, categoryName, chrome, svg, swatchClass, duration, toMin, ready, interactive, go, ipad, duo } from './chrome.js';
+import { fmt, params, lang, t, loadTrip, loadCategories, categoryName, chrome, svg, swatchClass, duration, toMin, ready, interactive, go, ipad, duo, HANS_MODE } from './chrome.js';
 import { applyState, patchEvent, clock } from './demo-state.js';
 import { applyPlaced, placePending, pendingLength } from './pending-state.js';
 import { loadZoom, attachPinch } from './zoom.js';
@@ -267,6 +267,11 @@ let evs = [];
 const loadDay = () => {
   const day = trip.days.find(x => x.day === dayNo);
   evs = day.events.filter(e => e.start && e.end).map(e => ({ ...e, src: e, s: toMin(e.start), e2: toMin(e.end) }));
+  // newev=1（商城第 9 張「一起安排」）：官網旅伴段落（assets/js/redesign/mates.js）演到最後兩支手機都有的那一則——第 2 天最後一則之後空著的那一段、沒有地點、沒有路程線
+  if (params.get('newev') === '1' && dayNo === 2) {
+    const T = { 'zh-Hant-TW': '飯後甜點：紅葉饅頭', en: 'Dessert: momiji manju', ja: 'デザート：もみじ饅頭', ko: '디저트: 모미지 만주' };
+    evs.push({ title: HANS_MODE ? '饭后甜点：红叶馒头' : (T[lang] || T.en), start: '20:15', end: '21:15', category: 'dining', s: 20 * 60 + 15, e2: 21 * 60 + 15, noRoute: true });
+  }
 };
 loadDay();
 
@@ -285,7 +290,7 @@ function renderStatic() {
         ${hgt > 52 ? `<div class="m">${fmt(meta)}</div>` : ''}</div>`;
     }
     // 跟上一個行程之間的路線與路程膠囊
-    const prev = evs[i - 1];
+    const prev = e.noRoute ? null : evs[i - 1];
     if (prev) {
       const a = y(prev.e2) + 4, b = top - 4;
       if (b > a) html += `<div class="route" style="top:${a}px;height:${b - a}px"></div>`;
