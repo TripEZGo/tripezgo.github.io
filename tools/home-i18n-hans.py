@@ -9,7 +9,7 @@ App 自己的名詞照 App 的 zh-Hans 字串表與 App Store 簡中介紹（fas
 
 TH = {
   '內建豐富超商藥妝店圖資': '内置丰富便利店药妆店地图数据',
-  '回飯店之前再買一下吧！超過 55,000 間店的位置與營業狀態，離線可用。': '回酒店之前再买一下吧！超过 55,000 家店的位置和营业状态，离线可用。',
+  '回飯店之前再買一下吧！超過 55,000 間店。另有 177 個國家、超過 52,000 個景點推薦，離線可用。': '回酒店之前再买一下吧！超过 55,000 家店。另有 177 个国家、超过 52,000 个景点推荐，离线可用。',
   '<li><svg class="i"><use href="#i-bag"></use></svg><span>超過 55,000 間超商與藥妝店</span></li><li><svg class="i"><use href="#i-pin"></use></svg><span>內建 177 個國家、超過 52,000 個景點推薦</span></li><li><svg class="i"><use href="#i-check"></use></svg><span>離線可用</span></li>': '<li><svg class="i"><use href="#i-bag"></use></svg><span>超过 55,000 家便利店和药妆店</span></li><li><svg class="i"><use href="#i-pin"></use></svg><span>内置 177 个国家、超过 52,000 个景点推荐</span></li><li><svg class="i"><use href="#i-check"></use></svg><span>离线可用</span></li>',
   '地圖：超商與藥妝店的商家圖釘密密地圍在旅程路線旁': '地图：便利店和药妆店的商家图钉密密地围在旅程路线旁',
   '旅行 x 音樂 ↗': '旅行 x 音乐 ↗',

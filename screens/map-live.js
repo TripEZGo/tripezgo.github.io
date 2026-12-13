@@ -255,9 +255,11 @@ const L10 = {
 }[lang] || {};
 const CHIP_ICON = [null, 'restaurant', 'cafe', 'museum', 'park', 'rail-metro', 'parking', 'shop'];
 const LIVE_ON = params.get('focus') === 'mates';
-// focus=shops：官網「內建超商藥妝店圖資」那一段與商城第 8 張——面板收到最低、鏡頭拉到商家最密的那一帶（frameDay 的 SHOPS_FOCUS 那一支）
+// focus=shops：官網「內建超商藥妝店圖資」那一段與商城第 8 張（Open Design z-shops-1213 的第 ④ 格）——鏡頭拉到商家最密的那一帶、一顆 FamilyMart 被選中、面板換成它的商家卡（shopPageHtml）。
+//   店名、地址、營業狀態、資料更新日都是 data/shops-sanyo.json 的真實那一筆（稿上寫的「宮島口店」宮島一帶沒有這份資料）
 const SHOPS_FOCUS = params.get('focus') === 'shops';
-const PANEL_SMALL = LIVE_ON || SHOPS_FOCUS;
+const PANEL_SMALL = LIVE_ON;
+DETENT.shop = SHOPS_FOCUS ? Math.round(DEV.h * (DEV.w === 1032 ? .6 : .66)) : DETENT.medium;   // 商家卡那一頁只有標題、狀態、一顆鈕與一行註記：面板停在卡片剛好放得下的高度，地圖多露一些
 // nav=0 是「打開地圖的預設樣子」：選在今天，看今天的路線與標記（App 開地圖時預選今天）
 let day = params.get('nav') === '0' ? todayNo : NAV_DAY;
 const chipHtml = () => [`<div class="chip all${day == null ? ' on' : ''}" data-day=""${interactive ? ' data-tap' : ''}><b>${S.all}</b></div>`].concat(Array.from({ length: trip.dayCount }, (_, i) => {
@@ -651,6 +653,10 @@ async function live(mk) {
   }
 
   // ── 商家：看得到的地面在 3 公里以內才畫 ──
+  // focus=shops：商家最密的那一點（300 公尺內鄰居最多的店）為中心，離它最近的一家 FamilyMart 是被選中的那顆
+  const SHOP_SPAN = +(params.get('span') || 0.0062);
+  const SHOP_HUB = SHOPS_FOCUS ? SHOPS.map(a => ({ a, n: SHOPS.filter(b => metresBetween([a.lat, a.lon], [b.lat, b.lon]) < 300).length })).sort((x, y) => y.n - x.n)[0].a : null;
+  const SHOP_PICK = SHOPS_FOCUS ? SHOPS.filter(x => x.brand === 'familymart').sort((x, y) => metresBetween([x.lat, x.lon], [SHOP_HUB.lat, SHOP_HUB.lon]) - metresBetween([y.lat, y.lon], [SHOP_HUB.lat, SHOP_HUB.lon]))[0] : null;
   let shopsOn = false;
   const allShopAnns = SHOPS.map(shopFor);
   function spanMetres() {
@@ -677,7 +683,7 @@ async function live(mk) {
   function showCard() {
     paintSelection();
     if (sel?.kind === 'place') setPanel(placePageHtml(byId[sel.id]), 'medium');
-    else if (sel?.kind === 'shop') setPanel(shopPageHtml(SHOPS.find(s => s.id === sel.id)), 'medium');
+    else if (sel?.kind === 'shop') setPanel(shopPageHtml(SHOPS.find(s => s.id === sel.id)), SHOPS_FOCUS ? 'shop' : 'medium');
     else if (sel?.kind === 'mate') setPanel(matePageHtml(MATES.find(m => m.id === sel.id)), 'medium');
     else if (nav) setPanel(navPageHtml({ ...nav.card, target: nav.target }), 'medium');
     else setPanel(rowsHtml(), PANEL_SMALL ? 'small' : 'medium');
@@ -819,8 +825,7 @@ async function live(mk) {
   function frameDay() {
     if (SHOPS_FOCUS) {
       // 商家最密的那一點（300 公尺內鄰居最多的店）為中心；跨度要壓在 3 公里內（shopVisibleMaxSpanMetres），商家圖釘才會畫
-      const hub = SHOPS.map(a => ({ a, n: SHOPS.filter(b => metresBetween([a.lat, a.lon], [b.lat, b.lon]) < 300).length })).sort((x, y) => y.n - x.n)[0].a;
-      frame([shopAnn[hub.id].ann], { padding: fitPadding(), minimumSpan: new mk.CoordinateSpan(0.0115, 0.0115) }, [[hub.lat, hub.lon]], false);
+      frame([shopAnn[SHOP_PICK.id].ann], { padding: fitPadding(), minimumSpan: new mk.CoordinateSpan(SHOP_SPAN, SHOP_SPAN) }, [[SHOP_PICK.lat, SHOP_PICK.lon]], false);
       return;
     }
     const seq = day == null ? trip.days.flatMap(x => routes[x.day]) : routes[day];
@@ -832,6 +837,7 @@ async function live(mk) {
   }
 
   // ── 初始：第 2 天、旅伴、自己、導航到嚴島神社 ──
+  if (SHOPS_FOCUS) sel = { kind: 'shop', id: SHOP_PICK.id };   // 面板先放商家卡，取景才知道下面要讓多少
   drawPins();
   showCard();   // 1.10.0：面板先就位（根頁＝這一天的照片卡），取景才知道下面要讓多少
   map.addAnnotations([...Object.values(mateAnn).map(x => x.ann), meAnn]);
