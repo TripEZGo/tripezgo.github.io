@@ -99,6 +99,9 @@ const MATES = [
   { id: 'm1', name: MATE_NAMES[1], colour: 'stay', at: [34.39290, 132.45380], ageMin: 14 },
   { id: 'm2', name: MATE_NAMES[2], colour: 'shop', at: [34.39430, 132.45560], ageMin: 75 },   // 超過一小時 → 灰（三人收攏在和平公園一帶，06 鏡頭才拉得近）
 ];
+// mates=1（商城第 8 張）：打開地圖的預設樣子（nav=0）多一位旅伴的位置圖釘——放在宮島彌山登山路上（避開行程圖釘），面板、日期列、分享藥丸都照舊；官網 map-mates（focus=mates）不受影響
+const MATES_ONE = params.get('mates') === '1';
+if (MATES_ONE) MATES[0].at = [34.28900, 132.32650];
 const COLD_MIN = 60;   // LivePosition.coldAfter
 const rtf = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'always', style: 'long' });
 const ago = m => m < 60 ? rtf.format(-m, 'minute') : rtf.format(-Math.floor(m / 60), 'hour');
@@ -840,7 +843,7 @@ async function live(mk) {
   if (SHOPS_FOCUS) sel = { kind: 'shop', id: SHOP_PICK.id };   // 面板先放商家卡，取景才知道下面要讓多少
   drawPins();
   showCard();   // 1.10.0：面板先就位（根頁＝這一天的照片卡），取景才知道下面要讓多少
-  map.addAnnotations([...Object.values(mateAnn).map(x => x.ann), meAnn]);
+  map.addAnnotations([...(MATES_ONE ? [mateAnn.m0] : Object.values(mateAnn)).map(x => x.ann), meAnn]);
   // nav=0：不導航，只看這一天的路程標記（首頁 05 的第二支手機）
   const target = byId['d2-genbaku-dome'];
   const ok = params.get('nav') === '0' ? false : await startNav({ kind: 'place', id: target.id, at: target.at, name: target.ev.title });

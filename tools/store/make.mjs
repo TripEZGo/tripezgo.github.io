@@ -30,7 +30,7 @@ const SLOTS = [
   ['inspiration', 'inspiration', ''],
   ['legs', 'leg', ''],   // 1.11.0（2026-12-13）：第 6 格路程與票券（官網「路程、票券與待辦，一次排好」）、第 7 格內建超商藥妝店圖資（官網新段落同一畫面）；隱私那格不做（App Store 2.3.3：截圖要有 App 畫面）
   ['stores', 'map-live', 'nav=0&today=2&focus=shops'],
-  ['map', 'map-live', 'nav=0&today=2&focus=mates'],   // 1.10.0：地圖滿版＋底部面板到中，今天的行程排成照片卡（ADR-0091）；2026-12-13 使用者裁定第 8 格放回地圖並介紹旅伴位置（購物清單與筆記那格拿掉）；focus=mates＝官網 map-mates 那一張（旅伴頭像圖釘、面板縮到最低）
+  ['map', 'map-live', 'nav=0&today=2&mates=1'],   // 1.10.0：地圖滿版＋底部面板到中，今天的行程排成照片卡（ADR-0091）；2026-12-13 使用者裁定第 8 格放回地圖並介紹旅伴位置（購物清單與筆記那格拿掉）；mates=1＝原本地圖格（面板在中、行程照片卡）多一位旅伴的位置圖釘（map-live.js 的 MATES_ONE；官網 map-mates／focus=mates 不受影響）
   ['collaboration', 'calendar', 'day=2&top=18&newev=1', ['calendar', 'day=2&top=18&newev=1']],   // 1.11.0：旅伴共編＝官網旅伴段落（mates.js）演到最後的畫面——同一趟旅程第 2 天，你（左前）與旅伴（右後）兩支手機都看得到剛排進去的那一則；兩支並排（PAIR），名牌在 shots.html
   ['live-activity', 'lock', ''],
 ];
