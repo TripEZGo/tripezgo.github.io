@@ -1267,6 +1267,19 @@ html.embed .sb, html.embed .home-bar { display: none; }
     });
   }
 
+  /* 商城第 9 張（旅程共編）：總覽頁的「重要事項」有一則是旅伴加的——第二行寫「小安 加的」。
+     App 真實規則：待辦列第二行 ＝ TodoRowText.metaLine（提醒 · 行程名 · 作者，有的才寫）接在 OverviewTodoCell.eventLabel（xs、muted），
+     作者字串是 ui.addedby（Localizable.xcstrings）；**自己加的不寫**（所以只有這一則有）。重要事項是沒掛行程的那一組，沒有提醒也沒有行程名，所以第二行只有作者。
+     旅伴名照官網 assets/js/redesign/mates.js（小安／Amy／あや／민지）。?author=1 才加；?scroll=<pt> 把總覽頁捲到那裡（靜止畫面）。 */
+  if (q.get('author') === '1') {
+    var AK = lang === 'en' ? 'en' : lang === 'ja' ? 'ja' : lang === 'ko' ? 'ko' : lang === 'zh-Hans' ? 'hans' : 'zh';
+    var ADDED = { zh: '%@ 加的', hans: '%@ 加的', en: 'Added by %@', ja: '%@ が追加', ko: '%@ 님이 추가' }[AK];
+    var WHO = { zh: '小安', hans: '小安', en: 'Amy', ja: 'あや', ko: '민지' }[AK];
+    var row = document.querySelectorAll('#pg0 .a-box .tr')[2], tm = row && row.querySelector('.tm');   // 重要事項的第 3 則
+    if (tm) { row.style.maxHeight = 'none'; var mt = document.createElement('div'); mt.className = 'mt'; mt.textContent = ADDED.replace('%@', WHO); tm.appendChild(mt); }
+  }
+  if (parseFloat(q.get('scroll'))) document.getElementById('pg0').scrollTop = parseFloat(q.get('scroll'));
+  if (q.get('author') === '1' || q.get('scroll')) { var nt = document.createElement('style'); nt.textContent = '*, *::before, *::after { transition: none !important; }'; document.head.appendChild(nt); }   // 靜止畫面：晶片選中色不要停在轉場中途
   var dayQ = parseInt(q.get('day'), 10) || 0;
   if (q.get('still') === '1') { select(0); } else if (q.get('interactive') === '1' || q.get('auto')) {
     if (document.readyState === 'complete') story(); else addEventListener('load', story);

@@ -303,8 +303,8 @@
       ['從其他 App|分享進[靈感]', 'Safari、地圖、社群、相簿，可直接排成行程'],
       ['[路程、票券]|與待辦一次排好', '路上時間自動估好，票券與訂位確認跟著行程'],
       ['內建[超商藥妝店]|圖資', '超過 55,000 間店，離線可用'],
-      ['[地圖]|行程與旅伴位置', '依上午、下午、晚上分組，旅伴在哪一看就知道'],
-      ['[一起安排]|安心出發', '旅伴一起編行程；出發後開啟位置分享，彼此照應更安心。'],
+      ['[地圖]|每天的行程照片卡', '依上午、下午、晚上分組，附近地點、步行導航與旅伴位置'],
+      ['[旅程]|共編', '旅伴一起編行程；出發後開啟位置分享，彼此照應更安心。'],
       ['[即時動態]|與 Widget', '鎖定畫面顯示下一站，不用解鎖']
     ],
     'zh-Hans': [
@@ -315,8 +315,8 @@
       ['从其他 App|分享进[灵感]', 'Safari、地图、社交媒体、相册，可直接排成行程'],
       ['[路程、票券]|与待办一次排好', '路上时间自动估好，票券和订位确认跟着行程'],
       ['内置[便利店药妆店]|地图数据', '超过 55,000 家店，离线可用'],
-      ['[地图]|行程与旅伴位置', '按上午、下午、晚上分组，旅伴在哪一看就知道'],
-      ['[一起安排]|安心出发', '旅伴一起编行程；出发后开启位置共享，彼此照应更安心。'],
+      ['[地图]|每天的行程照片卡', '按上午、下午、晚上分组，附近地点、步行导航与旅伴位置'],
+      ['[旅程]|共编', '旅伴一起编行程；出发后开启位置共享，彼此照应更安心。'],
       ['[实时活动]|与小组件', '锁屏显示下一站，不用解锁']
     ],
     'ja': [
@@ -327,8 +327,8 @@
       ['他の App から|[インスピレーション]へ共有', 'Safari・地図・SNS・写真から、そのまま予定に組めます'],
       ['[移動時間もチケット]も|予定に', '移動時間は地図が見積もり、チケットも予定と一緒に'],
       ['[コンビニ・ドラッグストア]の|地図を内蔵', '55,000店以上、オフラインで使える'],
-      ['[地図]で|予定と仲間の居場所', '午前・午後・夜ごとの予定と、旅の仲間の現在地'],
-      ['[一緒に組んで]、|安心して出発', '旅の仲間と一緒に予定を組み、出発後は現在地を共有して、お互いに安心。'],
+      ['[地図]に|毎日の予定を写真カードで', '午前・午後・夜に分けて、近くの場所、徒歩ナビ、旅の仲間の現在地'],
+      ['[旅程]を|共同編集', '旅の仲間と一緒に予定を組み、出発後は現在地を共有して、お互いに安心。'],
       ['[ライブアクティビティ]と^ウィジェット', 'ロック画面に次の行き先。ロック解除は不要']
     ],
     'en': [
@@ -339,8 +339,8 @@
       ['Share in from other apps |to [Inspiration]', 'Safari, Maps, social apps and Photos. Plan an item as an event'],
       ['[Travel time, tickets] |and to-dos', 'The map works out each leg. Tickets stay with each event'],
       ['[Convenience stores] |and drugstores, built in', 'Over 55,000 stores, available offline'],
-      ['[Map]: |plans and companions', 'Events grouped by morning, afternoon and evening, with your companions on the map'],
-      ['Plan together, |[go with peace of mind]', 'Companions edit the plan together; once you set off, share your locations to look out for each other.'],
+      ['The [map] shows |each day as photo cards', 'Grouped by morning, afternoon and evening, with nearby places, walking directions and where your companions are'],
+      ['[Co-edit] |your trip', 'Companions edit the plan together; once you set off, share your locations to look out for each other.'],
       ['[Live Activity] |and widgets', 'The next stop on the Lock Screen. No unlock needed']
     ],
     /* 韓文：照中文那組的意思寫，用詞照 App 韓文字串表與 fastlane/metadata/ko（동행、공동 편집、미정、자료、도구、위치 공유、
@@ -353,12 +353,12 @@
       ['다른 앱에서 공유해 |[영감]으로', 'Safari, 지도, SNS, 사진에서 바로 일정으로 짤 수 있어요'],
       ['[이동 시간, 티켓], |할 일까지', '이동 시간은 지도가 계산, 승차권은 일정과 함께'],
       ['[편의점·드러그스토어] |지도 내장', '55,000곳 이상, 오프라인에서도'],
-      ['[지도]에서 |일정과 동행 위치', '오전·오후·저녁별 일정과 동행의 위치를 한눈에'],
-      ['함께 짜고, |[마음 편히 떠나요]', '동행과 함께 일정을 짜고, 출발한 뒤에는 위치를 공유해 서로 더 든든하게.'],
+      ['[지도]에 |하루 일정을 사진 카드로', '오전·오후·저녁으로 나누고, 주변 장소, 도보 길 안내와 동행 위치'],
+      ['[여행 일정] |공동 편집', '동행과 함께 일정을 짜고, 출발한 뒤에는 위치를 공유해 서로 더 든든하게.'],
       ['[라이브 액티비티]와 |위젯', '잠금 화면에 다음 장소, 잠금 해제 불필요']
     ]
   };
-  var N = 10, PREMIUM = 9, PAIR = 8;   /* 第 9 張（共編：你與旅伴兩支手機並排，同一天、都看得到剛排進去的那一則，名牌在機身下面）兩支並排；第 10 張（即時動態）掛 Premium 標籤（1.11.0：第 2 張插入 AI 規劃行程、共編與位置分享併成第 9 張） */
+  var N = 10, PREMIUM = 9, PAIR = -1;   /* 第 9 張（共編：你與旅伴兩支手機並排，同一天、都看得到剛排進去的那一則，名牌在機身下面）兩支並排；第 10 張（即時動態）掛 Premium 標籤（1.11.0：第 2 張插入 AI 規劃行程、共編與位置分享併成第 9 張） */
   /* 名牌（官網旅伴段落 assets/js/redesign/mates.js 的 YOU／MATE，App 引導頁 onboardingart.mates.you／name） */
   var MATES_TAG = { 'zh-Hant': ['你', '小安'], 'zh-Hans': ['你', '小安'], ja: ['あなた', 'あや'], en: ['You', 'Amy'], ko: ['나', '민지'] };
   var LANGS = ['zh-Hant', 'zh-Hans', 'ja', 'en', 'ko'];
