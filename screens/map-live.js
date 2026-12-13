@@ -825,7 +825,7 @@ async function live(mk) {
   function frameDay() {
     if (SHOPS_FOCUS) {
       // 商家最密的那一點（300 公尺內鄰居最多的店）為中心；跨度要壓在 3 公里內（shopVisibleMaxSpanMetres），商家圖釘才會畫
-      frame([shopAnn[SHOP_PICK.id].ann], { padding: fitPadding(), minimumSpan: new mk.CoordinateSpan(SHOP_SPAN, SHOP_SPAN) }, [[SHOP_PICK.lat, SHOP_PICK.lon]], false);
+      fitItems([shopAnn[SHOP_PICK.id].ann], { padding: fitPadding(), minimumSpan: new mk.CoordinateSpan(SHOP_SPAN, SHOP_SPAN) }, false);   // 首頁外框（pan=0）的「再近一級」不套：這一格要的是一次看到密密的商家
       return;
     }
     const seq = day == null ? trip.days.flatMap(x => routes[x.day]) : routes[day];
