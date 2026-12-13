@@ -256,11 +256,20 @@
 
   /* 第 5 張（1.6.0）：行程詳情＋路程兩台並排（不重疊，兩台都完整露出），左邊那台抬高。畫面寬＝原圖等比縮放。
      iPhone：畫面 600、邊框 16 → 機身 632；iPad：畫面 880、邊框 20 → 機身 920；Duo：畫面 1260、邊框 18 → 機身 1296 */
-  /* 第 9 張：細描邊＋細指示線＋文字標籤（只有文字，沒有底、陰影、光暈、漸層） */
-  .shot .co-mark { position: absolute; z-index: 3; border: 5px solid #2f918e; box-sizing: border-box; pointer-events: none; }
-  .shot .co-lbl { position: absolute; z-index: 4; font-size: var(--f); line-height: 1.2; font-weight: 500; color: #7c6f63; white-space: nowrap; }
-  .shot .co-line { position: absolute; z-index: 3; width: 3px; background: #7c6f63; }
-  .shot .co-line.co-h { height: 3px; }
+  /* 第 9 張標註（稿 z-store-09-callout-1214.html 的建議版；--k＝稿 px→畫布 px） */
+  .shot .co-mark { position: absolute; z-index: 3; border-style: solid; border-color: var(--c); box-sizing: border-box; pointer-events: none; }
+  .shot .co-ln { position: absolute; z-index: 4; background: var(--c); }
+  .shot .co-dot { position: absolute; z-index: 5; border-radius: 50%; background: var(--c); }
+  .shot .co-tag { position: absolute; z-index: 6; display: flex; align-items: center; white-space: nowrap; gap: calc(8 * var(--k)); background: #fbf9f4; border: calc(1.5 * var(--k)) solid var(--c); border-radius: calc(2 * var(--k)); padding: calc(4 * var(--k)) calc(11 * var(--k)) calc(4 * var(--k)) calc(4 * var(--k)); }
+  .shot .co-av { width: calc(26 * var(--k)); height: calc(26 * var(--k)); border-radius: 50%; background: var(--c); color: #fbf8f2; display: flex; align-items: center; justify-content: center; font-size: calc(14 * var(--k)); line-height: 1; font-weight: 700; flex: none; }
+  .shot .co-who { display: flex; align-items: baseline; gap: calc(5 * var(--k)); font-family: "Noto Serif TC", "Songti TC", serif; }
+  .shot[data-lang="zh-Hans"] .co-who { font-family: "Noto Serif SC", "Songti SC", serif; }
+  .shot[data-lang="ja"] .co-who { font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif; }
+  .shot[data-lang="ko"] .co-who { font-family: "Noto Serif KR", "AppleMyungjo", serif; }
+  .shot[data-lang="en"] .co-who { font-family: "Iowan Old Style", "Palatino", "Georgia", serif; }
+  .shot .co-nm { font-size: calc(17 * var(--k)); line-height: calc(22 * var(--k)); font-weight: 700; color: var(--c); }
+  .shot .co-vb { font-size: calc(15 * var(--k)); line-height: calc(22 * var(--k)); font-weight: 500; color: #241d17; }
+  .shot[data-lang="en"] .co-vb { font-style: italic; }
   /* 第 9 張的名牌（官網 .mt-tag：色點＋名字，你＝青綠點、旅伴＝赭紅點），掛在機身下面 */
   .shot .device .tg { position: absolute; left: 50%; top: calc(100% + var(--tg-gap, 30px)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: .4em;
     font-size: var(--tg-size, 44px); font-weight: 600; color: var(--ink, #241d17); white-space: nowrap; }
@@ -333,7 +342,7 @@
       ['[移動時間もチケット]も|予定に', '移動時間は地図が見積もり、チケットも予定と一緒に'],
       ['[コンビニ・ドラッグストア]の|地図を内蔵', '55,000店以上、オフラインで使える'],
       ['[地図]に|毎日の予定を写真カードで', '午前・午後・夜に分けて、近くの場所、徒歩ナビ、旅の仲間の現在地'],
-      ['[旅程]を|みんなで共同編集', '旅の仲間と同じ旅程を一緒に編集。誰が何を追加したかひと目でわかります'],
+      ['[旅程]を|みんなで共同編集', '旅の仲間と同じ旅程を一緒に編集。|誰が何を追加したかひと目でわかります'],
       ['[ライブアクティビティ]と^ウィジェット', 'ロック画面に次の行き先。ロック解除は不要']
     ],
     'en': [
@@ -391,35 +400,50 @@
     return { html: html, segs: segs };
   }
 
-  /* 第 9 張（旅程共編）：兩則旅伴新增的行程（晚餐＝哈利、飯後甜點＝小安）各用細描邊框起來，一條細指示線拉到畫面空白處的文字標籤「○○ 加的」。
-     只有文字（muted），沒有卡片底、陰影、光暈、漸層。句型是 App 的 ui.addedby（xcstrings），旅伴名照官網 mates.js（小安／Amy／あや／민지）加上哈利／Harry／ハリー／해리。 */
+  /* 第 9 張（旅程共編）標註：Open Design 稿 z-store-09-callout-1214.html「建議｜名字籤＋引線＋外框」。
+     行程外框＝成員色（小安 赭紅 #9b4a32、哈利 靛藍 #33497a），引線從卡片右緣的端點圓點直角轉折、落到名字籤（米白紙底、方角細框、頭像圓＋襯線名字）。
+     稿是 390 寬畫面，尺寸以 k（畫布 px／稿 px）換算。無陰影、光暈、漸層。句型是 ui.addedby。 */
+  var CALLOUT_ON = true;
   var CO = {
-    'zh-Hant': ['小安 加的', '哈利 加的'], 'zh-Hans': ['小安 加的', '哈利 加的'],
-    ja: ['あや が追加', 'ハリー が追加'], en: ['Added by Amy', 'Added by Harry'], ko: ['민지 님이 추가', '해리 님이 추가']
+    'zh-Hant': { ini: ['安', '哈'], nm: ['小安', '哈利'], vb: ['加的', '加的'], first: false },
+    'zh-Hans': { ini: ['安', '哈'], nm: ['小安', '哈利'], vb: ['加的', '加的'], first: false },
+    ja: { ini: ['あ', 'ハ'], nm: ['あや', 'ハリー'], vb: ['が追加', 'が追加'], first: false },
+    en: { ini: ['A', 'H'], nm: ['Amy', 'Harry'], vb: ['Added by', 'Added by'], first: true },
+    ko: { ini: ['민', '해'], nm: ['민지', '해리'], vb: ['님이 추가', '님이 추가'], first: false }
   };
-  /* 每種裝置：畫面寬（--screen）、邊框、畫布大小、下緣留白、畫面 pt 尺寸，兩則行程在畫面上的 [x, y, w, h]（pt；calendar.html 量得，top=19，iPhone／iPad／Duo 都一樣），
-     l1／l2：兩個標籤的中心在畫面上的 y（pt）——落在兩條整點線的正中間（22:30、23:30），字不會壓到時間格線 */
+  var CO_COL = ['#9b4a32', '#33497a'];   // 小安、哈利
+  /* 每種裝置：畫面寬（--screen）、邊框、畫布大小、下緣留白、畫面 pt 尺寸、兩則行程在畫面上的 [x, y, w, h]（pt，calendar.html 量得）、
+     k＝稿 px 換畫布 px 的倍率（iPad／Duo 不比 iPhone 相對更小，且名字籤要塞得進畫布）、g1／g2＝夜景卡下緣到哈利籤、哈利籤到小安籤的間距（稿單位） */
   var COGEO = {
-    iphone: { scr: 980, bz: 22, W: 1320, H: 2868, bot: 80, w: 402, h: 874, dessert: [56, 396, 326, 60], dinner: [56, 325, 326, 38], l1: 541.5, l2: 607.5 },
-    ipad: { scr: 1560, bz: 28, W: 2064, H: 2752, bot: 88, w: 1032, h: 1376, dessert: [56, 430, 956, 60], dinner: [56, 359, 956, 38], l1: 575.5, l2: 641.5 },
-    duo: { scr: 2000, bz: 22, W: 2853, H: 2007, bot: 64, w: 951, h: 669, dessert: [56, 318, 791, 60], dinner: [56, 246, 791, 38], l1: 463.5, l2: 529.5 }
+    iphone: { scr: 980, bz: 22, W: 1320, H: 2868, bot: 80, w: 402, h: 874, dessert: [56, 396, 326, 60], night: [56, 479, 326, 44], k: 3.385, g1: 26, g2: 46 },
+    ipad: { scr: 1560, bz: 28, W: 2064, H: 2752, bot: 88, w: 1032, h: 1376, dessert: [56, 430, 956, 60], night: [56, 513, 956, 44], k: 5.29, g1: 26, g2: 46 },
+    duo: { scr: 2000, bz: 22, W: 2853, H: 2007, bot: 64, w: 951, h: 669, dessert: [56, 318, 791, 60], night: [56, 400, 791, 44], k: 4.2, g1: 16, g2: 42, vx: [9.5, 3.5], tr: 2 }
   };
   function calloutHTML(device, lang, id) {
-    var G = COGEO[device], c = CO[lang], S = G.scr / G.w, fs = 17 * S;
+    var G = COGEO[device], c = CO[lang], k = G.k, S = G.scr / G.w;
     var scrH = G.scr * G.h / G.w, devW = G.scr + 2 * G.bz, devH = scrH + 2 * G.bz;
-    var devL = (G.W - devW) / 2, devTop = G.H - G.bot - devH, pad = 6 * S / 2.4;
+    var devL = (G.W - devW) / 2, devTop = G.H - G.bot - devH;
     var R = function (e) { return { x: devL + G.bz + e[0] * S, y: devTop + G.bz + e[1] * S, w: e[2] * S, h: e[3] * S }; };
-    var a = R(G.dessert), d = R(G.dinner), h = '', ln = 3;
-    var mark = function (r, k) { return '<div class="co-mark" data-od-id="' + id + '-mark' + k + '" style="left:' + (r.x - pad) + 'px;top:' + (r.y - pad) + 'px;width:' + (r.w + 2 * pad) + 'px;height:' + (r.h + 2 * pad) + 'px;border-radius:' + (8 * S + pad) + 'px"></div>'; };
-    h += mark(a, 1) + mark(d, 2);
-    var xa = a.x + a.w * 0.55, ya = a.y + a.h + pad, y1 = devTop + G.bz + G.l1 * S, gap1 = y1 - ya;                 // 飯後甜點：從它下緣垂直往下，標籤在線的左邊
-    var xb = a.x + a.w + pad + 22, ym = d.y + d.h / 2, y2 = devTop + G.bz + G.l2 * S;                // 晚餐：從它右緣往外一小段、沿著手機右側內緣往下，標籤在線的左邊
-    var lbl = function (txt, xr, y, k) { return '<div class="co-lbl" data-od-id="' + id + '-label' + k + '" style="--f:' + fs + 'px;right:' + (G.W - (xr - 14)) + 'px;top:' + (y - fs * 0.65) + 'px">' + txt + '</div>'; };
-    h += '<i class="co-line" style="left:' + xa + 'px;top:' + ya + 'px;height:' + gap1 + 'px"></i>' + lbl(c[0], xa, y1, 1);
-    h += '<i class="co-line" style="left:' + xb + 'px;top:' + ym + 'px;height:' + (y2 - ym) + 'px"></i>'
-      + '<i class="co-line co-h" style="left:' + (d.x + d.w + pad) + 'px;top:' + ym + 'px;width:' + (xb - (d.x + d.w + pad)) + 'px"></i>' + lbl(c[1], xb, y2, 2);
+    var cards = [R(G.dessert), R(G.night)];                 // 0＝小安（紅葉饅頭）、1＝哈利（夜景）
+    var th = 1.5 * k, off = 1.5 * k, rad = 4 * k, h = '';
+    var tagR = [G.W - 12 * k, G.W - 30 * k];                // 小安籤在最外側、哈利籤內縮 18 稿單位 → 兩條引線不交叉
+    if (G.vx) tagR = [cards[0].x + cards[0].w + (G.vx[0] + G.tr) * k, cards[1].x + cards[1].w + (G.vx[1] + G.tr) * k];   // Duo：右側有導覽列，籤貼著卡片右緣、不蓋它
+    var tagH = 33 * k;                                      // 籤高：22 行高＋2×4 內距＋2×1.5 框
+    var tagTop = [0, 0];
+    tagTop[1] = cards[1].y + cards[1].h + G.g1 * k;
+    tagTop[0] = tagTop[1] + G.g2 * k;
+    for (var j = 0; j < 2; j++) {
+      var cd = cards[j], col = CO_COL[j], cy = cd.y + cd.h / 2, rx = cd.x + cd.w, vx = tagR[j] - (G.tr || 8) * k;
+      h += '<div class="co-mark" data-od-id="' + id + '-mark' + j + '" style="--c:' + col + ';left:' + (cd.x - off - th) + 'px;top:' + (cd.y - off - th) + 'px;width:' + (cd.w + 2 * (off + th)) + 'px;height:' + (cd.h + 2 * (off + th)) + 'px;border-width:' + th + 'px;border-radius:' + (rad + off + th) + 'px"></div>';
+      h += '<i class="co-ln" style="--c:' + col + ';left:' + rx + 'px;top:' + (cy - th / 2) + 'px;width:' + (vx - rx + th / 2) + 'px;height:' + th + 'px"></i>';
+      h += '<i class="co-ln" style="--c:' + col + ';left:' + (vx - th / 2) + 'px;top:' + (cy - th / 2) + 'px;width:' + th + 'px;height:' + (tagTop[j] - cy + th / 2) + 'px"></i>';
+      h += '<i class="co-dot" style="--c:' + col + ';left:' + (rx - 4 * k) + 'px;top:' + (cy - 4 * k) + 'px;width:' + 8 * k + 'px;height:' + 8 * k + 'px"></i>';
+      var who = c.first ? '<span class="co-vb">' + c.vb[j] + '</span><span class="co-nm">' + c.nm[j] + '</span>' : '<span class="co-nm">' + c.nm[j] + '</span><span class="co-vb">' + c.vb[j] + '</span>';
+      h += '<div class="co-tag" data-od-id="' + id + '-tag' + j + '" style="--c:' + col + ';--k:' + k + 'px;right:' + (G.W - tagR[j]) + 'px;top:' + tagTop[j] + 'px"><span class="co-av">' + c.ini[j] + '</span><span class="co-who">' + who + '</span></div>';
+    }
     return h;
   }
+
   function buildShot(lang, device, i, lazy) {
     var n = ('0' + (i + 1)).slice(-2);
     var D = DEVICES[device];
@@ -448,7 +472,7 @@
          + '<span lang="en">TripEZGo</span></div>';
     }
     h += '<h2 class="title" data-lines="' + maxT + '" data-od-id="' + sec.id + '-title">' + t.html + '</h2>';
-    h += '<p class="sub" data-lines="' + maxS + '" data-od-id="' + sec.id + '-sub">' + esc(c[1]) + '</p>';
+    h += '<p class="sub" data-lines="' + maxS + '" data-od-id="' + sec.id + '-sub">' + esc(c[1].replace(/\|/g, device !== 'duo' ? '\n' : '')).replace(/\n/g, '<br>') + '</p>';
     h += '</div>';
     function dev(file, cls, tag, tagCls) {
       var d = '<div class="device ' + (cls || '') + '" data-od-id="' + sec.id + '-device">';
@@ -461,7 +485,7 @@
     }
     if (i === PAIR) { sec.classList.add('pair'); h += '<div class="pair-row" data-od-id="' + sec.id + '-pair">' + dev(n + 'a', 'front', MATES_TAG[lang][0], 'me') + dev(n + 'b', 'up back', MATES_TAG[lang][1]) + '</div>'; }
     else h += dev(n);
-    if (i === 8) h += calloutHTML(device, lang, sec.id);
+    if (i === 8 && CALLOUT_ON) h += calloutHTML(device, lang, sec.id);
     sec.innerHTML = h;
     return sec;
   }

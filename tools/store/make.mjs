@@ -40,10 +40,10 @@ const TEMPLATE_LANG = { zh: 'zh-Hant', hans: 'zh-Hans', en: 'en', ja: 'ja', ko: 
 // screens.mjs 的輸出：iPad 那一張叫 ipad-<頁>.png；商城檔名 iPad 加 ipad- 前綴
 const DEVICES = {
   // pageOf：這個裝置某一格改畫別的頁。總覽那一格 iPhone 先換成 1.7.0 新總覽（overview-170，day=1：停在第 1 天，行程卡、封面、待辦、路程都看得到）；iPad／Duo 的新總覽版面還沒有稿（見 .scratch/v170-todo 票 33），先沿用舊的
-  iphone: { query: '', prefix: '', viewport: { width: 1320, height: 2868 }, pageOf: { overview: 'overview-170', 'calendar-co': 'calendar' }, queryOf: { overview: 'day=1', 'calendar-co': 'day=2&top=19&newev=1' } },
-  ipad: { query: 'device=ipad', prefix: 'ipad-', viewport: { width: 2064, height: 2752 }, pageOf: { overview: 'overview-170-wide', 'calendar-co': 'calendar' }, queryOf: { overview: 'day=1', 'calendar-co': 'day=2&top=19&newev=1' } },
+  iphone: { query: '', prefix: '', viewport: { width: 1320, height: 2868 }, pageOf: { overview: 'overview-170', 'calendar-co': 'calendar' }, queryOf: { overview: 'day=1', 'calendar-co': 'day=2&top=19&newev=2' } },
+  ipad: { query: 'device=ipad', prefix: 'ipad-', viewport: { width: 2064, height: 2752 }, pageOf: { overview: 'overview-170-wide', 'calendar-co': 'calendar' }, queryOf: { overview: 'day=1', 'calendar-co': 'day=2&top=19&newev=2' } },
   // iPhone Duo 內側螢幕橫放：951×669pt @3x ＝ 2853×2007（screens/ 的 ?device=duo）；商城檔名加 duo- 前綴
-  duo: { query: 'device=duo', prefix: 'duo-', viewport: { width: 2853, height: 2007 }, pageOf: { overview: 'overview-170-wide', 'calendar-co': 'calendar' }, queryOf: { overview: 'day=1', 'calendar-co': 'day=2&top=19&newev=1' } },
+  duo: { query: 'device=duo', prefix: 'duo-', viewport: { width: 2853, height: 2007 }, pageOf: { overview: 'overview-170-wide', 'calendar-co': 'calendar' }, queryOf: { overview: 'day=1', 'calendar-co': 'day=2&top=19&newev=2' } },
 };
 
 // 地圖那幾格要連 MapKit 的圖磚，偶爾等不到 data-ready（15 秒）——同一格最多再試八次（MapKit 圖磚偶爾載不齊，iPad 的位置共享那格尤其常等不到）

@@ -268,9 +268,14 @@ const loadDay = () => {
   const day = trip.days.find(x => x.day === dayNo);
   evs = day.events.filter(e => e.start && e.end).map(e => ({ ...e, src: e, s: toMin(e.start), e2: toMin(e.end) }));
   // newev=1（商城第 9 張「一起安排」）：官網旅伴段落（assets/js/redesign/mates.js）演到最後兩支手機都有的那一則——第 2 天最後一則之後空著的那一段、沒有地點、沒有路程線
-  if (params.get('newev') === '1' && dayNo === 2) {
+  if (params.get('newev') && dayNo === 2) {
     const T = { 'zh-Hant-TW': '飯後甜點：紅葉饅頭', en: 'Dessert: momiji manju', ja: 'デザート：もみじ饅頭', ko: '디저트: 모미지 만주' };
     evs.push({ title: HANS_MODE ? '饭后甜点：红叶馒头' : (T[lang] || T.en), start: '20:15', end: '21:15', category: 'dining', s: 20 * 60 + 15, e2: 21 * 60 + 15, noRoute: true });
+    // newev=2：再加一則景點（夜景：廣島城 夜間點燈 21:30–22:15），一樣沒有路程線
+    if (params.get('newev') === '2') {
+      const N = { 'zh-Hant-TW': '夜景：廣島城 夜間點燈', en: 'Night view: Hiroshima Castle lit up', ja: '夜景：広島城ライトアップ', ko: '야경: 히로시마성 라이트업' };
+      evs.push({ title: HANS_MODE ? '夜景：广岛城 夜间点灯' : (N[lang] || N.en), start: '21:30', end: '22:15', category: 'castle', s: 21 * 60 + 30, e2: 22 * 60 + 15, noRoute: true });
+    }
   }
 };
 loadDay();
