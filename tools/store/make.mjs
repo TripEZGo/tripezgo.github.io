@@ -19,7 +19,7 @@ const root = path.resolve(here, '../..');
 const outDir = process.argv[2];
 if (!outDir) { console.log('usage: node tools/store/make.mjs <輸出目錄>'); process.exit(1); }
 
-// [輸出檔名, screens 頁, query, （選）第二張的頁與 query]：順序＝商店上的順序（1.11.0 起：主頁、AI 規劃行程、行事曆、總覽、靈感、路程與票券、超商藥妝店圖資、地圖、共編＋位置分享、即時動態；
+// [輸出檔名, screens 頁, query, （選）第二張的頁與 query]：順序＝商店上的順序（1.11.0 起：主頁、AI 規劃行程、行事曆、總覽、靈感、路程與票券、內建豐富圖資、地圖、共編＋位置分享、即時動態；
 // 第 10 張掛 Premium，見 shots.html）。iPad／Duo 同序、同名，query 多帶 device=。有第二張的格子（SLOTS 第 4 欄）raw 檔存成 NNa／NNb；目前沒有格子並排。
 // 主頁那一格的版面＝全站主頁同一份：即時動態（中）、待辦（小）、匯率（小）、總覽（中）；範本旅程、第 1 天＝2026-10-10。
 const SLOTS = [
@@ -28,7 +28,7 @@ const SLOTS = [
   ['calendar', 'calendar', 'day=2'],
   ['overview', 'overview', ''],
   ['inspiration', 'inspiration', ''],
-  ['legs', 'leg', ''],   // 1.11.0（2026-12-13）：第 6 格路程與票券（官網「路程、票券與待辦，一次排好」）、第 7 格內建超商藥妝店圖資（官網新段落同一畫面）；隱私那格不做（App Store 2.3.3：截圖要有 App 畫面）
+  ['legs', 'leg', ''],   // 1.11.0（2026-12-13）：第 6 格路程與票券（官網「路程、票券與待辦，一次排好」）、第 7 格內建豐富圖資（超商藥妝店；官網新段落同一畫面）；隱私那格不做（App Store 2.3.3：截圖要有 App 畫面）
   ['stores', 'map-live', 'nav=0&today=2&focus=shops'],
   ['map', 'map-live', 'nav=0&today=2&mates=1'],   // 1.10.0：地圖滿版＋底部面板到中，今天的行程排成照片卡（ADR-0091）；2026-12-13 使用者裁定第 8 格放回地圖並介紹旅伴位置（購物清單與筆記那格拿掉）；mates=1＝原本地圖格（面板在中、行程照片卡）多一位旅伴的位置圖釘（map-live.js 的 MATES_ONE；官網 map-mates／focus=mates 不受影響）
   ['collaboration', 'calendar-co', ''],   // 1.11.0（2026-12-13 使用者最終裁定）：旅程共編＝第 2 天行事曆（calendar.html?newev=1 那則「飯後甜點」）加一張放大卡（旅伴新增的那則放大、下面一行「小安 加的」），放大卡畫在 shots.html（要越出機身）。top 與 DEVICES 的 queryOf 見下
