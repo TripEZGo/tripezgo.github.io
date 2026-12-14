@@ -467,6 +467,11 @@ T = {
   # 藍圖改版（2026-11-11）
   '@ 行程或購物項目，點了直接打開': ('@-mention an event or shopping item. Tap it to open it', '予定や買い物アイテムを @ で指定。タップですぐ開けます', '일정이나 쇼핑 항목을 @로 지정하고, 누르면 바로 열려요'),
   'AI 排行程': ('AI trip planning', 'AI で旅程づくり', 'AI로 일정 짜기'),
+  'AI 安排行程': ('AI trip planning', 'AI で旅程を作成', 'AI로 일정 짜기'),
+  '上傳機票、訂房、訂位記錄自動轉換行程': ('Upload flight, hotel and booking confirmations to turn them into your itinerary', '航空券・宿・予約の記録をアップロードすると旅程に自動変換', '항공권, 숙소, 예약 내역을 올리면 일정으로 자동 변환'),
+  '天氣特效': ('Weather effects', '天気エフェクト', '날씨 효과'),
+  'AI 翻譯、旅遊對話': ('AI translation and travel conversations', 'AI 翻訳、旅先での会話', 'AI 번역, 여행 대화'),
+  'Apple AI／Siri 生態系整合加強': ('Deeper Apple AI and Siri integration', 'Apple AI／Siri との連携を強化', 'Apple AI／Siri 연동 강화'),
   'App 內 AI 排行程': ('AI trip planning inside the app', 'App 内の AI で旅程づくり', '앱 안에서 AI로 일정 짜기'),
   'Apple 行事曆、Google 日曆': ('Apple Calendar, Google Calendar', 'Apple カレンダー、Google カレンダー', 'Apple 캘린더, Google 캘린더'),
   
