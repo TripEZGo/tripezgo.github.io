@@ -470,7 +470,9 @@ const phones = [...document.querySelectorAll('figure.ph.shot')].filter((f) => {
   const key = f.dataset.screenPage;   // data-screen-page：這支手機要掛 SCREEN_OF 的哪一個畫面
   if (!key || !SCREEN_OF[key]) return false;
   f.dataset.screen = key; f.classList.add('phone');
-  f.insertAdjacentHTML('beforeend', '<span class="ph-loading" aria-hidden="true"></span>');   // 畫面掛好之前：空的手機外框＋轉圈
+  // 畫面掛好之前：空的手機外框＋轉圈。唯一的例外：主視覺三支（.trio）自帶 webp 圖，快速出現為主（使用者 2026-12-14），不加轉圈；
+  // iframe 準備好才淡入蓋過那張圖（圖留在下面，不換、不閃白）
+  if (!f.querySelector(':scope > img')) f.insertAdjacentHTML('beforeend', '<span class="ph-loading" aria-hidden="true"></span>');
   return true;
 });
 // 外框粗細用像素寬算（--wpx）：--w 有時是百分比，拿百分比去乘在 box-shadow 裡無效，整個外框會被丟掉
@@ -525,7 +527,7 @@ function mountPhone(f) {
   fr.src = `/screens/${page}.html?lang=${SCREEN_LANG}&interactive=1${auto ? '&auto=' + f.dataset.screen + '&av=' + AUTO_V : ''}${f.dataset.screen === 'lock' ? '&ext=1' : ''}${q ? '&' + q : ''}`;
   // 每支手機自己的狀態 id（autoplay、demo-state 用）。demo-state 只認 tzd[a-z0-9]+，其他的會被它換成亂數
   fr.name = `tzdp${phones.indexOf(f)}${f.dataset.screen.replace(/[^a-z0-9]/g, '')}`;
-  fr.title = f.getAttribute('aria-label') || f.dataset.screen; fr.width = 402; fr.height = 874;
+  fr.title = f.getAttribute('aria-label') || f.querySelector(':scope > img')?.alt || f.dataset.screen; fr.width = 402; fr.height = 874;
   const isMap = page === 'map-live';
   if (!isMap) fr.loading = 'lazy';
   // 地圖：iframe 的 load 只代表 HTML 到了，MapKit 還沒取完景（畫面一片白）。轉圈蓋著，畫面回報 ready 才露出（使用者 2026-10-12）

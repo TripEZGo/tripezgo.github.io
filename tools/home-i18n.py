@@ -774,6 +774,7 @@ def build(lang):
         head = head.replace('<meta property="og:locale:alternate" content="zh_TW">', '<meta property="og:locale:alternate" content="zh_TW">\n<meta property="og:locale:alternate" content="zh_CN">', 1)
     # 樣式表與 home.js 這幾行照母版帶過來（home.js 負責把截圖換成互動畫面，少了它英日頁只剩靜態圖）
     head += SRC[SRC.index('<link rel="stylesheet"'):SRC.index('<script type="application/ld+json">')]
+    head = head.replace('/assets/img/shots/v2/zh/', f'/assets/img/shots/v2/{lang}/')   # 主視覺 home.webp 的 preload
     jsonld = old[old.index('<script type="application/ld+json">'):]
     jsonld = jsonld[:jsonld.index('</script>') + 9]
     jsonld = re.sub(r'"description": "[^"]*"', '"description": ' + json.dumps(h['desc'], ensure_ascii=False), jsonld)
@@ -806,6 +807,7 @@ def build(lang):
         body = re.sub(r'(?<=[^\s>])(<span class="nb">|<em>)', r' \1', body)
         body = body.replace('</span><span class="nb">', '</span> <span class="nb">')
     # 連結與語言切換
+    body = body.replace('/assets/img/shots/v2/zh/', f'/assets/img/shots/v2/{lang}/')   # 主視覺三張 webp（使用者 2026-12-14 唯一例外）
     body = body.replace('href="/privacy.html"', f'href="/{lang}/privacy.html"').replace('href="/terms.html"', f'href="/{lang}/terms.html"')
     body = body.replace('class="brand" href="/"', f'class="brand" href="/{lang}/"')
     body = body.replace('href="/#about"', f'href="/{lang}/#about"')
@@ -869,6 +871,7 @@ def build_cn():
     body = re.sub(r'(alt|aria-label|title)="([^"]+)"', lambda m: f'{m.group(1)}="{tr(m.group(2))}"', body)
     body = re.sub(r'\x00(\d+)\x00', lambda m: held[int(m.group(1))], body)
     body = body.replace('\x01', faq_ld(body))
+    body = body.replace('/assets/img/shots/v2/zh/', '/assets/img/shots/v2/zh-Hans/')   # 主視覺三張 webp（唯一例外）
     # 隱私、條款、聯絡、公告還沒有簡體版：連結照舊指到繁中那一份
     zh_link = '<a class="lang" href="/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>'
     cn_link = '<a class="lang" href="/zh-cn/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>'
@@ -893,6 +896,7 @@ def build_cn():
     head = head.replace('<meta property="og:locale:alternate" content="zh_CN">', '<meta property="og:locale:alternate" content="zh_TW">', 1)
     head = head.replace('content="TripEZGo：行程、路程、地圖與旅伴共編"', 'content="TripEZGo：行程、路程、地图和旅伴共编"')
     head += SRC[SRC.index('<link rel="stylesheet"'):SRC.index('<script type="application/ld+json">')]
+    head = head.replace('/assets/img/shots/v2/zh/', '/assets/img/shots/v2/zh-Hans/')   # 主視覺 home.webp 的 preload
     ld = SRC[SRC.index('<script type="application/ld+json">'):]
     ld = ld[:ld.index('</script>') + 9]
     ld = re.sub(r'"description": "[^"]*"', '"description": ' + json.dumps(HEAD_CN['desc'], ensure_ascii=False), ld)
