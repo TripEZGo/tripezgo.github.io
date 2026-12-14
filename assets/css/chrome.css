@@ -191,6 +191,7 @@
 .footer-links { display: flex; align-items: flex-start; gap: clamp(32px, 5vw, 56px); }
 .footer-group ul, .footer-social ul { display: grid; gap: 10px; }
 .footer-group a { white-space: nowrap; }
+.footer-brand > p:not(.footer-produced) { text-wrap: balance; }   /* 口號折行時不留孤字（「で。」「app.」） */
 .footer-heading {
   margin: 0 0 12px;
   font-size: var(--text-xs); font-weight: 600; line-height: 1.5; letter-spacing: .06em;

@@ -71,7 +71,9 @@ T = {
   '條款': ('Legal', '規約', '약관'),
   '語言': ('Language', '言語', '언어'),
   '追蹤我們': ('Follow', 'フォロー', '팔로우'),
-  '行程、路程、地圖與旅伴共編。': ('Events, legs, maps and companion co-editing.', '予定、移動、地図、旅の仲間との共同編集。', '일정, 이동, 지도, 동행과 공동 편집.'),
+  '旅行規劃、旅途所需一次搞定。': ('Plan the trip, carry what it needs — all in one app.', '旅の計画も、旅先で要るものも、これひとつで。', '여행 계획부터 여행길에 필요한 것까지, 앱 하나로.'),
+  '旅行規劃、旅途所需': ('Plan the trip, carry what it needs —', '旅の計画も、旅先で要るものも、', '여행 계획부터 여행길에 필요한 것까지,'),
+  '一次搞定': ('all in one app', 'これひとつで', '앱 하나로'),
   '<p class="footer-produced"><a href="https://zhgchg.li/" target="_blank" rel="noopener"><picture><source srcset="/assets/img/produced-by-zhgchgli-dark.svg" media="(prefers-color-scheme: dark)"><img src="/assets/img/produced-by-zhgchgli-light.svg" width="141" height="54" alt="Produced by ZhgChg.Li"></picture></a></p>': ('<p class="footer-produced"><a href="https://en.zhgchg.li/" target="_blank" rel="noopener"><picture><source srcset="/assets/img/produced-by-zhgchgli-dark.svg" media="(prefers-color-scheme: dark)"><img src="/assets/img/produced-by-zhgchgli-light.svg" width="141" height="54" alt="Produced by ZhgChg.Li"></picture></a></p>', '<p class="footer-produced"><a href="https://jp.zhgchg.li/" target="_blank" rel="noopener"><picture><source srcset="/assets/img/produced-by-zhgchgli-dark.svg" media="(prefers-color-scheme: dark)"><img src="/assets/img/produced-by-zhgchgli-light.svg" width="141" height="54" alt="Produced by ZhgChg.Li"></picture></a></p>', '<p class="footer-produced"><a href="https://en.zhgchg.li/" target="_blank" rel="noopener"><picture><source srcset="/assets/img/produced-by-zhgchgli-dark.svg" media="(prefers-color-scheme: dark)"><img src="/assets/img/produced-by-zhgchgli-light.svg" width="141" height="54" alt="Produced by ZhgChg.Li"></picture></a></p>'),
   # hero
   'iPhone 與 iPad 旅行規劃': ('Travel planner for iPhone and iPad', 'iPhone・iPad の旅行プランナー', 'iPhone·iPad 여행 플래너'),
@@ -631,7 +633,9 @@ T = {
   '缺點是資料分散：沒有一個總覽可以查看待辦、附件或筆記，也沒有地圖檢視。畢竟行事曆工具專注的是「事件」本身，事件彼此之間是獨立的；但旅程安排上有些資訊是跨行程的，例如車票、伴手禮清單、筆記，或是我跑完 A 行程後時間還很多，想知道其他天有哪些行程是順路的、可以改成今天去。': ('The downside is that things end up scattered. There is no overview of your to-dos, files or notes, and no map view. A calendar is all about the event itself, and each event stands on its own. But some trip information cuts across events: train tickets, a souvenir list, notes. Or say I finish event A with plenty of time left — I want to know which events on other days are on the way and could move to today.', '悪いところは、情報がばらばらになること。やることや添付、メモを見渡せる概要も、地図表示もありません。カレンダーはあくまで一つひとつの「予定」が主役で、予定どうしは独立しています。でも旅の計画には、予定をまたぐ情報もあります。たとえば切符、おみやげリスト、メモ。あるいは A の予定を終えてまだ時間がたっぷりあるとき、ほかの日の予定で通り道にあって今日に回せるものはどれか、知りたくなります。', '단점은 정보가 흩어진다는 것. 할 일, 첨부, 메모를 모아 볼 개요도, 지도 보기도 없습니다. 캘린더는 어디까지나 ‘일정’ 하나하나가 주인공이고, 일정끼리는 서로 독립적이니까요. 하지만 여행 계획에는 일정을 넘나드는 정보도 있습니다. 예를 들어 승차권, 기념품 목록, 메모. 또는 A 일정을 마치고도 시간이 넉넉할 때, 다른 날 일정 중 가는 길에 있어서 오늘로 옮길 만한 게 뭔지 알고 싶어지죠.'),
   '其他旅行規劃 App': ('Other trip-planning apps', 'ほかの旅行プランニング App', '다른 여행 계획 앱'),
   '也試了幾個電商集團做的旅行規劃 App，各有亮眼的功能，例如總覽看行程、直接用地點新增行程、自動安排時間、地圖功能；但體驗上我覺得都更偏向社交和電商服務，畢竟對公司來說，產品是要能變現的。': ('I also tried a few trip planners from big e-commerce groups. Each had standout features — an overview of your plans, adding events straight from a place, automatic scheduling, maps. But in use, they all felt geared more toward social and shopping. Fair enough: for a company, a product has to make money.', 'EC 大手が作った旅行プランニング App もいくつか試しました。予定を一覧できる概要、場所からそのまま予定を追加、時間の自動割り振り、地図機能など、それぞれ光る機能はありました。でも使ってみると、どれも SNS や EC のサービス寄りに感じました。会社にとって、プロダクトは収益化できなければならないので、当然ではあります。', '대형 이커머스 그룹이 만든 여행 계획 앱도 몇 가지 써 봤습니다. 일정을 한눈에 보는 개요, 장소로 바로 일정 추가, 시간 자동 배치, 지도 기능처럼 저마다 돋보이는 기능이 있었어요. 하지만 써 보니 모두 SNS와 커머스 서비스 쪽에 더 가깝게 느껴졌습니다. 회사 입장에서는 제품이 수익을 내야 하니 당연하겠지요.'),
-  '所以就有了 TripEZGo：行程、路程、地圖與旅伴共編。': ('So TripEZGo exists: events, legs, maps and companion co-editing.', 'そうして生まれたのが TripEZGo。予定、移動、地図、旅の仲間との共同編集。', '그래서 TripEZGo가 만들어졌습니다. 일정, 이동, 지도, 동행과 공동 편집.'),
+  '所以就有了 TripEZGo——旅行規劃、旅途所需一次搞定。': ("And so there's TripEZGo — plan the trip, carry what it needs, all in one app.",
+                                              'そうして生まれたのが TripEZGo。旅の計画も、旅先で要るものも、これひとつで。',
+                                              '그래서 TripEZGo가 탄생했습니다. 여행 계획부터 여행길에 필요한 것까지, 앱 하나로.'),
   # ── 開發紀錄（使用者 2026-10-25：關於之後；標籤雲的字在 assets/data/devlog.json） ──
   '開發紀錄': ('Dev log', '開発記録', '개발 기록'),
   'TripEZGo 開發紀錄 (統計至 2026/12/11)': ('TripEZGo dev log (as of 2026/12/11)', 'TripEZGo 開発記録（2026/12/11 時点）', 'TripEZGo 개발 기록 (2026/12/11 기준)'),
@@ -894,7 +898,7 @@ def build_cn():
     head = head.replace('<meta property="og:url" content="https://tripezgo.com/">', '<meta property="og:url" content="https://tripezgo.com/zh-cn/">')
     head = head.replace('<meta property="og:locale" content="zh_TW">', '<meta property="og:locale" content="zh_CN">', 1)
     head = head.replace('<meta property="og:locale:alternate" content="zh_CN">', '<meta property="og:locale:alternate" content="zh_TW">', 1)
-    head = head.replace('content="TripEZGo：行程、路程、地圖與旅伴共編"', 'content="TripEZGo：行程、路程、地图和旅伴共编"')
+    head = head.replace('content="TripEZGo：旅行規劃、旅途所需一次搞定"', 'content="TripEZGo：旅行规划、旅途所需一次搞定"')
     head += SRC[SRC.index('<link rel="stylesheet"'):SRC.index('<script type="application/ld+json">')]
     head = head.replace('/assets/img/shots/v2/zh/', '/assets/img/shots/v2/zh-Hans/')   # 主視覺 home.webp 的 preload
     ld = SRC[SRC.index('<script type="application/ld+json">'):]

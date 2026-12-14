@@ -5,7 +5,6 @@
     : document.documentElement.lang.startsWith('ko') ? 'ko' : document.documentElement.lang === 'zh-Hans' ? 'hans' : 'zh';
   // [舊標題, 繁中, English, 日本語, 한국어, 简体]——舊標題用該語言的原字比對（每語一列）
   const T = {
-    hero:   ['行程、路程、地圖，一起排好', 'Plan the whole trip, together', '旅の予定を、みんなで', '여행 일정, 함께 짜기', '行程、路程、地图，一起排好'],
     promo:  ['分享一次，Premium 送你一年', 'Share once. Premium for a year.', 'シェアで Premium 1 年分', '공유하면 Premium 1년', '分享一次，Premium 送你一年'],
     privacy:['只在你的 iPhone 與 iCloud', 'Only on your iPhone and iCloud', '旅程は端末と iCloud だけに', '내 iPhone과 iCloud에만', '只在你的 iPhone 和 iCloud'],
     ai:     ['讓 AI 幫你排行程', 'Let AI plan it with you', 'AI と旅程づくり', 'AI와 함께 일정 짜기', '让 AI 帮你排行程'],
@@ -25,7 +24,6 @@
   const COL = { zh: 0, en: 1, ja: 2, ko: 3, hans: 4 }[L];
   const set = (el, key) => { if (el) { el.textContent = T[key][COL]; el.dataset.fit = '1'; } };
   const sec = (sel) => document.querySelector(sel);
-  set(sec('.hero h1'), 'hero');
   set(sec('#promo h2'), 'promo');
   set(sec('#privacy h2'), 'privacy');
   set(sec('#ai h2'), 'ai');

@@ -144,7 +144,7 @@ test('頁首頁尾跟首頁同一份：標誌回首頁、頁尾的連結與字�
   await expect(page.locator('header.site-header .brand')).toHaveAttribute('href', '/');
   await expect(page.locator('header.site-header .brand .m-mark')).toBeVisible();
   const foot = page.locator('footer.site-footer');
-  await expect(foot).toContainText('行程、路程、地圖與旅伴共編。');
+  await expect(foot).toContainText('旅行規劃、旅途所需一次搞定。');
   /* 頁尾 A 款（2026-11-09）把連結分成網站／條款／語言三組，網站組在最前面；隱私權政策是「條款」組的第一個 */
   await expect(foot.locator('.footer-group--legal a').first()).toHaveAttribute('href', '/privacy.html');
   await expect(foot).toContainText('© 2026 TripEZGo');
@@ -153,7 +153,7 @@ test('頁首頁尾跟首頁同一份：標誌回首頁、頁尾的連結與字�
 
   await page.locator('[data-lang="en"]').click();
   await expect(page.locator('header.site-header .brand')).toHaveAttribute('href', '/en/');
-  await expect(foot).toContainText('Events, legs, maps and companion co-editing.');
+  await expect(foot).toContainText('Plan the trip, carry what it needs — all in one app.');
   await expect(foot.locator('.footer-group--legal a').first()).toHaveAttribute('href', '/en/privacy.html');
   await page.locator('[data-lang="ja"]').click();
   await expect(foot.locator('.footer-group--legal a').first()).toHaveText('プライバシーポリシー');

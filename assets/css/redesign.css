@@ -88,7 +88,8 @@ main > section.section:nth-of-type(odd) .card, main > section.section:nth-of-typ
 .hero .wrap { display:block !important; }
 .hero .wrap > div:first-child { max-width:860px; margin:0 auto clamp(40px, 5vw, 64px); }
 .hero h1 { font-size:clamp(44px, 7vw, 80px) !important; line-height:1.05; letter-spacing:-0.025em; }
-.hero h1 br { display:none; }
+/* 口號「…<br><em>一次搞定</em>」兩段各自成行（br 要留著，藏起來的話英、韓文的「—」「,」後面沒有空白）；em 不拆（home.css） */
+.hero h1 { text-wrap:balance; }
 .hero h1 em { display:inline; }
 .hero .lede { margin-inline:auto !important; }
 .hero-actions, .hero-tags { justify-content:center; }
