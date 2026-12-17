@@ -845,7 +845,7 @@ async function live(mk) {
   // nav=0：不導航，只看這一天的路程標記（首頁 05 的第二支手機）
   const target = byId['d2-genbaku-dome'];
   const ok = params.get('nav') === '0' ? false : await startNav({ kind: 'place', id: target.id, at: target.at, name: target.ev.title });
-  if (!ok) { drawLegs(await legsFor(day)); if (params.get('focus') !== 'mates') frameDay(); }
+  if (!ok) { if (!SHOPS_FOCUS) drawLegs(await legsFor(day)); if (params.get('focus') !== 'mates') frameDay(); }   // focus=shops 不畫路段：商家那一格只講商家（使用者 2026-12-17「超商的宣傳圖不要出現 leg」）
   // focus=mates：首頁 06「位置共享」——鏡頭只框旅伴與自己，拉近看，不開任何卡片
   if (params.get('focus') === 'mates') frameMates();
   map.addEventListener('region-change-end', () => { syncShops(); placeChevrons(); });
@@ -920,7 +920,7 @@ async function live(mk) {
         const ok = params.get('nav') === '0' ? false : await startNav({ kind: 'place', id: target.id, at: target.at, name: target.ev.title });
         // 載入時不導航的那兩支沒畫過卡片也沒畫浮動鈕（初始那一幀就是這樣），照樣清空；導航那一支 startNav 已經畫好導航卡
         if (!ok) { showCard(); }
-        if (!ok) { drawLegs(await legsFor(day)); if (params.get('focus') !== 'mates') frameDay(); }
+        if (!ok) { if (!SHOPS_FOCUS) drawLegs(await legsFor(day)); if (params.get('focus') !== 'mates') frameDay(); }   // focus=shops 不畫路段：商家那一格只講商家（使用者 2026-12-17「超商的宣傳圖不要出現 leg」）
         if (params.get('focus') === 'mates') frameMates();
         syncShops(); placeChevrons();
       } finally { ready.done = wasDone; }
