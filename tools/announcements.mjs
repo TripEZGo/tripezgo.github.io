@@ -69,7 +69,7 @@ function releaseRow(r, order) {
     const img = str(pick(p.imageURL, order)) && https(pick(p.imageURL, order));
     return { image: img ? img.href : null, title, body: pick(p.body, order) };
   }).filter(Boolean);
-  return pages.length ? { pages } : null;
+  return pages.length ? { title: pick(r.title, order), pages } : null;
 }
 
 /** 幾份 gist 文件 → 合併、每種語言各一份清單；任何一份既沒有 `announcements` 也沒有 `releases` 陣列就是壞文件，回 null（呼叫端沿用快照）。
@@ -93,7 +93,7 @@ export function build(...docs) {
     out[lang] = items.map(({ a, date, kind }) => {
       if (kind === 'release') {
         const row = releaseRow(a, order);
-        return row && { id: a.id, kind: 'release', version: version(a.version), date, ...row };
+        return row && { id: a.id, kind: 'release', version: version(a.version), date, ...row };   // row.title：列標題（選填，挑不到就 null）
       }
       const title = pick(a.title, order), body = pick(a.body, order);
       if (!title && !body) return null;
@@ -127,16 +127,16 @@ async function get(url) {
 export const pagePath = (key) => HOME[key] + 'announcements/';
 export const PAGES = [
   { key: 'zh', htmlLang: 'zh-Hant', locale: 'zh_TW', title: '所有公告 — TripEZGo', eyebrow: '公告', h1: '所有公告',
-    lede: '新功能、活動與重要通知。App 裡的「設定 › 關於 › 公告」也看得到同一份。', empty: '目前沒有公告', fresh: '新', news: '新功能', more: '展開', less: '收合' },
+    lede: '新功能、活動與重要通知。App 裡的「設定 › 關於 › 公告」也看得到同一份。', empty: '目前沒有公告', fresh: '新', head: (v, t) => `${v} 新功能${t ? '：' + t : ''}`, more: '展開', less: '收合' },
   { key: 'en', htmlLang: 'en', locale: 'en_US', title: 'Announcements — TripEZGo', eyebrow: 'Announcements', h1: 'All announcements',
     lede: 'New features, offers and important notices — the same ones you’ll find in the app under Settings › About › Announcements.',
-    empty: 'No announcements right now', fresh: 'New', news: 'What’s new', more: 'Show', less: 'Hide' },
+    empty: 'No announcements right now', fresh: 'New', head: (v, t) => `What’s new in ${v}${t ? ': ' + t : ''}`, more: 'Show', less: 'Hide' },
   { key: 'ja', htmlLang: 'ja', locale: 'ja_JP', title: 'すべてのお知らせ — TripEZGo', eyebrow: 'お知らせ', h1: 'すべてのお知らせ',
     lede: '新機能、キャンペーン、大切なお知らせ。アプリの「設定 › このアプリについて › お知らせ」でも同じものが見られます。',
-    empty: '現在お知らせはありません', fresh: '新着', news: '新機能', more: '開く', less: '閉じる' },
+    empty: '現在お知らせはありません', fresh: '新着', head: (v, t) => `${v} の新機能${t ? '：' + t : ''}`, more: '開く', less: '閉じる' },
   { key: 'ko', htmlLang: 'ko', locale: 'ko_KR', title: '모든 공지 — TripEZGo', eyebrow: '공지', h1: '모든 공지',
     lede: '새 기능, 이벤트, 중요한 안내. 앱의 「설정 › 앱 정보 › 공지」에서도 같은 내용을 볼 수 있어요.',
-    empty: '현재 공지가 없습니다', fresh: 'NEW', news: '새로운 기능', more: '펼치기', less: '접기' },
+    empty: '현재 공지가 없습니다', fresh: 'NEW', head: (v, t) => `${v} 새로운 기능${t ? ': ' + t : ''}`, more: '펼치기', less: '접기' },
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function slice(html, start, end) {
@@ -149,10 +149,11 @@ function releaseEntry(a, page) {
       <div class="an-when"><time datetime="${a.date}">${a.date}</time><span class="an-kind">${esc(a.version)}</span></div>
       <article class="an-card">
         <details class="an-rel">
-          <summary><h2>${esc(a.version)} ${esc(page.news)}</h2><span class="an-toggle" data-more="${esc(page.more)}" data-less="${esc(page.less)}"></span></summary>
+          <summary><h2>${esc(page.head(a.version, a.title))}</h2><span class="an-toggle" data-more="${esc(page.more)}" data-less="${esc(page.less)}"></span></summary>
           <ol class="an-pages">
 ${a.pages.map((p) => `            <li>${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" decoding="async">` : ''}<h3>${esc(p.title)}</h3>${p.body ? `<p>${esc(p.body)}</p>` : ''}</li>`).join('\n')}
           </ol>
+          <p class="an-store"><a href="https://apps.apple.com/app/id6801536372" target="_blank" rel="noopener">App Store</a></p>
         </details>
       </article>
     </li>`;
@@ -245,6 +246,8 @@ ${EMBED_HEAD}<!-- 這一頁是 tools/announcements.mjs 產生的，不要手改�
   .an-toggle::before { content: attr(data-more); }
   .an-rel[open] .an-toggle::before { content: attr(data-less); }
   .an-pages { list-style: none; margin: 0; padding: 0 clamp(18px, 3vw, 26px) clamp(18px, 3vw, 26px); display: grid; gap: 28px; }
+  .an-store { margin: 0; padding: 0 clamp(18px, 3vw, 26px) clamp(18px, 3vw, 26px); }
+  .an-store a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-weight: 600; font-size: var(--text-sm); text-decoration: none; }
   .an-pages img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--border-soft); }
   .an-pages h3 { margin: 12px 0 4px; font-size: var(--text-lg, 18px); overflow-wrap: anywhere; }
   .an-pages p { margin: 0; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }

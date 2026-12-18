@@ -148,3 +148,20 @@ test('新版本介紹的列：版本號在日期旁、各頁直列（圖、標�
   assert.match(html, /<img src="https:\/\/x\.test\/a\.png"[^>]*><h3>標<\/h3><p>說<\/p>/);
   assert.doesNotMatch(html, /text-overflow|line-clamp/);
 });
+
+test('新版本介紹的列標題：有 title 畫「<版本> 新功能：<title>」（各語系自己的語序），挑不到就只畫「<版本> 新功能」；展開後最後有 App Store 連結', () => {
+  const doc = { releases: [
+    { version: '1.12.0', date: '2026-12-20', title: { 'zh-Hant': '全新地圖', ja: '新しい地図' }, pages: [{ title: t('標', 'T') }] },
+    { version: '1.11.0', date: '2026-11-20', pages: [{ title: t('標', 'T') }] },
+  ] };
+  const out = build(doc);
+  assert.equal(out.zh[0].title, '全新地圖');
+  assert.equal(out.zh[1].title, null);
+  const html = (i) => renderPage(PAGES[i], build(doc)[PAGES[i].key]);
+  assert.match(html(0), /<h2>1\.12\.0 新功能：全新地圖<\/h2>/);
+  assert.match(html(0), /<h2>1\.11\.0 新功能<\/h2>/);
+  assert.match(html(1), /<h2>What’s new in 1\.12\.0<\/h2>/);   // en：沒 en 標題、不退到 zh
+  assert.match(html(2), /<h2>1\.12\.0 の新機能：新しい地図<\/h2>/);
+  assert.match(html(3), /<h2>1\.12\.0 새로운 기능<\/h2>/);
+  assert.match(html(0), /<a href="https:\/\/apps\.apple\.com\/app\/id6801536372" target="_blank" rel="noopener">App Store<\/a>/);
+});
