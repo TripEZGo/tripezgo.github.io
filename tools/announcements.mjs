@@ -123,19 +123,19 @@ async function get(url) {
 }
 
 // ── 所有公告頁 ──────────────────────────────────────────────────────────────
-// App 的用詞照 Scripts/i18n/maps：公告 Announcements／お知らせ／공지、設定 › 關於（About／このアプリについて／앱 정보）
+// App 的用詞照 Scripts/i18n/maps：資料 Library／資料／자료 › 通知 Notifications／通知／알림 › 公告 Announcements／お知らせ／공지（1.6.0 起公告在資料分頁的鈴鐺裡，ADR-0057）
 export const pagePath = (key) => HOME[key] + 'announcements/';
 export const PAGES = [
   { key: 'zh', htmlLang: 'zh-Hant', locale: 'zh_TW', title: '所有公告 — TripEZGo', eyebrow: '公告', h1: '所有公告',
-    lede: '新功能、活動與重要通知。App 裡的「設定 › 關於 › 公告」也看得到同一份。', empty: '目前沒有公告', fresh: '新', head: (v, t) => `${v} 新功能${t ? '：' + t : ''}`, more: '展開', less: '收合' },
+    lede: '新功能、活動與重要通知。App 裡的「資料 › 通知 › 公告」也看得到同一份。', empty: '目前沒有公告', fresh: '新', head: (v, t) => `${v} 新功能${t ? '：' + t : ''}`, more: '展開', less: '收合' },
   { key: 'en', htmlLang: 'en', locale: 'en_US', title: 'Announcements — TripEZGo', eyebrow: 'Announcements', h1: 'All announcements',
-    lede: 'New features, offers and important notices — the same ones you’ll find in the app under Settings › About › Announcements.',
+    lede: 'New features, offers and important notices — the same ones you’ll find in the app under Library › Notifications › Announcements.',
     empty: 'No announcements right now', fresh: 'New', head: (v, t) => `What’s new in ${v}${t ? ': ' + t : ''}`, more: 'Show', less: 'Hide' },
   { key: 'ja', htmlLang: 'ja', locale: 'ja_JP', title: 'すべてのお知らせ — TripEZGo', eyebrow: 'お知らせ', h1: 'すべてのお知らせ',
-    lede: '新機能、キャンペーン、大切なお知らせ。アプリの「設定 › このアプリについて › お知らせ」でも同じものが見られます。',
+    lede: '新機能、キャンペーン、大切なお知らせ。アプリの「資料 › 通知 › お知らせ」でも同じものが見られます。',
     empty: '現在お知らせはありません', fresh: '新着', head: (v, t) => `${v} の新機能${t ? '：' + t : ''}`, more: '開く', less: '閉じる' },
   { key: 'ko', htmlLang: 'ko', locale: 'ko_KR', title: '모든 공지 — TripEZGo', eyebrow: '공지', h1: '모든 공지',
-    lede: '새 기능, 이벤트, 중요한 안내. 앱의 「설정 › 앱 정보 › 공지」에서도 같은 내용을 볼 수 있어요.',
+    lede: '새 기능, 이벤트, 중요한 안내. 앱의 「자료 › 알림 › 공지」에서도 같은 내용을 볼 수 있어요.',
     empty: '현재 공지가 없습니다', fresh: 'NEW', head: (v, t) => `${v} 새로운 기능${t ? ': ' + t : ''}`, more: '펼치기', less: '접기' },
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
