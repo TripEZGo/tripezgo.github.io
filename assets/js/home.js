@@ -654,7 +654,7 @@ phones.forEach((f) => { (SCREEN_OF[f.dataset.screen][0] === 'map-live' ? mio : p
     };
     const day = new Date().toISOString().slice(0, 10);   // 一天換一次網址：CI 每天重產，快取最多舊一天
     fetch(`/assets/data/announcements.json?d=${day}`).then((r) => (r.ok ? r.json() : {})).then((data) => {
-      const [first, ...rest] = (data[LANG] || []).slice(0, 5);
+      const [first, ...rest] = (data[LANG] || []).filter((a) => a.kind !== 'release').slice(0, 5)   // 新版本介紹只列在 /announcements/;
       if (!first) return;
       const date = (a) => (a.date ? `<time datetime="${a.date}">${a.date}</time>` : '');
       box.innerHTML = `<article class="ann-feature${first.image ? ' has-img' : ''}">
