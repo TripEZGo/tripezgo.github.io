@@ -98,6 +98,17 @@
   .an-card h2 { font-size: clamp(19px, 2.4vw, var(--text-xl)); margin: 0; }
   .an-card p { margin: 0; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
   .an-card .btn { justify-self: start; min-height: 42px; padding: 10px 20px; font-size: var(--text-sm); margin-top: 4px; }
+  .an-kind { font-size: var(--text-sm); color: var(--muted); }
+  .an-rel summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: clamp(18px, 3vw, 26px); min-height: 44px; }
+  .an-rel summary::-webkit-details-marker { display: none; }
+  .an-rel summary h2 { overflow-wrap: anywhere; }
+  .an-toggle { color: var(--accent-ink); font-weight: 600; font-size: var(--text-sm); white-space: nowrap; }
+  .an-toggle::before { content: attr(data-more); }
+  .an-rel[open] .an-toggle::before { content: attr(data-less); }
+  .an-pages { list-style: none; margin: 0; padding: 0 clamp(18px, 3vw, 26px) clamp(18px, 3vw, 26px); display: grid; gap: 28px; }
+  .an-pages img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--border-soft); }
+  .an-pages h3 { margin: 12px 0 4px; font-size: var(--text-lg, 18px); overflow-wrap: anywhere; }
+  .an-pages p { margin: 0; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
   .an-empty { margin: 40px 0 0; padding: 40px 24px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius-lg); }
   @container (max-width: 600px) {
     .an-tl::before { left: 5px; }
@@ -148,7 +159,7 @@
   <p class="lede">새 기능, 이벤트, 중요한 안내. 앱의 「설정 › 앱 정보 › 공지」에서도 같은 내용을 볼 수 있어요.</p>
   <ol class="an-tl">
     <li class="an-entry" id="2026-11-24-update-1100">
-      <div class="an-when"><time datetime="2026-11-24">2026-11-24</time><span class="an-new" hidden>NEW</span></div>
+      <div class="an-when"><time datetime="2026-11-24">2026-11-24</time><span class="an-new" hidden>NEW</span><span class="an-kind">공지</span></div>
       <article class="an-card">
         
         <div class="an-body">
@@ -161,7 +172,7 @@
       </article>
     </li>
     <li class="an-entry" id="2026-11-14-update-190">
-      <div class="an-when"><time datetime="2026-11-14">2026-11-14</time><span class="an-new" hidden>NEW</span></div>
+      <div class="an-when"><time datetime="2026-11-14">2026-11-14</time><span class="an-new" hidden>NEW</span><span class="an-kind">공지</span></div>
       <article class="an-card">
         
         <div class="an-body">
@@ -174,7 +185,7 @@ Google 지도의 장소나 목록 전체를 영감으로 가져올 수 있고, I
       </article>
     </li>
     <li class="an-entry" id="2026-11-05-overview-170">
-      <div class="an-when"><time datetime="2026-11-05">2026-11-05</time><span class="an-new" hidden>NEW</span></div>
+      <div class="an-when"><time datetime="2026-11-05">2026-11-05</time><span class="an-new" hidden>NEW</span><span class="an-kind">공지</span></div>
       <article class="an-card">
         
         <div class="an-body">
@@ -186,7 +197,7 @@ Instagram이나 Threads에서 공유한 영감은 게시물 내용으로 제목�
       </article>
     </li>
     <li class="an-entry" id="2026-10-31-home-160">
-      <div class="an-when"><time datetime="2026-10-31">2026-10-31</time><span class="an-new" hidden>NEW</span></div>
+      <div class="an-when"><time datetime="2026-10-31">2026-10-31</time><span class="an-new" hidden>NEW</span><span class="an-kind">공지</span></div>
       <article class="an-card">
         
         <div class="an-body">
@@ -198,7 +209,7 @@ Instagram이나 Threads에서 공유한 영감은 게시물 내용으로 제목�
       </article>
     </li>
     <li class="an-entry" id="2026-10-25-share-premium">
-      <div class="an-when"><time datetime="2026-10-25">2026-10-25</time><span class="an-new" hidden>NEW</span></div>
+      <div class="an-when"><time datetime="2026-10-25">2026-10-25</time><span class="an-new" hidden>NEW</span><span class="an-kind">공지</span></div>
       <article class="an-card">
         <figure><img src="https://tripezgo.com/assets/img/announce/share-premium-2026.png" alt="" loading="lazy" decoding="async"></figure>
         <div class="an-body">
@@ -210,7 +221,7 @@ Instagram이나 Threads에서 공유한 영감은 게시물 내용으로 제목�
       </article>
     </li>
     <li class="an-entry" id="2026-10-20-inspiration">
-      <div class="an-when"><time datetime="2026-10-20">2026-10-20</time><span class="an-new" hidden>NEW</span></div>
+      <div class="an-when"><time datetime="2026-10-20">2026-10-20</time><span class="an-new" hidden>NEW</span><span class="an-kind">공지</span></div>
       <article class="an-card">
         
         <div class="an-body">

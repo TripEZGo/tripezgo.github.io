@@ -110,3 +110,41 @@ test('每一語的首頁：導覽列是 功能(#privacy)・公告・藍圖・方
     assert.ok(home.includes(`<a href="${pagePath(page.key)}">`), page.key + ' footer');
   }
 });
+
+test('新版本介紹（ios-releases.json）：同一列表依日期排、帶版本號；壞版本與壞日期不收；壞頁略過；沒有頁的版本不收；同版本留先列的', () => {
+  const app = { announcements: [{ id: 'a', date: '2026-12-10', title: t('公告', 'Ann') }, { id: 'b', date: '2026-12-25', title: t('晚', 'Late') }] };
+  const rel = { releases: [
+    { version: '1.12.0', date: '2026-12-20', pages: [
+      { imageURL: t('https://x.test/zh.png', 'https://x.test/en.png'), title: t('一', 'One'), body: t('內文', 'Body') },
+      { title: { ja: '只有日文' } },
+      { imageURL: { en: 'http://x.test/insecure.png' }, title: t('二', 'Two') },
+    ] },
+    { version: '1.12.0', date: '2026-12-21', pages: [{ title: t('重複', 'Dup') }] },
+    { version: 'abc', date: '2026-12-20', pages: [{ title: t('壞版本', 'Bad') }] },
+    { version: '1.11.0', date: '2026-2-30', pages: [{ title: t('壞日期', 'Bad') }] },
+    { version: '1.10.0', date: '2026-11-01', pages: [{ title: { ja: '無' } }] },
+  ] };
+  const out = build(app, rel);
+  assert.deepEqual(out.zh.map((a) => a.id), ['b', 'release-1.12.0', 'a']);
+  const r = out.zh[1];
+  assert.equal(r.kind, 'release'); assert.equal(r.version, '1.12.0'); assert.equal(r.date, '2026-12-20');
+  assert.deepEqual(r.pages, [{ image: 'https://x.test/zh.png', title: '一', body: '內文' }, { image: null, title: '二', body: null }]);
+  assert.deepEqual(out.ja.find((a) => a.kind === 'release').pages.map((p) => p.title), ['One', '只有日文', 'Two']);
+  assert.equal(build(rel).en[0].pages[1].image, null);
+  assert.deepEqual(build({ releases: [] }), { zh: [], en: [], ja: [], ko: [] });
+});
+
+test('公告按鈕是 tripezgo:// 就拿掉按鈕（官網只收 https），其他照舊', () => {
+  const out = build({ announcements: [{ id: 'a', title: t('x', 'x'), button: { title: t('去', 'Go'), url: 'tripezgo://open/premium' } }] });
+  assert.equal(out.zh[0].button, null);
+  assert.equal(out.zh[0].title, 'x');
+});
+
+test('新版本介紹的列：版本號在日期旁、各頁直列（圖、標題、說明）、公告列標「公告」；沒有截斷樣式', () => {
+  const html = renderPage(PAGES[0], build({ announcements: [{ id: 'a', date: '2026-12-10', title: t('公告', 'Ann') }], releases: [
+    { version: '1.12.0', date: '2026-12-20', pages: [{ imageURL: t('https://x.test/a.png', 'x'), title: t('標', 'T'), body: t('說', 'B') }] }] }).zh);
+  assert.match(html, /<span class="an-kind">1\.12\.0<\/span>/);
+  assert.match(html, /<span class="an-kind">公告<\/span>/);
+  assert.match(html, /<img src="https:\/\/x\.test\/a\.png"[^>]*><h3>標<\/h3><p>說<\/p>/);
+  assert.doesNotMatch(html, /text-overflow|line-clamp/);
+});

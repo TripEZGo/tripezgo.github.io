@@ -3,6 +3,8 @@
  *   - App 的公告 gist（ios-announcements.json，App repo ADR-0038）：App 裡看得到的那幾則，官網也列
  *   - 官網專用的公告 gist（web-announcements.json，格式一樣）：只在 tripezgo.com 出現，App 看不到
  *
+ *   TEZ_RELEASES_URL=<ios-releases.json 的 raw 網址，可省：預設把 App 公告網址的檔名換掉> 同樣是 App gist 的新版本介紹（1.12.0，ADR-0104），
+ *   與公告同一列表、列上標版本號。
  *   TEZ_ANNOUNCEMENTS_URL=<App 那份的 raw 網址> TEZ_WEB_ANNOUNCEMENTS_URL=<官網那份的 raw 網址> node tools/announcements.mjs
  *
  * 兩份 gist 都是 secret（永不公開），所以網址不寫進 repo、也不寫進官網：GitHub Actions 部署前用 secret 跑一次
@@ -55,24 +57,48 @@ export function siteLink(u, lang = 'zh') {
   return { url: (u.pathname === '/' ? HOME[lang] : u.pathname) + u.search + u.hash, external: false };
 }
 
-/** 幾份 gist 文件 → 合併、每種語言各一份清單；任何一份的 `announcements` 不是陣列就是壞文件，回 null（呼叫端沿用快照）。
- *  先列的文件排在前面：同一天照文件順序，id 重複的留先列的那則。 */
+/** 版本號 → 數字比較用；讀不懂回 null（App 的 AppVersion 規則：點分數字）。 */
+export function version(text) { return typeof text === 'string' && /^\d+(\.\d+){0,2}$/.test(text.trim()) ? text.trim() : null; }
+
+/** 一則新版本介紹（ios-releases.json 的一個版本，格式見 App repo 的 release-notes spec 附錄）→ 官網的列。
+ *  一頁在這一語挑不出標題就略過；一頁都沒有就不收；圖只收 https，沒有圖就沒有圖。 */
+function releaseRow(r, order) {
+  const pages = (Array.isArray(r.pages) ? r.pages : []).map((pg) => {
+    const p = dict(pg), title = pick(p.title, order);
+    if (!title) return null;
+    const img = str(pick(p.imageURL, order)) && https(pick(p.imageURL, order));
+    return { image: img ? img.href : null, title, body: pick(p.body, order) };
+  }).filter(Boolean);
+  return pages.length ? { pages } : null;
+}
+
+/** 幾份 gist 文件 → 合併、每種語言各一份清單；任何一份既沒有 `announcements` 也沒有 `releases` 陣列就是壞文件，回 null（呼叫端沿用快照）。
+ *  公告文件（announcements）與新版本介紹文件（releases）可以混著傳；先列的文件排在前面：同一天照文件順序，id 重複的留先列的那則，
+ *  同一版本出現兩則留排前面那則。新版本介紹的列帶 kind: 'release' 與 version；版本或日期讀不懂的不收。 */
 export function build(...docs) {
-  if (!docs.length || !docs.every((doc) => Array.isArray(doc?.announcements))) return null;
+  if (!docs.length || !docs.every((doc) => Array.isArray(doc?.announcements) || Array.isArray(doc?.releases))) return null;
   const seen = new Set();
-  const items = docs.flatMap((doc) => doc.announcements)
-    .map((a, offset) => ({ a: dict(a), offset }))
-    .filter(({ a }) => str(a.id) && !seen.has(a.id) && seen.add(a.id))
-    .map(({ a, offset }) => ({ a, offset, date: day(a.date) }))
+  const items = docs.flatMap((doc) => [
+    ...(Array.isArray(doc.announcements) ? doc.announcements : []).map((a) => ({ a: dict(a), kind: 'announcement' })),
+    ...(Array.isArray(doc.releases) ? doc.releases : []).map((a) => ({ a: dict(a), kind: 'release' })),
+  ])
+    .map((x, offset) => ({ ...x, offset }))
+    .map((x) => (x.kind === 'release' ? { ...x, a: { ...x.a, id: version(x.a.version) && 'release-' + version(x.a.version) }, ok: !!(version(x.a.version) && day(x.a.date)) } : { ...x, ok: true }))
+    .filter(({ a, ok }) => ok && str(a.id) && !seen.has(a.id) && seen.add(a.id))
+    .map((x) => ({ ...x, date: day(x.a.date) }))
     .sort((l, r) => (l.date && r.date ? (l.date !== r.date ? r.date.localeCompare(l.date) : l.offset - r.offset)
       : l.date ? -1 : r.date ? 1 : l.offset - r.offset));
   const out = {};
   for (const [lang, order] of Object.entries(LOOKUP)) {
-    out[lang] = items.map(({ a, date }) => {
+    out[lang] = items.map(({ a, date, kind }) => {
+      if (kind === 'release') {
+        const row = releaseRow(a, order);
+        return row && { id: a.id, kind: 'release', version: version(a.version), date, ...row };
+      }
       const title = pick(a.title, order), body = pick(a.body, order);
       if (!title && !body) return null;
       const image = str(a.imageURL) && https(a.imageURL);
-      const target = str(dict(a.button).url) && https(dict(a.button).url);
+      const target = str(dict(a.button).url) && https(dict(a.button).url);   // tripezgo:// 之類只有 App 開得了的連結：官網拿掉那顆按鈕
       const label = target && pick(dict(a.button).title, order);
       return { id: a.id, date, title, body, image: image ? image.href : null, button: label ? { title: label, ...siteLink(target, lang) } : null };
     }).filter(Boolean);
@@ -101,16 +127,16 @@ async function get(url) {
 export const pagePath = (key) => HOME[key] + 'announcements/';
 export const PAGES = [
   { key: 'zh', htmlLang: 'zh-Hant', locale: 'zh_TW', title: '所有公告 — TripEZGo', eyebrow: '公告', h1: '所有公告',
-    lede: '新功能、活動與重要通知。App 裡的「設定 › 關於 › 公告」也看得到同一份。', empty: '目前沒有公告', fresh: '新' },
+    lede: '新功能、活動與重要通知。App 裡的「設定 › 關於 › 公告」也看得到同一份。', empty: '目前沒有公告', fresh: '新', news: '新功能', more: '展開', less: '收合' },
   { key: 'en', htmlLang: 'en', locale: 'en_US', title: 'Announcements — TripEZGo', eyebrow: 'Announcements', h1: 'All announcements',
     lede: 'New features, offers and important notices — the same ones you’ll find in the app under Settings › About › Announcements.',
-    empty: 'No announcements right now', fresh: 'New' },
+    empty: 'No announcements right now', fresh: 'New', news: 'What’s new', more: 'Show', less: 'Hide' },
   { key: 'ja', htmlLang: 'ja', locale: 'ja_JP', title: 'すべてのお知らせ — TripEZGo', eyebrow: 'お知らせ', h1: 'すべてのお知らせ',
     lede: '新機能、キャンペーン、大切なお知らせ。アプリの「設定 › このアプリについて › お知らせ」でも同じものが見られます。',
-    empty: '現在お知らせはありません', fresh: '新着' },
+    empty: '現在お知らせはありません', fresh: '新着', news: '新機能', more: '開く', less: '閉じる' },
   { key: 'ko', htmlLang: 'ko', locale: 'ko_KR', title: '모든 공지 — TripEZGo', eyebrow: '공지', h1: '모든 공지',
     lede: '새 기능, 이벤트, 중요한 안내. 앱의 「설정 › 앱 정보 › 공지」에서도 같은 내용을 볼 수 있어요.',
-    empty: '현재 공지가 없습니다', fresh: 'NEW' },
+    empty: '현재 공지가 없습니다', fresh: 'NEW', news: '새로운 기능', more: '펼치기', less: '접기' },
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function slice(html, start, end) {
@@ -118,10 +144,24 @@ function slice(html, start, end) {
   if (a < 0 || b < 0) throw new Error('首頁裡找不到 ' + start);
   return html.slice(a, b + end.length);
 }
+function releaseEntry(a, page) {
+  return `    <li class="an-entry an-release" id="${esc(a.id)}">
+      <div class="an-when"><time datetime="${a.date}">${a.date}</time><span class="an-kind">${esc(a.version)}</span></div>
+      <article class="an-card">
+        <details class="an-rel">
+          <summary><h2>${esc(a.version)} ${esc(page.news)}</h2><span class="an-toggle" data-more="${esc(page.more)}" data-less="${esc(page.less)}"></span></summary>
+          <ol class="an-pages">
+${a.pages.map((p) => `            <li>${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" decoding="async">` : ''}<h3>${esc(p.title)}</h3>${p.body ? `<p>${esc(p.body)}</p>` : ''}</li>`).join('\n')}
+          </ol>
+        </details>
+      </article>
+    </li>`;
+}
 function entry(a, page) {
+  if (a.kind === 'release') return releaseEntry(a, page);
   const b = a.button;
   return `    <li class="an-entry" id="${esc(a.id)}">
-      <div class="an-when">${a.date ? `<time datetime="${a.date}">${a.date}</time>` : ''}${a.date ? `<span class="an-new" hidden>${esc(page.fresh)}</span>` : ''}</div>
+      <div class="an-when">${a.date ? `<time datetime="${a.date}">${a.date}</time>` : ''}${a.date ? `<span class="an-new" hidden>${esc(page.fresh)}</span>` : ''}<span class="an-kind">${esc(page.eyebrow)}</span></div>
       <article class="an-card">
         ${a.image ? `<figure><img src="${esc(a.image)}" alt="" loading="lazy" decoding="async"></figure>` : ''}
         <div class="an-body">
@@ -197,6 +237,17 @@ ${EMBED_HEAD}<!-- 這一頁是 tools/announcements.mjs 產生的，不要手改�
   .an-card h2 { font-size: clamp(19px, 2.4vw, var(--text-xl)); margin: 0; }
   .an-card p { margin: 0; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
   .an-card .btn { justify-self: start; min-height: 42px; padding: 10px 20px; font-size: var(--text-sm); margin-top: 4px; }
+  .an-kind { font-size: var(--text-sm); color: var(--muted); }
+  .an-rel summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: clamp(18px, 3vw, 26px); min-height: 44px; }
+  .an-rel summary::-webkit-details-marker { display: none; }
+  .an-rel summary h2 { overflow-wrap: anywhere; }
+  .an-toggle { color: var(--accent-ink); font-weight: 600; font-size: var(--text-sm); white-space: nowrap; }
+  .an-toggle::before { content: attr(data-more); }
+  .an-rel[open] .an-toggle::before { content: attr(data-less); }
+  .an-pages { list-style: none; margin: 0; padding: 0 clamp(18px, 3vw, 26px) clamp(18px, 3vw, 26px); display: grid; gap: 28px; }
+  .an-pages img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--border-soft); }
+  .an-pages h3 { margin: 12px 0 4px; font-size: var(--text-lg, 18px); overflow-wrap: anywhere; }
+  .an-pages p { margin: 0; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
   .an-empty { margin: 40px 0 0; padding: 40px 24px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius-lg); }
   @container (max-width: 600px) {
     .an-tl::before { left: 5px; }
@@ -250,6 +301,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else {
     try {
       const docs = [];
+      // 新版本介紹（ios-releases.json，同一份 App gist）：TEZ_RELEASES_URL 明寫；沒寫就把 App 公告網址的檔名換掉。
+      // 換出來的那個網址 404（gist 還沒放這個檔）當作沒有新版本介紹；明寫的抓不到就跟公告一樣整份沿用快照。
+      const appUrl = process.env.TEZ_ANNOUNCEMENTS_URL;
+      const releasesUrl = process.env.TEZ_RELEASES_URL || (appUrl && appUrl.endsWith('/ios-announcements.json') ? appUrl.replace(/ios-announcements\.json$/, 'ios-releases.json') : null);
+      const explicit = !!process.env.TEZ_RELEASES_URL;
       for (const { env, name } of SOURCES) {
         const url = process.env[env];
         if (!url) { console.warn(`announcements: 沒設 ${env}，${name}的公告這次當作沒有`); continue; }
@@ -257,6 +313,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         if (!Array.isArray(doc?.announcements)) throw new Error(`${name}的 gist 裡沒有 announcements 陣列`);
         docs.push(doc);
       }
+      if (releasesUrl) {
+        try {
+          const doc = await get(releasesUrl);
+          if (!Array.isArray(doc?.releases)) throw new Error('文件裡沒有 releases 陣列');
+          docs.push(doc);
+        } catch (e) {
+          if (explicit || !/HTTP 404/.test(e.message)) throw new Error(`新版本介紹的 gist 抓不到（${e.message}）`);
+          console.warn('announcements: gist 裡還沒有 ios-releases.json，新版本介紹這次當作沒有');
+        }
+      } else console.warn('announcements: 沒有新版本介紹的網址，這次當作沒有');
       if (!docs.length) throw new Error('兩份 gist 的網址都沒設');
       const data = build(...docs);
       fs.mkdirSync(path.dirname(OUT), { recursive: true });

@@ -53,6 +53,7 @@ jobs:
         env:
           TEZ_ANNOUNCEMENTS_URL: ${{ secrets.TEZ_ANNOUNCEMENTS_URL }}
           TEZ_WEB_ANNOUNCEMENTS_URL: ${{ secrets.TEZ_WEB_ANNOUNCEMENTS_URL }}
+          TEZ_RELEASES_URL: ${{ secrets.TEZ_RELEASES_URL }}   # 可不設：預設由 App 公告網址換檔名
         run: node tools/announcements.mjs
 
       # Shells consume the main site's public snapshot; secret gist URLs stay in the main repo.
