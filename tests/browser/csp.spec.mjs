@@ -15,12 +15,14 @@ async function watchViolations(page) {
   return async () => seen.concat(await page.evaluate(() => window.__csp || []).catch(() => []));
 }
 
-test('open/：網址收得下、跳轉頁照常畫，沒有任何 CSP 違規', async ({ page }) => {
+test('open/：舊的公開連結只顯示「已停用」、沒有任何按鈕，頁面照常畫，沒有任何 CSP 違規', async ({ page }) => {
   const violations = await watchViolations(page);
   const link = 'https://www.tripezgo.com/trip/#5f0c2a9e7d3b41c8a6e2f19b0d4c7a31.AAcOFRwjKjE4P0ZNVFtiaXB3foWMk5qhqK-2vcTL0tk';
   await page.goto('/open/#' + encodeURIComponent(link));
-  await expect(page.getByTestId('open-kind')).toHaveText('公開旅程');
-  await expect(page.getByTestId('open-app')).toBeVisible();
+  await expect(page.locator('#head')).toHaveText('這個連結已停用');
+  await expect(page.getByTestId('open-app')).toBeHidden();
+  await expect(page.getByTestId('open-get')).toBeHidden();
+  await expect(page.locator('#learn')).toBeHidden();
   await expect(page.locator('header.site-header .brand')).toBeVisible();
   await expect(page.locator('footer.site-footer a').first()).toBeVisible();
   expect(await violations()).toEqual([]);

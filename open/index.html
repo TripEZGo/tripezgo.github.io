@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7QTUSvXyJXA7iivg4gtUp/vySZnzcYBDYcOpnze+znA=' 'sha256-r+6wCecIXRI4mKPfsgpKZIXfQVifIk1HXepoCvx1+yA='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FfnqYrsDyipCS8ILiyysAtOjbC1DNrsEjWglOuyGPic=' 'sha256-r+6wCecIXRI4mKPfsgpKZIXfQVifIk1HXepoCvx1+yA='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>在 TripEZGo 中打開 — TripEZGo</title>
@@ -39,6 +39,8 @@
 <script>
 /* 共用的跳轉頁（使用者要求 2026-09-26）：「在 TripEZGo 建立這個旅程」與加入共享都走這一頁。
  *
+ * 舊的公開連結（/trip/#…）已停用：只顯示「這個連結已停用」，不給任何按鈕、也不導去別處。
+ *
  * 網址是 /open/#<正式連結，encodeURIComponent 過>——正式連結就是 App 發出去的那一條
  * （https://www.tripezgo.com/trip/#<id>.<金鑰>，或 https://www.tripezgo.com/join/#<…>）。
  * 放在 # 裡：片段不會送到伺服器，那把金鑰不會出現在任何存取記錄上。
@@ -54,7 +56,8 @@
   var STRINGS = {
     zh: {
       lang: 'zh-Hant-TW', title: '在 TripEZGo 中打開 — TripEZGo',
-      trip: '公開旅程', join: '旅程邀請',
+      join: '旅程邀請',
+      disabled: '這個連結已停用',
       head: '正在打開 TripEZGo⋯',
       lede: '裝了 TripEZGo 的 iPhone 會直接打開 App。沒有打開時，按下面的按鈕。',
       go: '在 TripEZGo 中打開',
@@ -69,7 +72,8 @@
     },
     en: {
       lang: 'en', title: 'Open in TripEZGo — TripEZGo',
-      trip: 'Shared trip', join: 'Trip invitation',
+      join: 'Trip invitation',
+      disabled: 'This link has been disabled',
       head: 'Opening TripEZGo…',
       lede: 'An iPhone with TripEZGo installed opens the app straight away. If it does not open, tap a button below.',
       go: 'Open in TripEZGo',
@@ -84,7 +88,8 @@
     },
     ja: {
       lang: 'ja', title: 'TripEZGo で開く — TripEZGo',
-      trip: '公開旅程', join: '旅程への招待',
+      join: '旅程への招待',
+      disabled: 'このリンクは無効になりました',
       head: 'TripEZGo を開いています⋯',
       lede: 'TripEZGo が入っている iPhone なら、そのまま App が開きます。開かないときは、下のボタンを押します。',
       go: 'TripEZGo で開く',
@@ -120,11 +125,17 @@
   $('learn').textContent = t.learn;
   $('learn').href = t.home;
 
-  var TRIP = /^https:\/\/(www\.)?tripezgo\.com\/trip\/#[0-9a-f]{32}\.[A-Za-z0-9_-]{43}$/;
+  var TRIP = /^https:\/\/(www\.)?tripezgo\.com\/trip\/#[0-9a-f]{32}\.[A-Za-z0-9_-]{43}$/;   /* 已停用的公開連結 */
   var JOIN = /^https:\/\/(www\.)?tripezgo\.com\/join\/#(s=)?[A-Za-z0-9_-]+={0,2}$/;
   var link = '';
   try { link = decodeURIComponent(location.hash.slice(1)); } catch (err) { link = ''; }
-  var kind = TRIP.test(link) ? 'trip' : JOIN.test(link) ? 'join' : '';
+  var kind = JOIN.test(link) ? 'join' : '';
+  if (TRIP.test(link)) {
+    $('head').textContent = t.disabled;
+    $('lede').hidden = true;
+    $('foot').hidden = true;
+    return;
+  }
   if (!kind) {
     $('head').textContent = t.badHead;
     $('lede').textContent = t.badLede;

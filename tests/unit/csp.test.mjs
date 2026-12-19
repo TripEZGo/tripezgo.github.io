@@ -62,3 +62,9 @@ test('I5：Android 的 intent:// 只在片段合格時才組出來', () => {
     assert.match(run(bad) ?? '', /^\/open\/#/, JSON.stringify(bad));
   }
 });
+
+test('open/：舊的公開連結（/trip/#…）三種語言都有「已停用」，而且不再有「公開旅程」或 App Store 以外的去處', () => {
+  const html = read('open/index.html');
+  for (const s of ['這個連結已停用', 'This link has been disabled', 'このリンクは無効になりました']) assert.ok(html.includes(s), s);
+  assert.doesNotMatch(html, /公開旅程|Shared trip/);
+});
