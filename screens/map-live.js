@@ -109,8 +109,9 @@ const ago = m => m < 60 ? rtf.format(-m, 'minute') : rtf.format(-Math.floor(m / 
 // - 導航（預設）：本通商店街南口一帶——步行導航的起點就是這一點
 // - nav=0（打開地圖的預設樣子，第 2 天早上 9:41）：剛下渡輪、走在往表參道商店街的路上（9:30–10:05 那一則），面向下一站嚴島神社
 // - focus=mates（位置共享）：和平紀念公園裡（和平之鐘一帶），跟旅伴在一起，面向小雯
-const ME_MODE = params.get('focus') === 'mates' ? 'mates' : params.get('nav') === '0' ? 'route' : 'nav';
-const ME = { nav: [34.39240, 132.45880], route: [34.30080, 132.32215], mates: [34.39400, 132.45265] }[ME_MODE];
+// focus=shops：人在廣島市區八丁堀一帶（商家最密的那一區），首頁自動示範才走得過去（宮島那一點到市區走路太遠，MapKit 不給步行路線）
+const ME_MODE = params.get('focus') === 'mates' ? 'mates' : params.get('focus') === 'shops' ? 'shops' : params.get('nav') === '0' ? 'route' : 'nav';
+const ME = { nav: [34.39240, 132.45880], route: [34.30080, 132.32215], mates: [34.39400, 132.45265], shops: [34.39410, 132.46060] }[ME_MODE];
 
 // ── 距離（TripTextFormatter.distance／walkingDistance） ──
 function distParts(metres) {
@@ -511,6 +512,7 @@ async function live(mk) {
     const el = document.createElement('div');
     el.className = 'shop';
     if (interactive) el.dataset.auto = s.id;
+    if (interactive && SHOPS_FOCUS && s.id === SHOP_TAP?.id) el.dataset.pick = '1';   // 首頁「內建豐富圖資」的自動示範點這一家（stories-map.js 的 map-shops）
     el.style.setProperty('--brand', LOOKS[s.brand]?.primary || '#7c6f63');
     el.innerHTML = `<div class="brick">${shopArt(s.brand)}</div><svg class="tail" viewBox="0 0 10 8"><path d="M0 0h10L5 8z"/></svg>`;
     const ann = new mk.Annotation(C([s.lat, s.lon]), () => el, {
@@ -536,7 +538,7 @@ async function live(mk) {
   }
   // 朝向扇：HeadingConeView（84×84、往正上方開 60°、從半徑 18 才開始畫、tzAccentInk 0.22 往外淡出、壓在藍點底下）。
   // 方向＝這一刻面向哪裡：導航時朝目的地、宮島早上朝嚴島神社、位置共享朝小雯。
-  const faceTo = { nav: byId['d2-genbaku-dome'].at, route: byId['d2-itsukushima'].at, mates: MATES[0].at }[ME_MODE];
+  const faceTo = { nav: byId['d2-genbaku-dome'].at, route: byId['d2-itsukushima'].at, mates: MATES[0].at, shops: byId['d2-genbaku-dome'].at }[ME_MODE];
   const coneSvg = (() => {
     const R = 42, r = 18, h = 30 * Math.PI / 180, pt = (rad, a) => `${(42 + rad * Math.sin(a)).toFixed(2)} ${(42 - rad * Math.cos(a)).toFixed(2)}`;
     return `<svg class="cone" viewBox="0 0 84 84" style="transform:rotate(${bearing(ME, faceTo).toFixed(1)}deg)" aria-hidden="true">
@@ -658,6 +660,8 @@ async function live(mk) {
   const SHOP_SPAN = +(params.get('span') || 0.0062);
   const SHOP_HUB = SHOPS_FOCUS ? SHOPS.map(a => ({ a, n: SHOPS.filter(b => metresBetween([a.lat, a.lon], [b.lat, b.lon]) < 300).length })).sort((x, y) => y.n - x.n)[0].a : null;
   const SHOP_PICK = SHOPS_FOCUS ? SHOPS.filter(x => x.brand === 'familymart').sort((x, y) => metresBetween([x.lat, x.lon], [SHOP_HUB.lat, SHOP_HUB.lon]) - metresBetween([y.lat, y.lon], [SHOP_HUB.lat, SHOP_HUB.lon]))[0] : null;
+  // 自動示範要點的那一家：離被選中那家 250 公尺外最近、不同品牌的店（一點就換成它的商家卡，看得出「點了另一家」；太近會被選中那顆擋住）
+  const SHOP_TAP = SHOPS_FOCUS ? SHOPS.filter(x => x.id !== SHOP_PICK.id && x.brand !== SHOP_PICK.brand && metresBetween([x.lat, x.lon], [SHOP_PICK.lat, SHOP_PICK.lon]) > 250).sort((x, y) => metresBetween([x.lat, x.lon], [SHOP_PICK.lat, SHOP_PICK.lon]) - metresBetween([y.lat, y.lon], [SHOP_PICK.lat, SHOP_PICK.lon]))[0] : null;
   let shopsOn = false;
   const allShopAnns = SHOPS.map(shopFor);
   function spanMetres() {
@@ -845,7 +849,7 @@ async function live(mk) {
   // nav=0：不導航，只看這一天的路程標記（首頁 05 的第二支手機）
   const target = byId['d2-genbaku-dome'];
   const ok = params.get('nav') === '0' ? false : await startNav({ kind: 'place', id: target.id, at: target.at, name: target.ev.title });
-  if (!ok) { drawLegs(await legsFor(day)); if (params.get('focus') !== 'mates') frameDay(); }
+  if (!ok) { if (!SHOPS_FOCUS) drawLegs(await legsFor(day)); if (params.get('focus') !== 'mates') frameDay(); }   // focus=shops 不畫路段：商家那一格只講商家（使用者 2026-12-17「超商的宣傳圖不要出現 leg」、12-19 官網也一樣）
   // focus=mates：首頁 06「位置共享」——鏡頭只框旅伴與自己，拉近看，不開任何卡片
   if (params.get('focus') === 'mates') frameMates();
   map.addEventListener('region-change-end', () => { syncShops(); placeChevrons(); });
@@ -920,7 +924,7 @@ async function live(mk) {
         const ok = params.get('nav') === '0' ? false : await startNav({ kind: 'place', id: target.id, at: target.at, name: target.ev.title });
         // 載入時不導航的那兩支沒畫過卡片也沒畫浮動鈕（初始那一幀就是這樣），照樣清空；導航那一支 startNav 已經畫好導航卡
         if (!ok) { showCard(); }
-        if (!ok) { drawLegs(await legsFor(day)); if (params.get('focus') !== 'mates') frameDay(); }
+        if (!ok) { if (!SHOPS_FOCUS) drawLegs(await legsFor(day)); if (params.get('focus') !== 'mates') frameDay(); }   // focus=shops 不畫路段：商家那一格只講商家（使用者 2026-12-17「超商的宣傳圖不要出現 leg」、12-19 官網也一樣）
         if (params.get('focus') === 'mates') frameMates();
         syncShops(); placeChevrons();
       } finally { ready.done = wasDone; }

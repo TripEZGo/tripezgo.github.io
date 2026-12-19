@@ -32,6 +32,14 @@ export const STORIES = {
     ...backToStart,                             // 回到載入時那一趟導航（原爆圓頂）
   ],
 
+  // 「內建豐富圖資」：點一家超商 → 商家卡 → 步行導航過去，停在導航畫面不重來（stories.js 的 HOLD；使用者 2026-12-19）。
+  'map-shops': [
+    { wait: 600 },
+    { tap: '[data-pick="1"]' },                // 旁邊另一家（不同品牌）→ 換成它的商家卡
+    { tap: '#cardSlot [data-act="walk"]' },     // 步行導航到這一家（1.10.0 面板的卡片在 #cardSlot 裡）
+    { wait: 1500 },
+  ],
+
   // 06 位置共享：近一級之後三位擺不進同一幀，逐一把鏡頭移到那一位再點開（「更新於 X」、灰掉的那一位）
   'map-mates': [
     { tap: '[data-auto="m0"]' },

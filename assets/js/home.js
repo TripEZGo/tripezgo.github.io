@@ -431,8 +431,8 @@ if (hwRoot) {
   render();
 }
 // autoplay.js＋stories*.js 的內容雜湊（tools/stamp-home.mjs 蓋）：帶進 iframe 網址，改了腳本手機不會用到快取裡的舊版
-const AUTO_V = '96efeeffed';
-const NO_AUTO = new Set(['mates-me', 'mates-them', 'insp-src', 'insp-list', 'note', 'members', 'lock', 'widget', 'apple-calendar', 'scan', 'fx', 'fx-nokbd', 'siri', 'ai-flow', 'map-shops']);   // 沒有東西可演的、或使用者自己拖比較好的
+const AUTO_V = 'e30b25d560';
+const NO_AUTO = new Set(['mates-me', 'mates-them', 'insp-src', 'insp-list', 'note', 'members', 'lock', 'widget', 'apple-calendar', 'scan', 'fx', 'fx-nokbd', 'siri', 'ai-flow']);   // 沒有東西可演的、或使用者自己拖比較好的
 addEventListener('message', (e) => {
   if (e.data?.type === 'tz-esc' && playDlg?.open) { playDlg.close(); return; }
   if (e.data?.type === 'tz-auto-hello') { for (const f of phones) if (f._fr?.contentWindow === e.source) f._auto?.apply(); return; }

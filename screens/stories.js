@@ -9,3 +9,5 @@ export const STORIES = { ...A, ...B, ...C, ...D, ...E, ...F, ...G, ...H };
 // 播完一輪原地從頭再來、不重新載入的故事：地圖（MapKit 重載一次要好幾秒，地圖會整片重畫）。
 // 這些故事的最後一步必須回到起始狀態（卡片收起、導航關閉、回到原本那天）。
 export const INPLACE = new Set(['map-live', 'map-route', 'map-mates']);
+// 播完一輪就停在最後一幀、不重來的故事（「內建豐富圖資」停在步行導航畫面，使用者 2026-12-19）。
+export const HOLD = new Set(['map-shops']);

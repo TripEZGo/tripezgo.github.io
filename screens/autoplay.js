@@ -24,7 +24,7 @@
 //                                        箭頭由殼畫。b：同一步的第二個箭頭（點完選單才出現的那一個）。
 // 網址帶 ff=<格>（'5', '12b'）：快轉——不畫手指、不等轉場，一路做到那一格的 stop 才停（點點跳步、上一步、減少動態都是這樣到的）。
 // 所有選擇器都在這支 iframe 的 document 裡找；找不到就等最多 2 秒，再找不到跳過這一步。
-const { STORIES, INPLACE } = await import('./stories.js' + new URL(import.meta.url).search);   // 版本號一路帶下去
+const { STORIES, INPLACE, HOLD } = await import('./stories.js' + new URL(import.meta.url).search);   // 版本號一路帶下去
 
 const GAP = 500;
 const params = new URLSearchParams(location.search);
@@ -270,6 +270,8 @@ async function main() {
       await run(step);
       await sleep(fast || step.cam !== undefined || step.badge !== undefined || step.stop ? 0 : GAP);   // 鏡頭、號碼、停：不另外停 GAP（一頁一頁點著看時才不拖）
     }
+    // 停在最後一幀的故事：進度條走完就結束，不重來
+    if (HOLD?.has(story)) { stepProgress(steps.length); return; }
     // 一輪結束：多停一下
     stepProgress(steps.length); await sleep(END); await untilPlaying();
     progress({ reset: true });
