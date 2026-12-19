@@ -1,19 +1,19 @@
-/* 把 trip/、open/、join/ 的 CSP 裡「行內 <script> 的雜湊」蓋成跟頁面現在的內容一致：
+/* 把 open/、join/ 的 CSP 裡「行內 <script> 的雜湊」蓋成跟頁面現在的內容一致：
  *
- *   node tools/stamp-csp.mjs        # 冪等；改了這三頁任何一段行內 script 之後要跑一次
+ *   node tools/stamp-csp.mjs        # 冪等；改了這兩頁任何一段行內 script 之後要跑一次
  *
  * ## 為什麼
  *
- * 這三頁用 `<meta http-equiv="Content-Security-Policy">`（GitHub Pages 不能設回應標頭）。
+ * 這兩頁用 `<meta http-equiv="Content-Security-Policy">`（GitHub Pages 不能設回應標頭）。
  * script-src 不給 'unsafe-inline'，行內 script 只能靠 `'sha256-…'` 放行——那串雜湊是內容的指紋，
  * 改一個字就對不上、頁面直接不跑。所以雜湊不手寫：這支從頁面裡算出來蓋回去，
  * `tests/unit/csp.test.mjs` 守著「CSP 裡的雜湊 = 頁面現在的行內 script」。
- * trip/ 的 import map 是 tools/stamp-trip.mjs 產生的，它蓋完會順手呼叫這裡。 */
+ */
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const PAGES = ['trip/index.html', 'open/index.html', 'join/index.html'];
+export const PAGES = ['open/index.html', 'join/index.html'];
 
 const META = /(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(")/;
 

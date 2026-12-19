@@ -61,7 +61,7 @@ export function stampAnalytics(html) {
 }
 
 export function stageAnalytics(root) {
-  // Marketing pages only: screens are demos; trip/open/join/android-auth are App utility flows.
+  // Marketing pages only: screens are demos; open/join/android-auth are App utility flows.
   const files = ['index.html', 'privacy.html', 'terms.html', 'contact/index.html', 'announcements/index.html'];
   for (const locale of ['', 'en/', 'ja/', 'ko/', 'zh-cn/']) {
     for (const name of files) {

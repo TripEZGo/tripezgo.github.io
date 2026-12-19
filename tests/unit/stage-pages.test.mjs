@@ -36,7 +36,7 @@ test('pages.yml 上傳的是 _site，不是整個根目錄', () => {
 });
 
 test('每個 workflow 的 action 都釘到完整 commit SHA，並且宣告 permissions', () => {
-  for (const f of ['pages.yml', 'cleanup.yml', 'test.yml']) {
+  for (const f of ['pages.yml', 'test.yml']) {
     const yml = readFileSync(new URL('.github/workflows/' + f, root), 'utf8');
     for (const [, ref] of yml.matchAll(/^\s*(?:- )?uses:\s*(\S+)/gm)) assert.match(ref, /@[0-9a-f]{40}$/, f + ' ' + ref);
     assert.match(yml, /^permissions:/m, f);

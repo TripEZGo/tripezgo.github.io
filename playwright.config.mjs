@@ -14,7 +14,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'node tests/server.mjs',
-    url: 'http://localhost:' + PORT + '/trip/',
+    url: 'http://localhost:' + PORT + '/',
     env: { PORT: String(PORT) },
     reuseExistingServer: !process.env.CI,
   },

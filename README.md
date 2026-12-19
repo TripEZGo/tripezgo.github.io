@@ -26,21 +26,13 @@ robots.txt / sitemap.xml
 - 隱私權政策：`https://tripezgo.com/privacy.html`（英文版 `https://tripezgo.com/en/privacy.html`）
 - 使用者條款：`https://tripezgo.com/terms.html`（英文版 `https://tripezgo.com/en/terms.html`）
 
-## 公開連結頁 `trip/`
+## 公開連結（已退休）
 
-`https://tripezgo.com/trip/#<id>.<key>`——App 的「公開連結」（App repo 的 ADR-0023、
-`.scratch/public-trip-share/spec.md`）。頁面用 CloudKit Web Services 匿名讀 public database、
-WebCrypto 在瀏覽器裡解密，金鑰只在 `#` 片段裡、不會送到伺服器。版面照 Open Design 稿
-`trip-share-public.html`。
+App 的「公開連結」在 1.10.0 退休，2026-12-19 CloudKit 端也全部下線（API token、server-to-server key、`TripEZGoPublicItinerary` 記錄）。
+網站上的 `/trip/` 頁與每日清理 workflow 一併移除，舊連結 `https://tripezgo.com/trip/#…` 現在是 404。
 
-```
-trip/index.html     版面與樣式（設計稿的 token）
-trip/app.js         讀取、狀態、繪製
-trip/core.js        純函式：網址、解密、驗章、逐日分桶、純文字——瀏覽器、測試、清理工具共用
-trip/cloudkit.js    Web Services（只用 fetch，不載 CloudKit JS）
-trip/config.js      API token（Production → Development 依序查）、MapKit JS token
-trip/strings.js     三語字典
-```
+- `.well-known/apple-app-site-association` 刻意保留 `/trip/` 路徑：有裝 App 的人點舊連結仍會進 App，看到「連結已停用」。
+- `trip/config.js`（MapKit JS token）與 `trip/icons.js`（類型圖示）留著，因為 `screens/` 的示範頁還在載它們；`tools/gen-icons.mjs` 照舊產生後者。
 
 ### 測試
 
@@ -50,39 +42,9 @@ trip/strings.js     三語字典
 npm ci
 npx playwright install chromium
 npm test                  # node 單元測試＋Playwright 瀏覽器測試
-npm run golden:check      # 黃金檔副本 vs App repo 那一份（預設找 ../tripezgo，可給路徑）
 ```
 
-- `tests/fixtures/golden-v1.json`、`golden-v1-dayzones.json` 是 App repo `docs/public-link/golden-v1.json`、`golden-v1-dayzones.json` 的副本——App 的程式碼
-  加密、簽章、產純文字的那一份。解密與三語純文字都跟它逐字對。App 那一份變了就複製過來。
-  v1-dayzones（App 1.5.0）＝仍是 `v: 1`，多一個選填的 `trip.dayZones`（每一天各帶旅程時區；舊版 App 的解碼會忽略它、照 `tz`＝第 1 天讀）；
-  沒有 `dayZones` 的舊連結照舊讀，兩份都留。`v: 2` 一度設計過又撤回，網站仍認得（官網可能發出過），App 不再寫。
-- 瀏覽器測試把 CloudKit 在 HTTP 邊界上假掉（`page.route` 攔 `api.apple-cloudkit.com`）。
 - `.github/workflows/test.yml` 在 push 時只跑 `npm run test:unit`，**不擋部署**。瀏覽器測試（Playwright）**禁止在 GitHub CI 跑**（使用者 2026-10-26），只在本機跑。
-
-### 每日清理 `tools/cleanup/`
-
-`.github/workflows/cleanup.yml` 每天 03:23（台北）跑一次、也能手動觸發（手動預設**試跑**：只列不刪）。
-它用 server-to-server key 列出 **Production** public database 的 `TripEZGoPublicItinerary`，
-刪掉格式版本不認得、payload 壞格式、沒簽、或 HMAC 在目前接受的任一把金鑰下都驗不過的——
-那些不是 App 寫的（任何登入 iCloud 的人都能直接用 Web Services 建這個 type 的 record，吃的是
-container 共用的 public 額度）。每一筆刪了什麼、為什麼，寫在 log 與 job summary。
-
-- **為什麼放這個 repo**：App repo 沒有 CI（本機出貨）；驗章跟公開頁共用 `trip/core.js`，同一份黃金檔測試。
-- **為什麼只碰 Production（寫死）**：Development 是模擬器與 debug build 的測試資料。
-- **換鑰**：`TEZ_SIGNING_KEYS` 放逗號分隔的多把，新舊並列一段時間，等舊版 App 寫的都更新過再拿掉舊的。
-- **App 升格式版本之前**，先讓清理認得新版本並上線，否則新版 App 寫的每一筆都會被刪。
-
-要設的 Actions secrets（沒設之前每天跳過，不算失敗）：
-
-| secret | 內容 |
-|---|---|
-| `CK_S2S_KEY_ID` | CloudKit Console › Production 的 server-to-server key 的 Key ID |
-| `CK_S2S_PRIVATE_KEY` | 那一把的 EC P-256 私鑰（PEM 全文） |
-| `TEZ_SIGNING_KEYS` | App 內嵌的簽章金鑰（base64），換鑰期間逗號分隔多把 |
-
-server-to-server key 以建立它的開發者身分存取、連同身上的 security role：開發者的 user record
-要掛上自訂角色 `Moderator`（Write），才刪得動別人建的 record（2026-09-25 spike 量過）。
 
 ## 公告 `announcements/`
 
@@ -146,7 +108,7 @@ GitHub repo 的 `Settings → Pages → Source` 要選 **GitHub Actions**。
 
 Measurement ID：`G-MMDNPN68XK`。`tools/stage-pages.mjs` 在頁面產生後，為四語首頁、聯絡、公告、隱私與條款頁注入 `assets/js/analytics.js`，避免頁面重產後遺失。Google tag 使用標準 `js` 與 `config` 初始化，自動記錄 page_view，UTM 可用於 Threads 來源歸因。
 
-在 `tripezgo.com`／`www.tripezgo.com` 與 `en`／`zh-tw`／`ja`／`ko` 語言子網域啟用；localhost、iframe、`?mode=embed` 不載入 GA。screens 展示頁、trip/open/join/android-auth App 工具流程與 404 不注入，避免 App 內嵌畫面及自動展示算成官網造訪。此設定不會變更 iOS App 的 Firebase 收集政策。
+在 `tripezgo.com`／`www.tripezgo.com` 與 `en`／`zh-tw`／`ja`／`ko` 語言子網域啟用；localhost、iframe、`?mode=embed` 不載入 GA。screens 展示頁、open/join/android-auth App 工具流程與 404 不注入，避免 App 內嵌畫面及自動展示算成官網造訪。此設定不會變更 iOS App 的 Firebase 收集政策。
 
 ## 語言子網域與 shell repositories
 
@@ -174,7 +136,7 @@ Cloudflare DNS：保留 apex 的 GitHub Pages 記錄；`www` 與四個語言子�
 
 `tools/stage-pages.mjs` 讀取 `DEPLOY_LANG`：語言站將所選內容放到根路徑、產生對應 CNAME，並轉換導覽、canonical、hreflang、OG、sitemap 與公告連結。主網域與 `www` 的首頁／聯絡／公告／政策／條款頁讀取 `navigator.languages`，按偏好順序找 `zh-*`、`en-*`、`ja-*`、`ko-*`；沒有支援的語言時預設英文。使用 `location.replace` 並保留路徑、query、hash；入口本身提供完整英文頁面；停用 JavaScript、語言讀取失敗或跳轉被阻擋時仍可閱讀。英文兜底頁 canonical 指向英文子網域，入口不重複載入 GA。
 
-舊 `/en/`、`/ja/`、`/ko/` 行銷頁保留靜態轉址；`/trip/`、`/open/`、`/join/`、`/android-auth/`、`/.well-known/` 與素材維持原路徑。App Store 既有政策網址仍能使用，會依偏好轉到語言子網域。靜態轉址不提供 HTTP 301/302 狀態碼。
+舊 `/en/`、`/ja/`、`/ko/` 行銷頁保留靜態轉址；`/open/`、`/join/`、`/android-auth/`、`/.well-known/` 與素材維持原路徑。App Store 既有政策網址仍能使用，會依偏好轉到語言子網域。靜態轉址不提供 HTTP 301/302 狀態碼。
 
 本機驗證輸出（不設 `DEPLOY_LANG` 時仍維持原始多目錄預覽）：
 

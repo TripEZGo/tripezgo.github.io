@@ -1,4 +1,4 @@
-/* trip/、open/、join/ 的 meta CSP、referrer、防 framing，以及 /join/ 的片段驗證（安全稽核 L16、I5）。 */
+/* open/、join/ 的 meta CSP、referrer、防 framing，以及 /join/ 的片段驗證（安全稽核 L16、I5）。 */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -37,19 +37,6 @@ for (const page of PAGES) {
   });
 }
 
-test('trip/：連線只准 CloudKit 與 MapKit，腳本只准自己與 MapKit JS', () => {
-  const p = policyOf(read('trip/index.html'));
-  assert.deepEqual(p['connect-src'], ['https://api.apple-cloudkit.com', 'https://*.apple-mapkit.com', 'https://*.ls.apple.com']);
-  assert.ok(p['script-src'].includes('https://cdn.apple-mapkit.com'));
-  assert.ok(!('frame-src' in p) && p['default-src'][0] === "'none'");
-});
-
-test('trip/：可以被別的網站嵌入——沒有 frame-bust，CSP 也沒有 frame-ancestors', () => {
-  const html = read('trip/index.html');
-  assert.doesNotMatch(html, /window\.top/);
-  assert.ok(!('frame-ancestors' in policyOf(html)));
-});
-
 test('open/、join/ 沒有任何對外連線的權限', () => {
   for (const page of ['open/index.html', 'join/index.html']) assert.ok(!('connect-src' in policyOf(read(page))), page);
 });
@@ -74,15 +61,4 @@ test('I5：Android 的 intent:// 只在片段合格時才組出來', () => {
   for (const bad of ['#a;b', '#a#Intent;package=evil;end', '#', '', '#a b', '#%3Bend', '#a/b', '#a===']) {
     assert.match(run(bad) ?? '', /^\/open\/#/, JSON.stringify(bad));
   }
-});
-
-test('trip/：被嵌入時的「在 tripezgo.com 開啟」三種語言都有字，而且 app.js 的作者動作都擋在 FRAMED 後面', async () => {
-  const { S, LANGS } = await import('../../trip/strings.js');
-  for (const { k } of LANGS) assert.ok(S[k].openOnSite && /tripezgo\.com/.test(S[k].openOnSite), k);
-  const app = read('trip/app.js');
-  assert.match(app, /function authorHtml\(\) \{\n  if \(FRAMED\)/);
-  assert.match(app, /function onAuthorClick\(action\) \{\n  if \(FRAMED\) return;/);
-  assert.match(app, /if \(!FRAMED && state === 'normal' && webToken/);
-  assert.match(app, /if \(FRAMED \|\| !handOffToAndroid\(\)\)/);
-  assert.match(app, /if \(!FRAMED\) restoreAfterSignIn\(\)/);
 });

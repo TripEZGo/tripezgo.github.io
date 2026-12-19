@@ -34,10 +34,10 @@ test('each language publishes root content, its CNAME, and legacy redirects', ()
     const root = pathToFileURL(dir + '/');
     try {
       for (const name of ['index.html', 'privacy.html', 'terms.html', 'contact', 'announcements', 'en', 'ja', 'ko', 'trip', 'sitemap.xml', 'robots.txt']) cpSync(new URL('../../' + name, import.meta.url), new URL(name, root), { recursive: true });
-      const originalTrip = readFileSync(new URL('trip/core.js', root), 'utf8');
+      const originalTrip = readFileSync(new URL('trip/icons.js', root), 'utf8');
       stageLanguage(root, lang);
       assert.equal(readFileSync(new URL('CNAME', root), 'utf8').trim(), lang === 'router' ? 'tripezgo.com' : lang + '.tripezgo.com');
-      assert.equal(readFileSync(new URL('trip/core.js', root), 'utf8'), originalTrip);
+      assert.equal(readFileSync(new URL('trip/icons.js', root), 'utf8'), originalTrip);
       const html = readFileSync(new URL('index.html', root), 'utf8');
       const sitemap = readFileSync(new URL('sitemap.xml', root), 'utf8');
       if (lang === 'router') {

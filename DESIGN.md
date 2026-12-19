@@ -66,5 +66,4 @@ Token 的值寫在 `assets/css/chrome.css`，這份只寫怎麼用。
 
 ## 不在這份裡的
 
-- 公開連結頁 `trip/` 有自己的設計系統，只共用 `chrome.css` 的頁首頁尾與 token。
 - 限時活動區塊（`#promo`）是期間限定的版面，這次沒有調整。
