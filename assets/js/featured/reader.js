@@ -1,0 +1,192 @@
+/* 精選旅程的匿名讀取（ADR-0102 補記「規則」），行為對應 App 的 FeaturedTripsCloudRepository。
+ *
+ * fetch FeaturedTrip（trip-<發佈者>-<旅程>）→ 下架或查不到＝已下架 → 依偏好語言在 liveLanguages 挑、
+ * 沒有就 originalLanguage → fetch 那一個版本 → 解 body（zip → tezgo.json）→ 附件只對應 attachmentIDs。
+ * liveRevisions 是唯一的上線判準：status 不讀，不被它指到的版本（待審的）永遠不會被 fetch。
+ *
+ * 讀取來源（source）由外面注入，所以測試用替身、頁面用 cloudkit.js：
+ *   fetchRecord(recordName, keys) → { recordName, fields } | null（unknownItem）；其他錯誤丟出
+ *   queryByReference(recordType, field, targetRecordName, keys) → record[]
+ *   download(assetValue) → Uint8Array
+ * 欄位值是 CloudKit JS 的 value：字串、數字、{ recordName }（參照）、{ downloadURL }（asset）、或它們的陣列。
+ * 網路類的錯誤要帶 error.offline === true；其他錯誤一律當作「讀不懂」。
+ *
+ * 結果三態：
+ *   上線 { state: 'live', ... }
+ *   已下架（含代稱不存在、沒有上線版本、讀不懂）{ state: 'takenDown', author }
+ *   讀取失敗（網路類，畫面給重試）{ state: 'failed' }
+ * 讀不懂（缺欄位、liveRevisions 與 liveLanguages 長度不符、本文解不開）跟 App 一樣顯示成已下架
+ * （ADR-0102 補記，主 session 2026-12-22 裁定）。 */
+import { languageIndex } from './language.js';
+import { zipFile } from './zip.js';
+
+const SUPPORTED_FORMAT_VERSION = 1;
+const tripKeys = ['publisher', 'handle', 'originalLanguage', 'liveRevisions', 'liveLanguages', 'isTakenDown'];
+const summaryKeys = [...tripKeys, 'cover', 'liveTitles', 'dayCount', 'countryCodes'];
+
+class Unreadable extends Error {}
+
+export const recordName = {
+  publisher: (handle) => `publisher-${handle}`,
+  trip: (publisher, trip) => `trip-${publisher}-${trip}`,
+  attachment: (revision, attachmentID) => `att-${revision}-${String(attachmentID).toLowerCase()}`,
+};
+
+const isString = (v) => typeof v === 'string';
+const stringList = (v) => (Array.isArray(v) && v.every(isString) ? v : null);
+
+function parsePublisher(record) {
+  const f = record.fields ?? {};
+  if (!isString(f.handle) || !isString(f.name) || !isString(f.languageCode)) throw new Unreadable('publisher');
+  let links = [];
+  try {
+    const parsed = JSON.parse(f.links ?? '[]');
+    // 壞了就當沒有，不拖垮整個作者；只收 http(s)，別讓 javascript: 之類的網址進頁面。
+    if (Array.isArray(parsed)) {
+      links = parsed.flatMap((l) => {
+        if (!l || !isString(l.title) || !isString(l.url)) return [];
+        try {
+          const url = new URL(l.url);
+          return url.protocol === 'https:' || url.protocol === 'http:' ? [{ title: l.title, url: url.href }] : [];
+        } catch { return []; }
+      });
+    }
+  } catch { links = []; }
+  return {
+    id: record.recordName,
+    handle: f.handle,
+    name: f.name,
+    bio: isString(f.bio) ? f.bio : '',
+    links,
+    email: isString(f.email) ? f.email : null,
+    languageCode: f.languageCode,
+    avatarURL: f.avatar?.downloadURL ?? null,
+    coverURL: f.cover?.downloadURL ?? null,
+  };
+}
+
+function parseTrip(record) {
+  const f = record.fields ?? {};
+  if (!f.publisher?.recordName || !isString(f.handle) || !isString(f.originalLanguage) || typeof f.isTakenDown !== 'number') {
+    throw new Unreadable('trip');
+  }
+  // 沒有上線版本時 CloudKit 可能直接不回這兩個欄位，視為空。
+  const revisions = f.liveRevisions ?? [];
+  const languages = f.liveLanguages ?? [];
+  if (!Array.isArray(revisions) || !stringList(languages) || revisions.length !== languages.length
+      || !revisions.every((r) => isString(r?.recordName))) throw new Unreadable('trip');
+  const titles = stringList(f.liveTitles);
+  return {
+    recordName: record.recordName,
+    publisherRecordName: f.publisher.recordName,
+    handle: f.handle,
+    originalLanguage: f.originalLanguage,
+    liveRevisionNames: revisions.map((r) => r.recordName),
+    liveLanguages: languages,
+    isTakenDown: f.isTakenDown !== 0,
+    coverURL: f.cover?.downloadURL ?? null,
+    // 只有作者頁用；欄位缺或長度不符時是 null（單趟讀取不需要它們）。
+    liveTitles: titles && titles.length === languages.length ? titles : null,
+    dayCount: typeof f.dayCount === 'number' ? f.dayCount : null,
+    countryCodes: stringList(f.countryCodes) ?? [],
+  };
+}
+
+export function createFeaturedReader({ source }) {
+  const fetchRecord = async (name, keys) => (await source.fetchRecord(name, keys)) ?? null;
+
+  /* 已下架畫面上的作者頁入口：讀不到就沒有，不影響已下架這個結果。 */
+  async function bestEffortAuthor(publisherRecordName) {
+    try {
+      const record = await fetchRecord(publisherRecordName, null);
+      return record ? parsePublisher(record) : null;
+    } catch { return null; }
+  }
+
+  async function decodeBody(record, revisionName) {
+    const f = record.fields ?? {};
+    if (!f.body?.downloadURL) throw new Unreadable('body');
+    const zip = await source.download(f.body);
+    let json;
+    try {
+      const entry = await zipFile(zip, 'tezgo.json');
+      if (!entry) throw new Unreadable('tezgo.json');
+      json = JSON.parse(new TextDecoder().decode(entry));
+    } catch (e) { throw e instanceof Unreadable ? e : new Unreadable('body'); }
+    if (!json || typeof json !== 'object' || !Number.isInteger(json.formatVersion)
+        || json.formatVersion > SUPPORTED_FORMAT_VERSION || json.formatVersion < 1) throw new Unreadable('formatVersion');
+    // 附件只對應 attachmentIDs：本文 files 與參照都以它為準（id 大小寫不分）。
+    const ids = (stringList(f.attachmentIDs) ?? []).map((id) => id.toLowerCase());
+    const files = (Array.isArray(json.files) ? json.files : []).filter((file) => ids.includes(String(file.id).toLowerCase()));
+    return { content: { ...json, files }, attachments: ids.map((attachmentID) => ({ revisionID: revisionName, attachmentID })) };
+  }
+
+  async function loadTrip(publisherHandle, tripHandle, preferred) {
+    const tripRecord = await fetchRecord(recordName.trip(publisherHandle, tripHandle), tripKeys);
+    if (!tripRecord) return { state: 'takenDown', author: await bestEffortAuthor(recordName.publisher(publisherHandle)) };
+    const trip = parseTrip(tripRecord);
+    if (trip.isTakenDown) return { state: 'takenDown', author: await bestEffortAuthor(trip.publisherRecordName) };
+    const index = languageIndex(trip.liveLanguages, trip.originalLanguage, preferred);
+    // 沒有任何上線版本（例如只有待審的）：讀不到它，跟下架同一個結果。
+    if (index === null) return { state: 'takenDown', author: await bestEffortAuthor(trip.publisherRecordName) };
+
+    const publisherRecord = await fetchRecord(trip.publisherRecordName, null);
+    if (!publisherRecord) return { state: 'takenDown', author: null };
+    const author = parsePublisher(publisherRecord);
+
+    const revisionName = trip.liveRevisionNames[index];
+    const revisionRecord = await fetchRecord(revisionName, ['languageCode', 'body', 'attachmentIDs']);
+    if (!revisionRecord) throw new Unreadable('revision');
+    const { content, attachments } = await decodeBody(revisionRecord, revisionName);
+    return {
+      state: 'live', publisherHandle, tripHandle, languageCode: trip.liveLanguages[index],
+      content, author, attachments, coverURL: trip.coverURL,
+    };
+  }
+
+  async function loadPublisherPage(handle, preferred) {
+    const record = await fetchRecord(recordName.publisher(handle), null);
+    if (!record) return { state: 'notFound' };
+    const author = parsePublisher(record);
+    const records = await source.queryByReference('FeaturedTrip', 'publisher', recordName.publisher(handle), summaryKeys);
+    // 一筆壞掉的不拖垮整頁。isTakenDown 在這裡濾（只有 publisher／handle 是 queryable）。
+    // 標題、天數對不起來或沒有上線版本的，跟壞 record 一樣略過。
+    const trips = records
+      .flatMap((r) => { try { return [parseTrip(r)]; } catch { return []; } })
+      .filter((t) => !t.isTakenDown)
+      .sort((a, b) => (a.handle < b.handle ? -1 : a.handle > b.handle ? 1 : 0))
+      .flatMap((t) => {
+        const index = languageIndex(t.liveLanguages, t.originalLanguage, preferred);
+        if (t.liveTitles === null || t.dayCount === null || index === null) return [];
+        return [{
+          publisherHandle: handle, tripHandle: t.handle, title: t.liveTitles[index], dayCount: t.dayCount,
+          countryCodes: t.countryCodes, originalLanguage: t.originalLanguage, liveLanguages: t.liveLanguages,
+          coverURL: t.coverURL,
+        }];
+      });
+    return { state: 'page', author, trips };
+  }
+
+  return {
+    async featuredTrip(publisher, trip, preferredLanguages = []) {
+      try { return await loadTrip(publisher, trip, preferredLanguages); }
+      catch (error) {
+        if (error?.offline === true) return { state: 'failed' };
+        return { state: 'takenDown', author: null };
+      }
+    },
+    async publisherPage(handle, preferredLanguages = []) {
+      try { return await loadPublisherPage(handle, preferredLanguages); }
+      catch (error) {
+        if (error?.offline === true) return { state: 'failed' };
+        return { state: 'notFound' };
+      }
+    },
+    /* 一份附件一筆 FeaturedAttachment，直接以 recordName fetch，只下載那一份 file。讀不到就丟錯。 */
+    async attachmentData(ref) {
+      const record = await fetchRecord(recordName.attachment(ref.revisionID, ref.attachmentID), ['file']);
+      if (!record?.fields?.file?.downloadURL) throw new Unreadable('attachment');
+      return source.download(record.fields.file);
+    },
+  };
+}
