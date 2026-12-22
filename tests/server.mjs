@@ -21,7 +21,9 @@ const TYPES = {
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
-    let file = path.join(root, decodeURIComponent(url.pathname));
+    const pathname = decodeURIComponent(url.pathname);
+    // 精選旅程頁的網址（/@代稱、/@代稱/旅程）在正式站是後台寫的靜態殼；測試用同一份測試殼接住
+    let file = /^\/@[^/]+(\/[^/]+)?\/?$/.test(pathname) ? path.join(root, 'tests/fixtures/featured/index.html') : path.join(root, pathname);
     if (!file.startsWith(root)) throw new Error('outside');
     if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html');
     const body = await readFile(file);

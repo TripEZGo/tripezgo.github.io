@@ -1,0 +1,101 @@
+/* 精選旅程頁的介面字（稿 z-featured-site.html 的 T 表：zh／en／ja／ko 四種）。
+ * 回報的五類與「重試」同 App；其餘字串稿上說明「上線前要再確認翻譯」。
+ * 標 NEW 的是稿上沒有韓文、這裡補的字（韓文的路程方式與時長），要請人確認。 */
+export const LANGS = ['zh', 'zh-hk', 'zh-cn', 'en', 'ja', 'ko'];
+export const LANG_TAG = { zh: 'zh-Hant-TW', 'zh-hk': 'zh-Hant-HK', 'zh-cn': 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko' };
+export const LANG_NAME = { zh: '繁體中文（台灣）', 'zh-hk': '繁體中文（香港）', 'zh-cn': '简体中文', en: 'English', ja: '日本語', ko: '한국어' };
+
+/* 瀏覽器語言 → 介面語言。zh-Hans／zh-CN／zh-SG 走簡體；zh-HK／zh-MO（含 zh-Hant-HK）走香港繁中；其餘 zh 走台灣繁中；其他語言用英文。 */
+export function uiLanguage(code) {
+  const c = String(code || '').toLowerCase();
+  if (c.startsWith('zh')) return /hans|-cn|-sg/.test(c) ? 'zh-cn' : /-hk|-mo/.test(c) ? 'zh-hk' : 'zh';
+  if (c.startsWith('ja')) return 'ja';
+  if (c.startsWith('ko')) return 'ko';
+  return 'en';
+}
+
+const hm = (suffixH, suffixM, sep = ' ') => (m) => {
+  const h = Math.floor(m / 60); const r = m % 60;
+  return h ? (r ? `${h}${sep}${suffixH}${sep}${r}${sep}${suffixM}` : `${h}${sep}${suffixH}`) : `${m}${sep}${suffixM}`;
+};
+
+/* 簡體（zh-cn）：稿上沒有，從繁中轉換；用詞照 App 的 zh-Hans 譯名（Scripts/i18n/maps：回報→反馈、
+ * 大眾運輸→公共交通、建立這個旅程→创建这个旅程、回報五類同 mail.js 的 zh-cn）。上線前連同韓文一起校譯。 */
+export const strings = {
+  /* 香港繁中（2026-12-22 加第 6 種語言）：用詞照 App 的 zh-Hant-HK（Scripts/i18n/maps：建立呢個旅程、地點唔存在或已結業、
+   * 公共交通、駕車）；App 沒有對應字串的幾句是草譯，上線前連同簡中、韓文一起校譯。 */
+  'zh-hk': {
+    langNav: '語言', cta: '喺 TripEZGo 建立呢個旅程', qr: '用 iPhone 掃描，喺 App 入面開啟',
+    more: '更多動作', copyLink: '複製連結', report: '回報', copied: '已複製連結',
+    reasons: ['內容有誤', '地點唔存在或已結業', '不當內容', '侵權', '其他'],
+    tabs: ['總覽', '旅程', '地圖'], days: (n) => `${n} 日`, updated: (d) => `最後更新 ${d}`,
+    unsch: '待排行程', day: (n) => `第 ${n} 日`,
+    modes: { walking: '步行', transit: '公共交通', driving: '駕車' },
+    dur: hm('小時', '分鐘'), by: '作者：',
+    loadTrip: '正在打開呢趟旅程⋯', loadAuthor: '正在打開作者頁⋯',
+    down: '已下架', downAct: (a) => `睇${a}嘅其他旅程`, errT: '讀取失敗', retry: '重試',
+    tripsH: '精選旅程', sep: '，', mapLabel: '地圖',
+  },
+  'zh-cn': {
+    langNav: '语言', cta: '在 TripEZGo 创建这个旅程', qr: '用 iPhone 扫描，在 App 里打开',
+    more: '更多操作', copyLink: '复制链接', report: '反馈', copied: '已复制链接',
+    reasons: ['内容有误', '地点不存在或已歇业', '不当内容', '侵权', '其他'],
+    tabs: ['总览', '旅程', '地图'], days: (n) => `${n} 天`, updated: (d) => `最后更新 ${d}`,
+    unsch: '待排行程', day: (n) => `第 ${n} 天`,
+    modes: { walking: '步行', transit: '公共交通', driving: '开车' },
+    dur: hm('小时', '分'), by: '作者：',
+    loadTrip: '正在打开这趟旅程…', loadAuthor: '正在打开作者页…',
+    down: '已下架', downAct: (a) => `看${a}的其他旅程`, errT: '读取失败', retry: '重试',
+    tripsH: '精选旅程', sep: '，', mapLabel: '地图',
+  },
+  zh: {
+    langNav: '語言', cta: '在 TripEZGo 建立這個旅程', qr: '用 iPhone 掃描，在 App 裡開啟',
+    more: '更多動作', copyLink: '複製連結', report: '回報', copied: '已複製連結',
+    reasons: ['內容有誤', '地點不存在或已歇業', '不當內容', '侵權', '其他'],
+    tabs: ['總覽', '旅程', '地圖'], days: (n) => `${n} 天`, updated: (d) => `最後更新 ${d}`,
+    unsch: '待排行程', day: (n) => `第 ${n} 天`,
+    modes: { walking: '步行', transit: '大眾運輸', driving: '開車' },
+    dur: hm('小時', '分'), by: '作者：',
+    loadTrip: '正在打開這趟旅程⋯', loadAuthor: '正在打開作者頁⋯',
+    down: '已下架', downAct: (a) => `看${a}的其他旅程`, errT: '讀取失敗', retry: '重試',
+    tripsH: '精選旅程', sep: '，', mapLabel: '地圖',
+  },
+  en: {
+    langNav: 'Language', cta: 'Create this trip in TripEZGo', qr: 'Scan with your iPhone to open in the app',
+    more: 'More actions', copyLink: 'Copy link', report: 'Report', copied: 'Link copied',
+    reasons: ['Wrong Information', 'Place Doesn’t Exist or Has Closed', 'Inappropriate Content', 'Infringement', 'Other'],
+    tabs: ['Overview', 'Trip', 'Map'], days: (n) => `${n} ${n === 1 ? 'day' : 'days'}`, updated: (d) => `Last updated ${d}`,
+    unsch: 'Unscheduled', day: (n) => `Day ${n}`,
+    modes: { walking: 'Walking', transit: 'Transit', driving: 'Driving' },
+    dur: (m) => { const h = Math.floor(m / 60); const r = m % 60; return h ? (r ? `${h} h ${r} m` : `${h} h`) : `${m} min`; },
+    by: 'Author: ',
+    loadTrip: 'Opening this trip…', loadAuthor: 'Opening this author’s page…',
+    down: 'Taken down', downAct: (a) => `See more trips by ${a}`, errT: 'Couldn’t load', retry: 'Retry',
+    tripsH: 'Featured trips', sep: ', ', mapLabel: 'Map',
+  },
+  ja: {
+    langNav: '言語', cta: 'TripEZGo でこの旅程を作成', qr: 'iPhone で読み取って App で開く',
+    more: 'その他の操作', copyLink: 'リンクをコピー', report: '報告', copied: 'リンクをコピーしました',
+    reasons: ['内容に誤りがある', '場所が存在しない、または閉業している', '不適切な内容', '権利侵害', 'その他'],
+    tabs: ['概要', '旅程', '地図'], days: (n) => `${n} 日間`, updated: (d) => `最終更新 ${d}`,
+    unsch: '未定の予定', day: (n) => `${n} 日目`,
+    modes: { walking: '徒歩', transit: '公共交通', driving: '車' },
+    dur: hm('時間', '分'), by: '作成者：',
+    loadTrip: 'この旅程を開いています⋯', loadAuthor: '作成者のページを開いています⋯',
+    down: '公開終了', downAct: (a) => `${a}のほかの旅程を見る`, errT: '読み込めませんでした', retry: '再試行',
+    tripsH: 'おすすめの旅程', sep: '、', mapLabel: '地図',
+  },
+  ko: {
+    langNav: '언어', cta: 'TripEZGo에서 이 여행 만들기', qr: 'iPhone으로 스캔해 앱에서 열기',
+    more: '추가 동작', copyLink: '링크 복사', report: '신고', copied: '링크를 복사했습니다',
+    reasons: ['내용이 틀림', '장소가 없거나 폐업함', '부적절한 콘텐츠', '권리 침해', '기타'],
+    tabs: ['개요', '여행', '지도'], days: (n) => `${n}일`, updated: (d) => `마지막 업데이트 ${d}`,
+    unsch: '미정 일정', day: (n) => `${n}일차`,
+    /* NEW：稿上的韓文沒有這兩項 */
+    modes: { walking: '도보', transit: '대중교통', driving: '차량' },
+    dur: hm('시간', '분'), by: '작성자: ',
+    loadTrip: '이 여행을 여는 중…', loadAuthor: '작성자 페이지를 여는 중…',
+    down: '게시 중단됨', downAct: (a) => `${a}의 다른 여행 보기`, errT: '불러올 수 없음', retry: '다시 시도',
+    tripsH: '추천 여행', sep: ', ', mapLabel: '지도',
+  },
+};

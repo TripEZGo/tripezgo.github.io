@@ -36,3 +36,18 @@ test('其他頁不開 App', () => {
   assert.equal(opensTheApp('/', {}), false);
   assert.equal(opensTheApp('/open/', {}), false);
 });
+
+test('精選旅程網址 /@<發佈者>[/<旅程>] 開 App，並宣告 App Clip', () => {
+  assert.equal(opensTheApp('/@tripezgo', {}), true);
+  assert.equal(opensTheApp('/@tripezgo/kyoto-3d', {}), true);
+  assert.equal(opensTheApp('/@', {}), true);
+  assert.equal(opensTheApp('/about', {}), false);
+  // App Clip 的 App ID 是佔位（Clip 的 bundle id 還沒定案）：格式是 <Team ID>.<bundle id>。
+  assert.ok(Array.isArray(aasa.appclips?.apps) && aasa.appclips.apps.length > 0);
+  for (const id of aasa.appclips.apps) assert.match(id, /^[A-Z0-9]{10}\.[A-Za-z0-9.-]+$/);
+  assert.equal(aasa.applinks.details[0].appIDs[0], 'UGFKKJS5G7.com.zhgchgli.tripezgo');
+});
+
+test('/trip/ 的規則還在（舊連結仍進 App 顯示「連結已停用」）', () => {
+  assert.ok(components.some((c) => c['/'] === '/trip/' && !c.exclude));
+});

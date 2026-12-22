@@ -24,6 +24,8 @@ export const PUBLISH = [
   'en', 'index.html', 'ja', 'join', 'ko', 'open', 'privacy.html', 'robots.txt', 'screens', 'share-styles',
   'sitemap.xml', 'templates', 'terms.html', 'trip', 'zh-cn',
 ];
+/** 後台（GAS）寫進根目錄的精選旅程殼：`/@<發佈者>/…`，名字不固定，所以用前綴認，而不是逐個列在 PUBLISH。 */
+export const isFeaturedShell = (name) => /^@[^/]+$/.test(name);
 /** 刻意不發佈：開發用或專案文件。`.git`、`node_modules` 等工具產物不用列，下面的 IGNORED 直接略過。 */
 export const KEEP_OUT = [
   '.github', '.gitignore', '.obsidian', '_posts', 'CONTEXT.md', 'DESIGN.md', 'README.md', 'package-lock.json', 'package.json',
@@ -47,6 +49,7 @@ const IGNORED = ['.git', '.DS_Store', 'node_modules', 'test-results', 'playwrigh
 /** → `{ unclassified: [...], missing: [...] }`，兩個都空才算過。 */
 export function audit(entries) {
   const known = new Set([...PUBLISH, ...KEEP_OUT, ...IGNORED]);
+  entries = entries.filter((e) => !isFeaturedShell(e));
   return {
     unclassified: entries.filter((e) => !known.has(e)),
     missing: PUBLISH.filter((p) => !entries.includes(p)),
@@ -82,9 +85,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  for (const name of PUBLISH) cpSync(new URL(name, root), new URL(name, out), { recursive: true, ...(name === 'share-styles' ? { filter: shareStylesFilter } : {}) });
+  const shells = readdirSync(root).filter(isFeaturedShell);
+  for (const name of [...PUBLISH, ...shells]) cpSync(new URL(name, root), new URL(name, out), { recursive: true, ...(name === 'share-styles' ? { filter: shareStylesFilter } : {}) });
   stageAnalytics(out);
   if (process.env.DEPLOY_LANG && process.env.DEPLOY_LANG !== 'legacy') stageLanguage(out, process.env.DEPLOY_LANG);
-  console.log('已複製 ' + PUBLISH.length + ' 個項目到 ' + out.pathname);
+  console.log('已複製 ' + (PUBLISH.length + shells.length) + ' 個項目到 ' + out.pathname);
   if (!existsSync(new URL('index.html', out))) process.exit(1);
 }

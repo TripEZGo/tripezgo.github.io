@@ -1,0 +1,111 @@
+/* 精選旅程頁的純邏輯：.tezgo 內容 → 畫面資料、四種語言字串的完整度、CSP 政策與測試殼一致、HTML 跳脫（ticket S02）。 */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buildTrip, clock, dateLabel } from '../../assets/js/featured/content.js';
+import { strings, LANGS, uiLanguage } from '../../assets/js/featured/strings.js';
+import { esc, tripPath, authorPath } from '../../assets/js/featured/view.js';
+import { featuredCsp, featuredCspDirectives } from '../../tools/featured-csp.mjs';
+import { reportCategories } from '../../assets/js/featured/mail.js';
+
+const content = {
+  exportedAt: '2026-12-22T00:00:00Z',
+  trip: { name: '京都三日', dayCount: 3, days: [{ place: { name: '京都' } }, { place: null }, { place: null }] },
+  events: [
+    { id: 'c', title: '午餐', when: { kind: 'timed', day: 1, startMinute: 720, endMinute: 780 }, leg: { mode: 'walking', durationMinutes: 15 }, place: { latitude: 35.0, longitude: 135.7 } },
+    { id: 'a', title: '伏見稻荷', when: { kind: 'timed', day: 1, startMinute: 540, endMinute: 600 }, place: { latitude: 34.96, longitude: 135.77 } },
+    { id: 'h', title: '町家旅宿', when: { kind: 'allDay', fromDay: 2, toDay: 3 } },
+    { id: 'u', title: '清水寺', when: { kind: 'unscheduled', durationMinutes: 60 } },
+    { id: 'n', title: '夜車', when: { kind: 'timed', day: 3, startMinute: 1380, endMinute: 1500 }, closingLeg: { mode: 'driving', durationMinutes: 80 } },
+    { id: 'x', title: '超出天數', when: { kind: 'timed', day: 9, startMinute: 60 } },
+  ],
+  overviewNote: { title: '總覽', paragraphs: [{ text: '三天兩夜' }, { text: '  ' }, { image: 'F1', width: 1, height: 1 }] },
+};
+
+test('buildTrip：一天一區、依時間排、路程掛在抵達的那一站前面、全日跨天各天都有', () => {
+  const t = buildTrip(content);
+  assert.equal(t.title, '京都三日');
+  assert.equal(t.dayCount, 3);
+  assert.equal(t.updated, '2026/12/22');
+  assert.deepEqual(t.days[0].items.map((i) => i.type === 'leg' ? `leg:${i.mode}:${i.minutes}` : `${i.time} ${i.title}`),
+    ['09:00～10:00 伏見稻荷', 'leg:walking:15', '12:00～13:00 午餐']);
+  assert.equal(t.days[0].place, '京都');
+  assert.deepEqual(t.days[1].allDay, [{ title: '町家旅宿' }]);
+  assert.deepEqual(t.days[2].allDay, [{ title: '町家旅宿' }]);
+  assert.deepEqual(t.unscheduled, [{ title: '清水寺' }]);
+});
+
+test('buildTrip：跨午夜的分鐘取餘數、收尾路程在最後一站後面、超出天數的略過', () => {
+  const t = buildTrip(content);
+  assert.deepEqual(t.days[2].items.map((i) => (i.type === 'leg' ? `leg:${i.mode}` : i.time)), ['23:00～01:00', 'leg:driving']);
+  assert.equal(clock(1500), '01:00');
+  assert.equal(t.days.flatMap((d) => d.items).some((i) => i.title === '超出天數'), false);
+});
+
+test('buildTrip：地圖的圖釘只有有座標的、天內從 1 起編號；總覽只留有字的段落', () => {
+  const t = buildTrip(content);
+  assert.deepEqual(t.days[0].pins.map((p) => [p.number, p.title]), [[1, '伏見稻荷'], [2, '午餐']]);
+  assert.deepEqual(t.overview, { title: '總覽', paragraphs: [{ style: 'body', text: '三天兩夜' }] });
+});
+
+test('buildTrip：壞資料不丟錯（沒有 trip、events 不是陣列）', () => {
+  assert.equal(buildTrip({}).dayCount, 0);
+  assert.deepEqual(buildTrip({ trip: { dayCount: 2 }, events: 'x' }).days.map((d) => d.items), [[], []]);
+  assert.equal(dateLabel('壞的'), null);
+});
+
+test('六種介面語言的字串一樣齊：同樣的鍵、回報五類、三個分頁、路程方式', () => {
+  assert.deepEqual(LANGS, ['zh', 'zh-hk', 'zh-cn', 'en', 'ja', 'ko']);
+  const keys = Object.keys(strings.zh).sort();
+  for (const l of LANGS) {
+    assert.deepEqual(Object.keys(strings[l]).sort(), keys, l);
+    assert.equal(strings[l].reasons.length, reportCategories.length, l);
+    assert.equal(strings[l].tabs.length, 3, l);
+    assert.deepEqual(Object.keys(strings[l].modes).sort(), ['driving', 'transit', 'walking'], l);
+    assert.equal(typeof strings[l].dur(95), 'string', l);
+  }
+  assert.equal(strings.en.dur(95), '1 h 35 m');
+  assert.equal(strings.zh.dur(95), '1 小時 35 分');
+});
+
+test('介面語言：zh-Hans／CN／SG 簡體，zh-HK／MO 香港繁中，zh-TW／zh 台灣繁中，ja、ko，其他用英文', () => {
+  assert.deepEqual(['zh-TW', 'zh-HK', 'zh-Hant-HK', 'zh-MO', 'zh', 'zh-Hant-TW', 'zh-Hans-CN', 'zh-CN', 'zh-SG', 'ja-JP', 'ko-KR', 'fr', ''].map(uiLanguage),
+    ['zh', 'zh-hk', 'zh-hk', 'zh-hk', 'zh', 'zh', 'zh-cn', 'zh-cn', 'zh-cn', 'ja', 'ko', 'en', 'en']);
+});
+
+test('香港繁中：回報五類跟 App 的 zh-Hant-HK 一致', () => {
+  assert.deepEqual(strings['zh-hk'].reasons, ['內容有誤', '地點唔存在或已結業', '不當內容', '侵權', '其他']);
+  assert.equal(strings['zh-hk'].cta, '喺 TripEZGo 建立呢個旅程');
+});
+
+test('回報五類的字跟 App 一致（en 與 ja 抽查）', () => {
+  assert.deepEqual(strings.en.reasons, ['Wrong Information', 'Place Doesn’t Exist or Has Closed', 'Inappropriate Content', 'Infringement', 'Other']);
+  assert.deepEqual(strings['zh-cn'].reasons, ['内容有误', '地点不存在或已歇业', '不当内容', '侵权', '其他']);
+  assert.equal(strings.ja.reasons[1], '場所が存在しない、または閉業している');
+});
+
+test('esc 跳脫五個字元；網址代稱要編碼', () => {
+  assert.equal(esc('<img src=x onerror="a()">&\''), '&lt;img src=x onerror=&quot;a()&quot;&gt;&amp;&#39;');
+  assert.equal(tripPath('a b', 'c/d'), '/@a%20b/c%2Fd');
+  assert.equal(authorPath('nagi'), '/@nagi');
+});
+
+test('CSP：放行 CloudKit JS／API／資產網域與 MapKit，其餘預設全擋；測試殼的 meta 跟這份一致', () => {
+  const d = featuredCspDirectives;
+  assert.deepEqual(d['default-src'], ["'none'"]);
+  assert.ok(d['script-src'].includes('https://cdn.apple-cloudkit.com'));
+  assert.ok(d['script-src'].includes('https://cdn.apple-mapkit.com'));
+  assert.ok(d['connect-src'].includes('https://api.apple-cloudkit.com'));
+  assert.ok(d['connect-src'].includes('https://*.icloud-content.com'));
+  assert.ok(d['img-src'].includes('https://*.icloud-content.com'));
+  assert.ok(d['connect-src'].some((s) => s.includes('apple-mapkit.com')));
+  assert.ok(!d['script-src'].includes("'unsafe-inline'") && !d['script-src'].includes("'unsafe-eval'"));
+  const shell = readFileSync(new URL('../fixtures/featured/index.html', import.meta.url), 'utf8');
+  assert.equal(shell.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/)[1], featuredCsp());
+  assert.ok(!/<script(?![^>]*\ssrc=)/.test(shell), '殼沒有行內 script，CSP 才不需要雜湊');
+});
+
+test('CSP：匯出註解裡抄著 featuredCsp() 的原文，GAS 可以照抄', () => {
+  const source = readFileSync(new URL('../../tools/featured-csp.mjs', import.meta.url), 'utf8');
+  assert.ok(source.includes(featuredCsp()), '註解裡的那一串要跟 featuredCsp() 一字不差');
+});
