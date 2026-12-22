@@ -42,10 +42,10 @@ test('buildTrip：跨午夜的分鐘取餘數、收尾路程在最後一站後�
   assert.equal(t.days.flatMap((d) => d.items).some((i) => i.title === '超出天數'), false);
 });
 
-test('buildTrip：地圖的圖釘只有有座標的、天內從 1 起編號；總覽只留有字的段落', () => {
+test('buildTrip：地圖的圖釘只有有座標的、天內從 1 起編號；總覽留有字的段落與圖（圖的 id 轉小寫，對 files/ 條目）', () => {
   const t = buildTrip(content);
   assert.deepEqual(t.days[0].pins.map((p) => [p.number, p.title]), [[1, '伏見稻荷'], [2, '午餐']]);
-  assert.deepEqual(t.overview, { title: '總覽', paragraphs: [{ style: 'body', text: '三天兩夜' }] });
+  assert.deepEqual(t.overview, { title: '總覽', paragraphs: [{ style: 'body', text: '三天兩夜' }, { style: 'image', image: 'f1', width: 1, height: 1 }] });
 });
 
 test('buildTrip：壞資料不丟錯（沒有 trip、events 不是陣列）', () => {
@@ -108,4 +108,14 @@ test('CSP：放行 CloudKit JS／API／資產網域與 MapKit，其餘預設全�
 test('CSP：匯出註解裡抄著 featuredCsp() 的原文，GAS 可以照抄', () => {
   const source = readFileSync(new URL('../../tools/featured-csp.mjs', import.meta.url), 'utf8');
   assert.ok(source.includes(featuredCsp()), '註解裡的那一串要跟 featuredCsp() 一字不差');
+});
+
+test('總覽的圖：本文裡有那張圖就畫成 blob: 的 <img>（帶原尺寸），沒有就整段不畫', async () => {
+  const view = await import('../../assets/js/featured/view.js');
+  const trip = buildTrip(content);
+  const live = { languageCode: 'zh-Hant', coverURL: null, imageURLs: { f1: 'blob:https://tripezgo.com/abc' } };
+  const html = view.overviewHtml('zh', trip, live);
+  assert.match(html, /<img class="fx-note-img" src="blob:https:\/\/tripezgo\.com\/abc" alt="" width="1" height="1"/);
+  assert.doesNotMatch(view.overviewHtml('zh', trip, { ...live, imageURLs: {} }), /fx-note-img/);
+  assert.doesNotMatch(view.overviewHtml('zh', trip, { ...live, imageURLs: { f1: 'javascript:alert(1)' } }), /fx-note-img/);
 });

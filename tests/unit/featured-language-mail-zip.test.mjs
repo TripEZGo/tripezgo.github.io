@@ -7,13 +7,22 @@ import { reportMailto, authorMailto, reportCategories, supportAddress } from '..
 import { zipEntries, zipFile, ZipError } from '../../assets/js/featured/zip.js';
 import { buildZip } from '../helpers/zip-builder.mjs';
 
-test('語言挑選：偏好語言逐段去尾、原文、第一個上線版本', () => {
+test('語言挑選：偏好語言逐段去尾 → 英文 → 原文 → 第一個上線版本（跟 App 的 FeaturedLanguagePicker 同一條，brain 12-22 裁定）', () => {
   const live = ['zh-Hant', 'en'];
   assert.equal(languageIndex(live, 'zh-Hant', ['en-US']), 1);            // en-US → en
   assert.equal(languageIndex(live, 'zh-Hant', ['zh-Hant-TW']), 0);       // zh-Hant-TW → zh-Hant
   assert.equal(languageIndex(live, 'zh-Hant', ['ja', 'en']), 1);         // 依偏好順序，ja 沒有就下一個
-  assert.equal(languageIndex(live, 'zh-Hant', ['ja']), 0);               // 都沒有 → 原文
-  assert.equal(languageIndex(live, 'zh-Hant', []), 0);
+  assert.equal(languageIndex(live, 'zh-Hant', ['ja']), 1);               // 都沒有 → 英文（泰文、日文使用者看英文版，不是原文）
+  assert.equal(languageIndex(live, 'zh-Hant', []), 1);
+  assert.equal(languageIndex(['zh-Hant', 'ja'], 'zh-Hant', ['th']), 0);  // 沒有英文 → 原文
+  assert.equal(languageIndex(['zh-Hant', 'zh-Hant-HK'], 'zh-Hant', ['zh-Hant-HK']), 1);   // 香港整串對上
+  assert.equal(languageIndex(['zh-Hant', 'zh-Hant-HK'], 'zh-Hant', ['zh-Hant-TW']), 0);   // 台灣去尾到 zh-Hant
+  // 瀏覽器常只給地區不給字體（zh-TW、zh-HK、zh-CN）：照 iOS 的推法補上字體，才不會掉到英文
+  assert.equal(languageIndex(['en', 'zh-Hant'], 'en', ['zh-TW']), 1);
+  assert.equal(languageIndex(['en', 'zh-Hant', 'zh-Hant-HK'], 'en', ['zh-HK']), 2);
+  assert.equal(languageIndex(['en', 'zh-Hant'], 'en', ['zh-HK']), 1);   // 沒有香港版 → 台灣繁中
+  assert.equal(languageIndex(['en', 'zh-Hant', 'zh-Hans'], 'en', ['zh-CN']), 2);
+  assert.equal(languageIndex(['en', 'zh-Hant'], 'ja', ['zh-CN']), 0);   // 簡中使用者沒有簡中版 → 英文，不給繁中（跟 iOS 一樣）
   assert.equal(languageIndex(['en', 'ja'], 'zh-Hant', ['ko']), 0);       // 原文沒上線 → 第一個
   assert.equal(languageIndex([], 'zh-Hant', ['zh-Hant']), null);         // 一個都沒有
   assert.equal(languageIndex(['zh_Hant'], 'x', ['ZH-hant']), 0);         // 底線與大小寫不分
