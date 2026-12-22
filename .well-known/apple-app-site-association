@@ -25,16 +25,9 @@
           {
             "/": "/trip/*",
             "comment": "同上，容許之後在路徑上多帶東西。"
-          },
-          {
-            "/": "/@*",
-            "comment": "精選旅程與作者頁（/@<發佈者>/<旅程>、/@<發佈者>）。已裝 App 就進 App；沒裝的人在網頁上看完整內容，iOS 另外跳 App Clip 卡片。"
           }
         ]
       }
     ]
-  },
-  "appclips": {
-    "apps": ["UGFKKJS5G7.com.zhgchgli.tripezgo.Clip"]
   }
 }
