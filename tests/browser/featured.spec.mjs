@@ -1,0 +1,331 @@
+/* 精選旅程頁與作者頁（ticket S02，場景 W1–W5、W7）。CloudKit 與 MapKit 都是替身（tests/fixtures/featured/harness.js），
+ * 資產下載與封面圖用 page.route 假的 icloud-content 網域；不打任何外部服務。
+ * 截圖寫到 FEATURED_SHOTS_DIR（預設 test-results/featured-shots）。 */
+import { test, expect as baseExpect } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { tezgo } from '../helpers/zip-builder.mjs';
+import { reportMailto, reportCategories } from '../../assets/js/featured/mail.js';
+
+/* 開發機常常同時有很多別的工作在跑，5 秒的預設等不夠 */
+const expect = baseExpect.configure({ timeout: 15_000 });
+const SHOTS = process.env.FEATURED_SHOTS_DIR || 'test-results/featured-shots';
+const ASSET = (name) => `https://cvws.icloud-content.com/B/test/${name}`;
+/* 封面與頭像的假圖：一張有漸層的 SVG（<img> 看得出有沒有載入、截圖也有東西可看） */
+const PICTURE = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 8" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0b99a"/><stop offset="1" stop-color="#7ab6b0"/></linearGradient></defs><rect width="21" height="8" fill="url(#g)"/></svg>');
+
+const CORS = { 'access-control-allow-origin': '*' };   // 真的資產網域回的就是這個
+const ref = (recordName) => ({ recordName });
+const asset = (name) => ({ downloadURL: ASSET(name) });
+
+function bodyFor(title, extra = {}) {
+  return tezgo({
+    formatVersion: 1, exportedAt: '2026-12-10T00:00:00Z',
+    trip: { name: title, dayCount: 3, days: [{ place: { name: 'Kyoto' } }, { place: null }, { place: null }] },
+    events: [
+      { id: 'e1', title: 'Fushimi Inari', when: { kind: 'timed', day: 1, startMinute: 540, endMinute: 600 }, place: { latitude: 34.9671, longitude: 135.7727 } },
+      { id: 'e2', title: 'Nishiki Market', when: { kind: 'timed', day: 1, startMinute: 720, endMinute: 780 }, leg: { mode: 'walking', durationMinutes: 15 }, place: { latitude: 35.005, longitude: 135.764 } },
+      { id: 'e3', title: 'Machiya Inn', when: { kind: 'allDay', fromDay: 1, toDay: 2 } },
+      { id: 'e4', title: 'Kiyomizu-dera', when: { kind: 'unscheduled', durationMinutes: 60 } },
+    ],
+    overviewNote: { title: 'Slow rail trip', paragraphs: [{ text: 'Three days around Kyoto.' }] },
+    files: [], ...extra,
+  });
+}
+
+/* 一個發佈者、一趟上線（繁中原文＋英文）、一趟已下架、一趟只有一種語言 */
+function records() {
+  return {
+    'publisher-nagi': { handle: 'nagi', name: '旅人小凪', languageCode: 'zh-Hant', bio: '住台南的上班族。', links: JSON.stringify([{ title: 'Instagram', url: 'https://www.instagram.com/nagi' }, { title: 'bad', url: 'javascript:alert(1)' }]), cover: asset('author-cover.png') },
+    'trip-nagi-kyoto-3d': { publisher: ref('publisher-nagi'), handle: 'kyoto-3d', originalLanguage: 'zh-Hant', liveRevisions: [ref('rev-zh'), ref('rev-en')], liveLanguages: ['zh-Hant', 'en'], liveTitles: ['京都三日', 'Kyoto in 3 Days'], dayCount: 3, countryCodes: ['JP'], isTakenDown: 0, cover: asset('cover.png') },
+    'trip-nagi-osaka-2d': { publisher: ref('publisher-nagi'), handle: 'osaka-2d', originalLanguage: 'zh-Hant', liveRevisions: [ref('rev-zh')], liveLanguages: ['zh-Hant'], liveTitles: ['大阪兩日'], dayCount: 2, countryCodes: ['JP'], isTakenDown: 1 },
+    'trip-nagi-nara-1d': { publisher: ref('publisher-nagi'), handle: 'nara-1d', originalLanguage: 'ja', liveRevisions: [ref('rev-zh')], liveLanguages: ['ja'], liveTitles: ['奈良日帰り'], dayCount: 1, countryCodes: ['JP'], isTakenDown: 0, cover: asset('cover.png') },
+    'rev-zh': { languageCode: 'zh-Hant', body: asset('body-zh'), attachmentIDs: [] },
+    'rev-en': { languageCode: 'en', body: asset('body-en'), attachmentIDs: [] },
+  };
+}
+
+async function setup(page, { scenario = {}, locale } = {}) {
+  await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+  await page.route('https://cvws.icloud-content.com/**', (route) => {
+    const name = route.request().url().split('/').pop();
+    if (name === 'body-zh') return route.fulfill({ body: Buffer.from(bodyFor('京都三日')), headers: CORS });
+    if (name === 'body-en') return route.fulfill({ body: Buffer.from(bodyFor('Kyoto in 3 Days')), headers: CORS });
+    return route.fulfill({ body: PICTURE, contentType: 'image/svg+xml', headers: CORS });
+  });
+  await page.addInitScript((s) => { window.__featured = s; window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`)); }, { records: records(), ...scenario });
+  if (locale) await page.setExtraHTTPHeaders({ 'Accept-Language': locale });
+}
+const violations = (page) => page.evaluate(() => window.__csp);
+
+test('W1 旅程頁：上線版本畫出標題、作者、天數、三個分頁；沒有 CSP 違規', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@nagi/kyoto-3d');
+  await expect(page.getByTestId('fx-title')).toHaveText('京都三日');
+  await expect(page.getByTestId('fx-author')).toContainText('旅人小凪');
+  await expect(page.getByTestId('fx-author')).toHaveAttribute('href', '/@nagi');
+  await expect(page.getByRole('tab')).toHaveText(['總覽', '旅程', '地圖']);
+  await expect(page.getByRole('tab', { name: '總覽' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('fx-overview')).toContainText('Slow rail trip');
+  await expect(page.getByTestId('fx-overview')).toContainText('待排行程');
+  await expect(page.getByTestId('fx-overview')).toContainText('Kiyomizu-dera');
+  expect(await violations(page)).toEqual([]);
+});
+
+test('W1 旅程分頁：一天一區，時間、路程、全日項目都在', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@nagi/kyoto-3d');
+  await page.getByRole('tab', { name: '旅程' }).click();
+  const days = page.getByTestId('fx-days');
+  await expect(days.locator('.fx-day')).toHaveCount(3);
+  await expect(days.locator('.fx-day').first()).toContainText('第 1 天');
+  await expect(days.locator('.fx-day').first()).toContainText('09:00～10:00');
+  await expect(days.locator('.fx-day').first()).toContainText('步行 15 分');
+  await expect(days.locator('.fx-day').first()).toContainText('Machiya Inn');
+  await expect(days.locator('.fx-day').nth(1)).toContainText('Machiya Inn');
+});
+
+test('W1 地圖分頁：MapKit 畫出編號圖釘；切到沒有座標的那天只剩空清單；MapKit 載不到時只剩清單', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@nagi/kyoto-3d');
+  await page.getByRole('tab', { name: '地圖' }).click();
+  await expect(page.locator('#fx-map')).toBeVisible();
+  const items = await page.evaluate(() => window.__mapCalls.find((c) => c.type === 'items'));
+  expect(items.glyphs).toEqual(['1', '2']);
+  expect(items.titles).toEqual(['Fushimi Inari', 'Nishiki Market']);
+  await expect(page.locator('.fx-list li')).toHaveCount(2);
+  await page.getByRole('button', { name: '第 2 天' }).click();
+  await expect(page.locator('.fx-list li')).toHaveCount(0);
+  await expect(page.locator('#fx-map')).toBeHidden();
+});
+
+test('W1 地圖分頁：MapKit 載不到時地圖不出現、清單照常', async ({ page }) => {
+  await setup(page, { scenario: { mapkit: false } });
+  await page.goto('/@nagi/kyoto-3d');
+  await page.getByRole('tab', { name: '地圖' }).click();
+  await expect(page.locator('.fx-list li')).toHaveCount(2);
+  await expect(page.locator('#fx-map')).toBeHidden();
+});
+
+test.describe('語言挑選（W1）', () => {
+  test.use({ locale: 'en-US' });
+  test('瀏覽器是英文：挑 en 版本，介面也是英文', async ({ page }) => {
+    await setup(page);
+    await page.goto('/@nagi/kyoto-3d');
+    await expect(page.getByTestId('fx-title')).toHaveText('Kyoto in 3 Days');
+    await expect(page.getByRole('tab')).toHaveText(['Overview', 'Trip', 'Map']);
+    await expect(page.getByTestId('fx-create')).toHaveText('Create this trip in TripEZGo');
+  });
+});
+
+test.describe('語言挑選：日文瀏覽器沒有日文版', () => {
+  test.use({ locale: 'ja-JP' });
+  test('退回原文（繁中）內容，介面是日文', async ({ page }) => {
+    await setup(page);
+    await page.goto('/@nagi/kyoto-3d');
+    await expect(page.getByTestId('fx-title')).toHaveText('京都三日');
+    await expect(page.getByTestId('fx-title')).toHaveAttribute('lang', 'zh-Hant');
+    await expect(page.getByRole('tab')).toHaveText(['概要', '旅程', '地図']);
+  });
+});
+
+test('頁首語言下拉：換成日文後介面換掉、記在 tez.lang', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@nagi/kyoto-3d');
+  await page.getByTestId('fx-lang').locator('summary').click();
+  await page.getByRole('button', { name: '日本語' }).click();
+  await expect(page.getByRole('tab')).toHaveText(['概要', '旅程', '地図']);
+  expect(await page.evaluate(() => localStorage.getItem('tez.lang'))).toBe('ja');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+});
+
+test('W5 ⋯ 選單：複製連結、回報往下展開五類，每一類是 mailto', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await setup(page);
+  await page.goto('/@nagi/kyoto-3d');
+  await expect(page.getByTestId('fx-menu')).toHaveCount(0);
+  await page.getByTestId('fx-more').click();
+  await expect(page.getByTestId('fx-copy')).toBeVisible();
+  await expect(page.getByTestId('fx-report-wrong')).toHaveCount(0);
+  await page.getByTestId('fx-report').click();
+  for (const category of reportCategories) {
+    const expected = reportMailto({ publisher: 'nagi', trip: 'kyoto-3d', category, language: 'zh-Hant', pageURL: 'http://localhost:4173/@nagi/kyoto-3d' });
+    await expect(page.getByTestId(`fx-report-${category}`)).toHaveAttribute('href', expected);
+  }
+  const href = await page.getByTestId('fx-report-wrong').getAttribute('href');
+  expect(href).toMatch(/^mailto:contact@tripezgo\.com\?subject=/);
+  expect(decodeURIComponent(href)).toContain('@nagi/kyoto-3d');
+  await expect(page.getByTestId('fx-report-wrong')).toHaveText('內容有誤');
+  await page.getByTestId('fx-copy').click();
+  await expect(page.getByTestId('fx-toast')).toHaveText('已複製連結');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://localhost:4173/@nagi/kyoto-3d');
+  await expect(page.getByTestId('fx-menu')).toHaveCount(0);
+});
+
+test('⋯ 選單：Esc 與點別處都會收起來', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@nagi/kyoto-3d');
+  await page.getByTestId('fx-more').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('fx-menu')).toHaveCount(0);
+  await page.getByTestId('fx-more').click();
+  await page.getByTestId('fx-title').click();
+  await expect(page.getByTestId('fx-menu')).toHaveCount(0);
+});
+
+test('建立鈕：走 /open/，帶著 www 的精選旅程連結；/open/ 認得它並給「在 TripEZGo 中打開」', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@nagi/kyoto-3d');
+  const href = await page.getByTestId('fx-create').getAttribute('href');
+  expect(href).toBe('/open/#' + encodeURIComponent('https://www.tripezgo.com/@nagi/kyoto-3d'));
+  await page.unroute(/^https?:\/\/(?!localhost)/);
+  await page.goto(href);
+  await expect(page.getByTestId('open-kind')).toHaveText('精選旅程');
+  await expect(page.getByTestId('open-app')).toHaveAttribute('href', 'https://www.tripezgo.com/@nagi/kyoto-3d');
+});
+
+test.describe('W4 QR Code', () => {
+  test('電腦寬度有 QR（指向同一網址）、手機寬度不顯示；沒有編碼器就沒有這個區塊', async ({ page }) => {
+    await setup(page, { scenario: { qr: true } });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/@nagi/kyoto-3d');
+    await expect(page.getByTestId('fx-qr')).toBeVisible();
+    await expect(page.getByTestId('fx-qr').locator('svg')).toHaveAttribute('data-url', 'http://localhost:4173/@nagi/kyoto-3d');
+    await expect(page.getByTestId('fx-qr')).toContainText('用 iPhone 掃描，在 App 裡開啟');
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(page.getByTestId('fx-qr')).toBeHidden();
+  });
+  test('官網沒有 QR 編碼器（qr.js 是 null）：區塊不出現', async ({ page }) => {
+    await setup(page);
+    await page.goto('/@nagi/kyoto-3d');
+    await expect(page.getByTestId('fx-title')).toBeVisible();
+    await expect(page.getByTestId('fx-qr')).toHaveCount(0);
+  });
+  test('殼的 meta 有 apple-itunes-app 的 App Clip 卡片', async ({ page }) => {
+    await setup(page);
+    await page.goto('/@nagi/kyoto-3d');
+    await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveAttribute('content', /app-clip-display=card/);
+  });
+});
+
+test('W2 已下架：有作者入口；網址不存在的旅程也是已下架（作者還在）', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@nagi/osaka-2d');
+  await expect(page.getByTestId('fx-down')).toContainText('已下架');
+  await expect(page.getByTestId('fx-author-entry')).toHaveText('看旅人小凪的其他旅程');
+  await expect(page.getByTestId('fx-author-entry')).toHaveAttribute('href', '/@nagi');
+  await page.goto('/@nagi/nope');
+  await expect(page.getByTestId('fx-down')).toBeVisible();
+  await expect(page.getByTestId('fx-author-entry')).toHaveAttribute('href', '/@nagi');
+});
+
+test('W2 已下架：作者也不存在就沒有入口', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@ghost/nope');
+  await expect(page.getByTestId('fx-down')).toBeVisible();
+  await expect(page.getByTestId('fx-author-entry')).toHaveCount(0);
+});
+
+test('W2 讀取失敗：顯示重試，按了重讀，好了就畫出旅程', async ({ page }) => {
+  await setup(page, { scenario: { failures: 1 } });
+  await page.goto('/@nagi/kyoto-3d');
+  await expect(page.getByTestId('fx-error')).toContainText('讀取失敗');
+  await page.getByRole('button', { name: '重試' }).click();
+  await expect(page.getByTestId('fx-title')).toHaveText('京都三日');
+});
+
+test('W2 沒有 API token（目前的正式設定）：照殼的方式載入，顯示讀取失敗而不是空白或下架', async ({ page }) => {
+  await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+  await page.goto('/@nagi/kyoto-3d?auto');
+  await expect(page.getByTestId('fx-error')).toContainText('讀取失敗');
+  await expect(page.getByRole('button', { name: '重試' })).toBeVisible();
+});
+
+test('載入中：先畫骨架與「正在打開這趟旅程」，不是空白', async ({ page }) => {
+  await setup(page);
+  await page.route('https://cvws.icloud-content.com/B/test/body-zh', async (route) => { await new Promise((r) => setTimeout(r, 600)); await route.fulfill({ body: Buffer.from(bodyFor('京都三日')), headers: CORS }); });
+  await page.goto('/@nagi/kyoto-3d');
+  await expect(page.getByTestId('fx-loading')).toContainText('正在打開這趟旅程');
+  await expect(page.getByTestId('fx-title')).toBeVisible();
+  await expect(page.getByTestId('fx-loading')).toHaveCount(0);
+});
+
+test('W3 作者頁：作者資料、只收 http(s) 連結、未下架的旅程卡（用 liveTitles／天數／國家）', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@nagi');
+  await expect(page.getByTestId('fx-author-name')).toHaveText('旅人小凪');
+  await expect(page.locator('.fx-handle')).toHaveText('@nagi');
+  await expect(page.locator('.fx-bio')).toHaveText('住台南的上班族。');
+  await expect(page.locator('.fx-links a')).toHaveCount(1);
+  await expect(page.locator('.fx-links a')).toHaveAttribute('href', 'https://www.instagram.com/nagi');
+  const cards = page.getByTestId('fx-trip-card');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText('京都三日');
+  await expect(cards.first()).toContainText('3 天，日本');
+  await expect(cards.first()).toHaveAttribute('href', '/@nagi/kyoto-3d');
+  await expect(cards.last()).toContainText('奈良日帰り');
+  await expect(page.getByText('大阪兩日')).toHaveCount(0);
+});
+
+test('W3 作者頁：代稱不存在 → 已下架畫面，沒有入口', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@ghost');
+  await expect(page.getByTestId('fx-down')).toBeVisible();
+  await expect(page.getByTestId('fx-author-entry')).toHaveCount(0);
+});
+
+test('作者資料與旅程標題裡的 HTML 不會被當成標籤', async ({ page }) => {
+  const r = records();
+  r['publisher-nagi'].name = '<img src=x onerror="window.__xss=1">';
+  await setup(page);
+  await page.addInitScript((rec) => { window.__featured.records = rec; }, r);
+  await page.goto('/@nagi');
+  await expect(page.getByTestId('fx-author-name')).toHaveText('<img src=x onerror="window.__xss=1">');
+  expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+});
+
+/* ---- W7 截圖：390／1280 × 淺色（交付）＋深色，旅程頁、作者頁、三種狀態 ---- */
+for (const [width, height] of [[390, 844], [1280, 900]]) {
+  for (const scheme of ['light', 'dark']) {
+    test(`W7 截圖 ${width} ${scheme}`, async ({ page }) => {
+      mkdirSync(SHOTS, { recursive: true });
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      await page.setViewportSize({ width, height });
+      await setup(page, { scenario: { qr: true } });
+      const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}-${width}-${scheme}.png`, fullPage: true });
+      await page.goto('/@nagi/kyoto-3d');
+      await expect(page.getByTestId('fx-title')).toBeVisible();
+      await expect(page.locator('img.fx-cover-img')).toHaveJSProperty('complete', true);
+      await shot('trip-overview');
+      await page.getByRole('tab', { name: '旅程' }).click(); await shot('trip-days');
+      await page.getByRole('tab', { name: '地圖' }).click(); await shot('trip-map');
+      await page.getByRole('tab', { name: '總覽' }).click();
+      await page.getByTestId('fx-more').click(); await page.getByTestId('fx-report').click(); await shot('trip-report-menu');
+      await page.goto('/@nagi'); await expect(page.getByTestId('fx-author-name')).toBeVisible(); await shot('author');
+      await page.goto('/@nagi/osaka-2d'); await expect(page.getByTestId('fx-down')).toBeVisible(); await shot('state-down');
+      await page.goto('/@nagi/kyoto-3d?auto'); await expect(page.getByTestId('fx-error')).toBeVisible(); await shot('state-error');
+    });
+  }
+}
+
+test('頁面在 390 與 1280 都不會橫向捲動', async ({ page }) => {
+  await setup(page, { scenario: { qr: true } });
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/@nagi/kyoto-3d', '/@nagi']) {
+      await page.goto(path);
+      await expect(page.locator('h1')).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${path} @${width}`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test('footer 四種語言各畫一次（韓文有自己的）', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@nagi/kyoto-3d');
+  for (const [lang, heading] of [['日本語', 'サイト'], ['한국어', '사이트'], ['English', 'Site']]) {
+    await page.locator('summary').click();
+    await page.getByRole('button', { name: lang }).click();
+    await expect(page.locator('.footer-heading').first()).toHaveText(heading);
+  }
+});

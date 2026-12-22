@@ -25,6 +25,14 @@ const FOOTER = {
     author: 'https://jp.zhgchg.li/',   // 頁尾「Produced by ZhgChg.Li」徽章連到的作者網站（同語言）
     heads: ['サイト', '規約', '言語', 'フォロー'],
   },
+  // 精選旅程頁（/@代稱/…）有韓文介面（稿 z-featured-site.html 的 ko 字串）；其餘公開頁沒有
+  ko: {
+    home: '/ko/', label: 'TripEZGo 홈', tag: '여행 계획부터 여행길에 필요한 것까지, 앱 하나로.', width: '32ch', nav: '푸터',
+    links: [['/ko/privacy.html', '개인정보 처리방침'], ['/ko/terms.html', '이용약관'], ['/ko/#about', '소개'], ['/ko/contact/', '문의하기'],
+      ['/', '繁體中文', 'zh-Hant'], ['/en/', 'English', 'en'], ['/ja/', '日本語', 'ja']],
+    author: 'https://en.zhgchg.li/',
+    heads: ['사이트', '약관', '언어', '팔로우'],
+  },
 };
 
 // 社群連結（使用者 2026-10-25；2026-11-09 搬到頁尾右側自成一欄、加 LinkedIn）。
