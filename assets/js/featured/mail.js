@@ -5,7 +5,7 @@ export const supportAddress = 'contact@tripezgo.com';
 
 export const reportCategories = ['wrong', 'closed', 'inappropriate', 'infringement', 'other'];
 
-/* 字串取自 Scripts/i18n/maps/Trips.json（App 同一份）；官網五種語言，HK 併入 zh-tw。 */
+/* 字串取自 App 的 Scripts/i18n/maps（範本預覽搬家後在 FeaturedTrip.json）；六種語言，香港繁中 2026-12-22 加入。 */
 const strings = {
   en: {
     subject: (name, category) => `Template report: ${name} (${category})`,
@@ -22,6 +22,14 @@ const strings = {
     id: '範本 ID', language: '語系', url: '網址',
     categories: { wrong: '內容有誤', closed: '地點不存在或已歇業', inappropriate: '不當內容', infringement: '侵權', other: '其他' },
     authorSubject: '關於你的 TripEZGo 範本',
+  },
+  'zh-hk': {
+    subject: (name, category) => `回報範本：${name}（${category}）`,
+    keep: '以下資訊請保留，方便我哋搵到呢份範本：',
+    line: (key, value) => `${key}：${value}`,
+    id: '範本 ID', language: '語系', url: '網址',
+    categories: { wrong: '內容有誤', closed: '地點唔存在或已結業', inappropriate: '不當內容', infringement: '侵權', other: '其他' },
+    authorSubject: '關於你嘅 TripEZGo 範本',
   },
   'zh-cn': {
     subject: (name, category) => `反馈模板：${name}（${category}）`,
@@ -49,10 +57,10 @@ const strings = {
   },
 };
 
-/* 頁面語言（BCP 47 或官網子網域代碼）→ 上面五種之一，找不到用英文。 */
+/* 頁面語言（BCP 47 或官網子網域代碼）→ 上面六種之一，找不到用英文。 */
 export function mailLanguage(code) {
   const c = String(code || '').toLowerCase().replaceAll('_', '-');
-  if (c.startsWith('zh')) return /hans|-cn|-sg/.test(c) ? 'zh-cn' : 'zh-tw';
+  if (c.startsWith('zh')) return /hans|-cn|-sg/.test(c) ? 'zh-cn' : /-hk|-mo/.test(c) ? 'zh-hk' : 'zh-tw';
   if (c.startsWith('ja')) return 'ja';
   if (c.startsWith('ko')) return 'ko';
   return 'en';

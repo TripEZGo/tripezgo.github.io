@@ -1,14 +1,14 @@
 /* 精選旅程頁的介面字（稿 z-featured-site.html 的 T 表：zh／en／ja／ko 四種）。
  * 回報的五類與「重試」同 App；其餘字串稿上說明「上線前要再確認翻譯」。
  * 標 NEW 的是稿上沒有韓文、這裡補的字（韓文的路程方式與時長），要請人確認。 */
-export const LANGS = ['zh', 'zh-cn', 'en', 'ja', 'ko'];
-export const LANG_TAG = { zh: 'zh-Hant-TW', 'zh-cn': 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko' };
-export const LANG_NAME = { zh: '繁體中文', 'zh-cn': '简体中文', en: 'English', ja: '日本語', ko: '한국어' };
+export const LANGS = ['zh', 'zh-hk', 'zh-cn', 'en', 'ja', 'ko'];
+export const LANG_TAG = { zh: 'zh-Hant-TW', 'zh-hk': 'zh-Hant-HK', 'zh-cn': 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko' };
+export const LANG_NAME = { zh: '繁體中文（台灣）', 'zh-hk': '繁體中文（香港）', 'zh-cn': '简体中文', en: 'English', ja: '日本語', ko: '한국어' };
 
-/* 瀏覽器語言 → 介面語言。zh-Hans／zh-CN／zh-SG 走簡體，其餘 zh（含 zh-TW、zh-HK）走繁體；其他語言用英文。 */
+/* 瀏覽器語言 → 介面語言。zh-Hans／zh-CN／zh-SG 走簡體；zh-HK／zh-MO（含 zh-Hant-HK）走香港繁中；其餘 zh 走台灣繁中；其他語言用英文。 */
 export function uiLanguage(code) {
   const c = String(code || '').toLowerCase();
-  if (c.startsWith('zh')) return /hans|-cn|-sg/.test(c) ? 'zh-cn' : 'zh';
+  if (c.startsWith('zh')) return /hans|-cn|-sg/.test(c) ? 'zh-cn' : /-hk|-mo/.test(c) ? 'zh-hk' : 'zh';
   if (c.startsWith('ja')) return 'ja';
   if (c.startsWith('ko')) return 'ko';
   return 'en';
@@ -22,6 +22,20 @@ const hm = (suffixH, suffixM, sep = ' ') => (m) => {
 /* 簡體（zh-cn）：稿上沒有，從繁中轉換；用詞照 App 的 zh-Hans 譯名（Scripts/i18n/maps：回報→反馈、
  * 大眾運輸→公共交通、建立這個旅程→创建这个旅程、回報五類同 mail.js 的 zh-cn）。上線前連同韓文一起校譯。 */
 export const strings = {
+  /* 香港繁中（2026-12-22 加第 6 種語言）：用詞照 App 的 zh-Hant-HK（Scripts/i18n/maps：建立呢個旅程、地點唔存在或已結業、
+   * 公共交通、駕車）；App 沒有對應字串的幾句是草譯，上線前連同簡中、韓文一起校譯。 */
+  'zh-hk': {
+    langNav: '語言', cta: '喺 TripEZGo 建立呢個旅程', qr: '用 iPhone 掃描，喺 App 入面開啟',
+    more: '更多動作', copyLink: '複製連結', report: '回報', copied: '已複製連結',
+    reasons: ['內容有誤', '地點唔存在或已結業', '不當內容', '侵權', '其他'],
+    tabs: ['總覽', '旅程', '地圖'], days: (n) => `${n} 日`, updated: (d) => `最後更新 ${d}`,
+    unsch: '待排行程', day: (n) => `第 ${n} 日`,
+    modes: { walking: '步行', transit: '公共交通', driving: '駕車' },
+    dur: hm('小時', '分鐘'), by: '作者：',
+    loadTrip: '正在打開呢趟旅程⋯', loadAuthor: '正在打開作者頁⋯',
+    down: '已下架', downAct: (a) => `睇${a}嘅其他旅程`, errT: '讀取失敗', retry: '重試',
+    tripsH: '精選旅程', sep: '，', mapLabel: '地圖',
+  },
   'zh-cn': {
     langNav: '语言', cta: '在 TripEZGo 创建这个旅程', qr: '用 iPhone 扫描，在 App 里打开',
     more: '更多操作', copyLink: '复制链接', report: '反馈', copied: '已复制链接',

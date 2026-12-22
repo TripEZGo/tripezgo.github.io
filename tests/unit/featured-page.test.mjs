@@ -54,8 +54,8 @@ test('buildTrip：壞資料不丟錯（沒有 trip、events 不是陣列）', ()
   assert.equal(dateLabel('壞的'), null);
 });
 
-test('四種語言的字串一樣齊：同樣的鍵、回報五類、三個分頁、路程方式', () => {
-  assert.deepEqual(LANGS, ['zh', 'zh-cn', 'en', 'ja', 'ko']);
+test('六種介面語言的字串一樣齊：同樣的鍵、回報五類、三個分頁、路程方式', () => {
+  assert.deepEqual(LANGS, ['zh', 'zh-hk', 'zh-cn', 'en', 'ja', 'ko']);
   const keys = Object.keys(strings.zh).sort();
   for (const l of LANGS) {
     assert.deepEqual(Object.keys(strings[l]).sort(), keys, l);
@@ -68,8 +68,14 @@ test('四種語言的字串一樣齊：同樣的鍵、回報五類、三個分�
   assert.equal(strings.zh.dur(95), '1 小時 35 分');
 });
 
-test('介面語言：zh-Hans／CN／SG 簡體，zh-TW／HK／zh 繁體，ja、ko，其他用英文', () => {
-  assert.deepEqual(['zh-TW', 'zh-HK', 'zh', 'zh-Hans-CN', 'zh-CN', 'zh-SG', 'ja-JP', 'ko-KR', 'fr', ''].map(uiLanguage), ['zh', 'zh', 'zh', 'zh-cn', 'zh-cn', 'zh-cn', 'ja', 'ko', 'en', 'en']);
+test('介面語言：zh-Hans／CN／SG 簡體，zh-HK／MO 香港繁中，zh-TW／zh 台灣繁中，ja、ko，其他用英文', () => {
+  assert.deepEqual(['zh-TW', 'zh-HK', 'zh-Hant-HK', 'zh-MO', 'zh', 'zh-Hant-TW', 'zh-Hans-CN', 'zh-CN', 'zh-SG', 'ja-JP', 'ko-KR', 'fr', ''].map(uiLanguage),
+    ['zh', 'zh-hk', 'zh-hk', 'zh-hk', 'zh', 'zh', 'zh-cn', 'zh-cn', 'zh-cn', 'ja', 'ko', 'en', 'en']);
+});
+
+test('香港繁中：回報五類跟 App 的 zh-Hant-HK 一致', () => {
+  assert.deepEqual(strings['zh-hk'].reasons, ['內容有誤', '地點唔存在或已結業', '不當內容', '侵權', '其他']);
+  assert.equal(strings['zh-hk'].cta, '喺 TripEZGo 建立呢個旅程');
 });
 
 test('回報五類的字跟 App 一致（en 與 ja 抽查）', () => {

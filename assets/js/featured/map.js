@@ -2,7 +2,7 @@
  * 載不到（沒有 token、CDN 失敗、逾時）就不畫地圖，只剩下面的清單——地圖容器一開始是 hidden，
  * 成功後才一次出現，不會先出現再消失。 */
 const SCRIPT = 'https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js';
-const MAPKIT_LANG = { zh: 'zh-Hant', en: 'en', ja: 'ja', ko: 'ko' };
+const MAPKIT_LANG = { zh: 'zh-Hant', 'zh-hk': 'zh-Hant', 'zh-cn': 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko' };   // 地圖標籤跟介面語言；簡中原本漏了、會落成英文
 
 /** 預設載入器：回 Promise<mapkit>；失敗就 reject。 */
 export function createMapKitLoader({ ui, location = globalThis.location, timeoutMs = 9000 }) {
