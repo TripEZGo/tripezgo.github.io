@@ -25,6 +25,14 @@ const FOOTER = {
     author: 'https://jp.zhgchg.li/',   // 頁尾「Produced by ZhgChg.Li」徽章連到的作者網站（同語言）
     heads: ['サイト', '規約', '言語', 'フォロー'],
   },
+  // 精選旅程頁（/@代稱/…）的簡體介面：連結沿用繁中那份（簡中站目前只有首頁）
+  'zh-cn': {
+    home: '/zh-cn/', label: 'TripEZGo 首页', tag: '行程规划、旅途所需一次搞定。', width: '32ch', nav: '页脚导航',
+    links: [['/privacy.html', '隐私政策'], ['/terms.html', '用户条款'], ['/zh-cn/#about', '关于'], ['/contact/', '联系我们'],
+      ['/', '繁體中文', 'zh-Hant'], ['/en/', 'English', 'en'], ['/ja/', '日本語', 'ja'], ['/ko/', '한국어', 'ko']],
+    author: 'https://zhgchg.li/',
+    heads: ['网站', '条款', '语言', '关注我们'],
+  },
   // 精選旅程頁（/@代稱/…）有韓文介面（稿 z-featured-site.html 的 ko 字串）；其餘公開頁沒有
   ko: {
     home: '/ko/', label: 'TripEZGo 홈', tag: '여행 계획부터 여행길에 필요한 것까지, 앱 하나로.', width: '32ch', nav: '푸터',
@@ -64,7 +72,7 @@ export function footerHtml(lang) {
   const langs = f.links.filter((l) => l[2]);
   const legal = f.links.filter((l) => !l[2] && /(privacy|terms)\.html$/.test(l[0]));
   const site = f.links.filter((l) => !langs.includes(l) && !legal.includes(l));
-  site.push(['https://sound.tripezgo.com/', ({zh:'旅行 x 音樂',en:'Travel x Music',ja:'旅行 x 音楽',ko:'여행 x 음악'})[lang] || '旅行 x 音樂']);
+  site.push(['https://sound.tripezgo.com/', ({zh:'旅行 x 音樂','zh-cn':'旅行 x 音乐',en:'Travel x Music',ja:'旅行 x 音楽',ko:'여행 x 음악'})[lang] || '旅行 x 音樂']);
   const group = (cls, head, items) => '<div class="footer-group footer-group--' + cls + '"><h2 class="footer-heading">' + esc(head)
     + '</h2><ul>' + items.map(a).join('') + '</ul></div>';
   const social = '<div class="footer-social"><h2 class="footer-heading">' + esc(f.heads[3]) + '</h2><ul>'

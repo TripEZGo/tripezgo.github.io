@@ -18,7 +18,7 @@
 .fx-i.xl { width: 40px; height: 40px; }
 .fx-main h1, .fx-main h2, .fx-main h3 { overflow-wrap: break-word; min-width: 0; }
 .fx-main :is(h1, h2, h3, p, b) { margin-top: 0; }
-:lang(zh-Hant-TW) :is(h1, h2, h3), :lang(ja) :is(h1, h2, h3), :lang(ko) :is(h1, h2, h3) { line-height: 1.35; letter-spacing: 0; }
+:lang(zh) :is(h1, h2, h3), :lang(ja) :is(h1, h2, h3), :lang(ko) :is(h1, h2, h3) { line-height: 1.35; letter-spacing: 0; }
 
 /* 頁首的語言下拉：站上的 .lang-menu，選項是按鈕 */
 .site-nav .lang-list button.lang { border: 0; background: none; font: inherit; text-align: start; cursor: pointer; padding: 8px 10px; border-radius: var(--radius-sm); color: var(--fg); font-size: var(--text-sm); }

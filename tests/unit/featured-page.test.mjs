@@ -55,7 +55,7 @@ test('buildTrip：壞資料不丟錯（沒有 trip、events 不是陣列）', ()
 });
 
 test('四種語言的字串一樣齊：同樣的鍵、回報五類、三個分頁、路程方式', () => {
-  assert.deepEqual(LANGS, ['zh', 'en', 'ja', 'ko']);
+  assert.deepEqual(LANGS, ['zh', 'zh-cn', 'en', 'ja', 'ko']);
   const keys = Object.keys(strings.zh).sort();
   for (const l of LANGS) {
     assert.deepEqual(Object.keys(strings[l]).sort(), keys, l);
@@ -68,12 +68,13 @@ test('四種語言的字串一樣齊：同樣的鍵、回報五類、三個分�
   assert.equal(strings.zh.dur(95), '1 小時 35 分');
 });
 
-test('介面語言：zh 一律繁體、ja、ko，其他用英文', () => {
-  assert.deepEqual(['zh-TW', 'zh-Hans-CN', 'ja-JP', 'ko-KR', 'fr', ''].map(uiLanguage), ['zh', 'zh', 'ja', 'ko', 'en', 'en']);
+test('介面語言：zh-Hans／CN／SG 簡體，zh-TW／HK／zh 繁體，ja、ko，其他用英文', () => {
+  assert.deepEqual(['zh-TW', 'zh-HK', 'zh', 'zh-Hans-CN', 'zh-CN', 'zh-SG', 'ja-JP', 'ko-KR', 'fr', ''].map(uiLanguage), ['zh', 'zh', 'zh', 'zh-cn', 'zh-cn', 'zh-cn', 'ja', 'ko', 'en', 'en']);
 });
 
 test('回報五類的字跟 App 一致（en 與 ja 抽查）', () => {
   assert.deepEqual(strings.en.reasons, ['Wrong Information', 'Place Doesn’t Exist or Has Closed', 'Inappropriate Content', 'Infringement', 'Other']);
+  assert.deepEqual(strings['zh-cn'].reasons, ['内容有误', '地点不存在或已歇业', '不当内容', '侵权', '其他']);
   assert.equal(strings.ja.reasons[1], '場所が存在しない、または閉業している');
 });
 
@@ -96,4 +97,9 @@ test('CSP：放行 CloudKit JS／API／資產網域與 MapKit，其餘預設全�
   const shell = readFileSync(new URL('../fixtures/featured/index.html', import.meta.url), 'utf8');
   assert.equal(shell.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/)[1], featuredCsp());
   assert.ok(!/<script(?![^>]*\ssrc=)/.test(shell), '殼沒有行內 script，CSP 才不需要雜湊');
+});
+
+test('CSP：匯出註解裡抄著 featuredCsp() 的原文，GAS 可以照抄', () => {
+  const source = readFileSync(new URL('../../tools/featured-csp.mjs', import.meta.url), 'utf8');
+  assert.ok(source.includes(featuredCsp()), '註解裡的那一串要跟 featuredCsp() 一字不差');
 });

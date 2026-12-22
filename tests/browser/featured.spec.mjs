@@ -117,6 +117,20 @@ test.describe('語言挑選（W1）', () => {
   });
 });
 
+test.describe('語言挑選：簡體中文瀏覽器', () => {
+  test.use({ locale: 'zh-CN' });
+  test('介面簡體、頁尾簡體；原文是繁體所以標 lang=zh-Hant', async ({ page }) => {
+    await setup(page);
+    await page.goto('/@nagi/kyoto-3d');
+    await expect(page.getByTestId('fx-title')).toHaveText('京都三日');
+    await expect(page.getByTestId('fx-title')).toHaveAttribute('lang', 'zh-Hant');
+    await expect(page.getByRole('tab')).toHaveText(['总览', '旅程', '地图']);
+    await expect(page.getByTestId('fx-create')).toHaveText('在 TripEZGo 创建这个旅程');
+    await expect(page.locator('.footer-heading').first()).toHaveText('网站');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
+  });
+});
+
 test.describe('語言挑選：日文瀏覽器沒有日文版', () => {
   test.use({ locale: 'ja-JP' });
   test('退回原文（繁中）內容，介面是日文', async ({ page }) => {
@@ -184,7 +198,7 @@ test('建立鈕：走 /open/，帶著 www 的精選旅程連結；/open/ 認得�
 });
 
 test.describe('W4 QR Code', () => {
-  test('電腦寬度有 QR（指向同一網址）、手機寬度不顯示；沒有編碼器就沒有這個區塊', async ({ page }) => {
+  test('電腦寬度有 QR（指向同一網址）、手機寬度不顯示', async ({ page }) => {
     await setup(page, { scenario: { qr: true } });
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/@nagi/kyoto-3d');
@@ -194,11 +208,16 @@ test.describe('W4 QR Code', () => {
     await page.setViewportSize({ width: 390, height: 800 });
     await expect(page.getByTestId('fx-qr')).toBeHidden();
   });
-  test('官網沒有 QR 編碼器（qr.js 是 null）：區塊不出現', async ({ page }) => {
+  test('預設用內嵌的 qrcode-generator：畫出 SVG；旅程頁與作者頁的 QR 各存一張 PNG 給掃描驗證', async ({ page }) => {
+    mkdirSync(SHOTS, { recursive: true });
     await setup(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/@nagi/kyoto-3d');
-    await expect(page.getByTestId('fx-title')).toBeVisible();
-    await expect(page.getByTestId('fx-qr')).toHaveCount(0);
+    await expect(page.getByTestId('fx-qr').locator('svg path')).toHaveCount(1);
+    await page.getByTestId('fx-qr').locator('.fx-qr-box').screenshot({ path: `${SHOTS}/qr-trip.png`, scale: 'device' });
+    await page.goto('/@nagi');
+    await expect(page.getByTestId('fx-qr')).toBeVisible();
+    await page.getByTestId('fx-qr').locator('.fx-qr-box').screenshot({ path: `${SHOTS}/qr-author.png`, scale: 'device' });
   });
   test('殼的 meta 有 apple-itunes-app 的 App Clip 卡片', async ({ page }) => {
     await setup(page);
@@ -290,7 +309,7 @@ for (const [width, height] of [[390, 844], [1280, 900]]) {
       mkdirSync(SHOTS, { recursive: true });
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
       await page.setViewportSize({ width, height });
-      await setup(page, { scenario: { qr: true } });
+      await setup(page);
       const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}-${width}-${scheme}.png`, fullPage: true });
       await page.goto('/@nagi/kyoto-3d');
       await expect(page.getByTestId('fx-title')).toBeVisible();

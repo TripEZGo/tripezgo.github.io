@@ -1,14 +1,14 @@
 /* 精選旅程頁的介面字（稿 z-featured-site.html 的 T 表：zh／en／ja／ko 四種）。
  * 回報的五類與「重試」同 App；其餘字串稿上說明「上線前要再確認翻譯」。
  * 標 NEW 的是稿上沒有韓文、這裡補的字（韓文的路程方式與時長），要請人確認。 */
-export const LANGS = ['zh', 'en', 'ja', 'ko'];
-export const LANG_TAG = { zh: 'zh-Hant-TW', en: 'en', ja: 'ja', ko: 'ko' };
-export const LANG_NAME = { zh: '繁體中文', en: 'English', ja: '日本語', ko: '한국어' };
+export const LANGS = ['zh', 'zh-cn', 'en', 'ja', 'ko'];
+export const LANG_TAG = { zh: 'zh-Hant-TW', 'zh-cn': 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko' };
+export const LANG_NAME = { zh: '繁體中文', 'zh-cn': '简体中文', en: 'English', ja: '日本語', ko: '한국어' };
 
-/* 瀏覽器語言 → 介面語言。zh-* 一律走繁體（稿上沒有簡中字串）；其他語言用英文。 */
+/* 瀏覽器語言 → 介面語言。zh-Hans／zh-CN／zh-SG 走簡體，其餘 zh（含 zh-TW、zh-HK）走繁體；其他語言用英文。 */
 export function uiLanguage(code) {
   const c = String(code || '').toLowerCase();
-  if (c.startsWith('zh')) return 'zh';
+  if (c.startsWith('zh')) return /hans|-cn|-sg/.test(c) ? 'zh-cn' : 'zh';
   if (c.startsWith('ja')) return 'ja';
   if (c.startsWith('ko')) return 'ko';
   return 'en';
@@ -19,7 +19,21 @@ const hm = (suffixH, suffixM, sep = ' ') => (m) => {
   return h ? (r ? `${h}${sep}${suffixH}${sep}${r}${sep}${suffixM}` : `${h}${sep}${suffixH}`) : `${m}${sep}${suffixM}`;
 };
 
+/* 簡體（zh-cn）：稿上沒有，從繁中轉換；用詞照 App 的 zh-Hans 譯名（Scripts/i18n/maps：回報→反馈、
+ * 大眾運輸→公共交通、建立這個旅程→创建这个旅程、回報五類同 mail.js 的 zh-cn）。上線前連同韓文一起校譯。 */
 export const strings = {
+  'zh-cn': {
+    langNav: '语言', cta: '在 TripEZGo 创建这个旅程', qr: '用 iPhone 扫描，在 App 里打开',
+    more: '更多操作', copyLink: '复制链接', report: '反馈', copied: '已复制链接',
+    reasons: ['内容有误', '地点不存在或已歇业', '不当内容', '侵权', '其他'],
+    tabs: ['总览', '旅程', '地图'], days: (n) => `${n} 天`, updated: (d) => `最后更新 ${d}`,
+    unsch: '待排行程', day: (n) => `第 ${n} 天`,
+    modes: { walking: '步行', transit: '公共交通', driving: '开车' },
+    dur: hm('小时', '分'), by: '作者：',
+    loadTrip: '正在打开这趟旅程…', loadAuthor: '正在打开作者页…',
+    down: '已下架', downAct: (a) => `看${a}的其他旅程`, errT: '读取失败', retry: '重试',
+    tripsH: '精选旅程', sep: '，', mapLabel: '地图',
+  },
   zh: {
     langNav: '語言', cta: '在 TripEZGo 建立這個旅程', qr: '用 iPhone 掃描，在 App 裡開啟',
     more: '更多動作', copyLink: '複製連結', report: '回報', copied: '已複製連結',

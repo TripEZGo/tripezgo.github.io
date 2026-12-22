@@ -6,7 +6,13 @@ import { reportCategories } from './mail.js';
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* 內容字（發佈者寫的）自帶語言：跟介面語言不同時標 lang，字形才對。 */
-const sameLanguage = (ui, code) => !code || String(code).toLowerCase().startsWith(LANG_TAG[ui].toLowerCase().split('-')[0]);
+const hans = (c) => /hans|-cn|-sg/.test(c);
+const sameLanguage = (ui, code) => {
+  if (!code) return true;
+  const c = String(code).toLowerCase(); const u = LANG_TAG[ui].toLowerCase();
+  if (u.startsWith('zh') && c.startsWith('zh')) return hans(u) === hans(c);   // 簡繁字形不同，要標
+  return c.startsWith(u.split('-')[0]);
+};
 const langAttr = (ui, code) => (sameLanguage(ui, code) ? '' : ` lang="${esc(code)}"`);
 
 export const authorPath = (handle) => `/@${encodeURIComponent(handle)}`;

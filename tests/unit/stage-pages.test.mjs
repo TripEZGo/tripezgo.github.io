@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { audit, PUBLISH, KEEP_OUT } from '../../tools/stage-pages.mjs';
+import { audit, PUBLISH, KEEP_OUT, isFeaturedShell } from '../../tools/stage-pages.mjs';
 
 const root = new URL('../../', import.meta.url);
 
@@ -41,4 +41,13 @@ test('每個 workflow 的 action 都釘到完整 commit SHA，並且宣告 permi
     for (const [, ref] of yml.matchAll(/^\s*(?:- )?uses:\s*(\S+)/gm)) assert.match(ref, /@[0-9a-f]{40}$/, f + ' ' + ref);
     assert.match(yml, /^permissions:/m, f);
   }
+});
+
+test('後台寫進根目錄的精選旅程殼（/@代稱）算發佈、審計認得；一般的 @ 以外項目照樣要分類', () => {
+  assert.equal(isFeaturedShell('@nagi'), true);
+  assert.equal(isFeaturedShell('nagi'), false);
+  assert.equal(isFeaturedShell('@a/b'), false);
+  const entries = readdirSync(root).concat('@nagi', '@tripezgo');
+  assert.deepEqual(audit(entries), { unclassified: [], missing: [] });
+  assert.deepEqual(audit(entries.concat('secrets')).unclassified, ['secrets']);
 });

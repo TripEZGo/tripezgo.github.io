@@ -157,3 +157,8 @@ Cloudflare 已新增 `en`、`zh-tw`、`ja`、`ko` 的 CNAME → `tripezgo.github
 2026-11-02 已完成切換：主 repo 設為 `DEPLOY_LANG=router`；四語站已部署、各自啟用 GitHub Enforce HTTPS；四條 Cloudflare 舊網址轉址規則已啟用並實測 301。20 個行銷頁的 canonical／hreflang 與四份語系 sitemap 均已驗證。
 
 即時同步使用主 repo 的 `SHELL_REPOS` variable 與 `GH_TOKEN` Actions secret。依使用者指定，實際權杖為 Classic、No expiration，僅有 `public_repo` scope；Classic 的權限涵蓋使用者有權操作的公開 repositories，無法只限制在四個語系 repo。權杖值不放在原始碼或文件。主站部署成功後發出 `master-updated`，四個語系 repo 由主 repo 的最新內容重建；每日排程與手動部署也保留。
+
+## 精選旅程頁的第三方程式
+
+`assets/js/featured/vendor/qrcode-generator.mjs`：Kazuhiko Arase 的 qrcode-generator 2.0.4（MIT，原檔未修改），
+出處與授權見該資料夾的 README.md。給精選旅程頁的 QR Code 用，GAS 後台用同一個版本。
