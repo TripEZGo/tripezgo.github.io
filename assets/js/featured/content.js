@@ -62,9 +62,14 @@ export function buildTrip(content) {
   }
 
   const note = content?.overviewNote;
-  const paragraphs = (Array.isArray(note?.paragraphs) ? note.paragraphs : [])
-    .filter((p) => typeof p?.text === 'string' && p.text.trim() !== '')
-    .map((p) => ({ style: text(p.style) || 'body', text: p.text }));
+  /* 有字的段落與圖（圖的位元組在本文的 files/<id> 條目，id 轉小寫對條目名；2026-12-23 起本文留著這些圖）。 */
+  const paragraphs = (Array.isArray(note?.paragraphs) ? note.paragraphs : []).flatMap((p) => {
+    if (typeof p?.image === 'string' && p.image) {
+      const w = Number(p.width), h = Number(p.height);
+      return [{ style: 'image', image: p.image.toLowerCase(), width: w > 0 ? w : null, height: h > 0 ? h : null }];
+    }
+    return typeof p?.text === 'string' && p.text.trim() !== '' ? [{ style: text(p.style) || 'body', text: p.text }] : [];
+  });
   return {
     title: text(trip.name),
     dayCount,

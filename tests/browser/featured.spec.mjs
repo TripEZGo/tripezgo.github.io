@@ -119,11 +119,11 @@ test.describe('語言挑選（W1）', () => {
 
 test.describe('語言挑選：簡體中文瀏覽器', () => {
   test.use({ locale: 'zh-CN' });
-  test('介面簡體、頁尾簡體；原文是繁體所以標 lang=zh-Hant', async ({ page }) => {
+  test('介面簡體、頁尾簡體；沒有簡中版就讀英文版（跟 iOS 一樣不拿繁中頂替），內容標 lang=en', async ({ page }) => {
     await setup(page);
     await page.goto('/@nagi/kyoto-3d');
-    await expect(page.getByTestId('fx-title')).toHaveText('京都三日');
-    await expect(page.getByTestId('fx-title')).toHaveAttribute('lang', 'zh-Hant');
+    await expect(page.getByTestId('fx-title')).toHaveText('Kyoto in 3 Days');
+    await expect(page.getByTestId('fx-title')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('tab')).toHaveText(['总览', '旅程', '地图']);
     await expect(page.getByTestId('fx-create')).toHaveText('在 TripEZGo 创建这个旅程');
     await expect(page.locator('.footer-heading').first()).toHaveText('网站');
@@ -133,11 +133,11 @@ test.describe('語言挑選：簡體中文瀏覽器', () => {
 
 test.describe('語言挑選：日文瀏覽器沒有日文版', () => {
   test.use({ locale: 'ja-JP' });
-  test('退回原文（繁中）內容，介面是日文', async ({ page }) => {
+  test('退回英文版內容（英文在原文之前，12-22），介面是日文', async ({ page }) => {
     await setup(page);
     await page.goto('/@nagi/kyoto-3d');
-    await expect(page.getByTestId('fx-title')).toHaveText('京都三日');
-    await expect(page.getByTestId('fx-title')).toHaveAttribute('lang', 'zh-Hant');
+    await expect(page.getByTestId('fx-title')).toHaveText('Kyoto in 3 Days');
+    await expect(page.getByTestId('fx-title')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('tab')).toHaveText(['概要', '旅程', '地図']);
   });
 });

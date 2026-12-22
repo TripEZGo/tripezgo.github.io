@@ -60,7 +60,18 @@ test('上線：依偏好語言挑版本、附件只留 attachmentIDs、作者連
   assert.equal(en.author.name, 'TripEZGo');
   assert.ok(!calls.includes('rev-ja-pending'));                         // 待審的永遠不會被 fetch
   const ja = await reader.featuredTrip('tripezgo', 'kyoto-3d', ['ja']);
-  assert.equal(ja.content.trip.title, '京都三日');                       // 日文沒有 → 原文
+  assert.equal(ja.content.trip.title, 'Kyoto in 3 Days');                // 日文沒有 → 英文（12-22 起英文在原文之前）
+});
+
+test('上線：本文裡不是附件的 files/ 條目（筆記與描述的圖）帶出來給頁面畫；附件的位元組不在本文裡', async () => {
+  const d = base();
+  const IMG = '7A000000-0000-0000-0000-0000000000AA';
+  d.downloads.zh = tezgo({ formatVersion: 1, trip: { title: '京都三日', dayCount: 3 }, files: [{ id: F01, name: 'a.pdf' }], events: [] },
+    [{ name: 'files/' + IMG.toLowerCase(), data: 'JPEGDATA' }]);
+  const { reader } = fixture(d);
+  const zh = await reader.featuredTrip('tripezgo', 'kyoto-3d', ['zh-Hant']);
+  assert.deepEqual(Object.keys(zh.images), [IMG.toLowerCase()]);
+  assert.equal(new TextDecoder().decode(zh.images[IMG.toLowerCase()]), 'JPEGDATA');
 });
 
 test('已下架：isTakenDown、代稱不存在、沒有上線版本都是同一態，作者還在就帶作者', async () => {

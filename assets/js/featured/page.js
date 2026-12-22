@@ -141,6 +141,10 @@ export async function mount(options = {}) {
     if (mine !== serial) return;
     state.data = result;
     if (result.state === 'live') {
+      // 本文裡的圖：位元組 → blob: 網址（CSP img-src 有 blob:）。換頁前的舊網址放掉，免得一直佔記憶體。
+      for (const url of Object.values(state.imageURLs ?? {})) URL.revokeObjectURL(url);
+      state.imageURLs = Object.fromEntries(Object.entries(result.images ?? {}).map(([id, bytes]) => [id, URL.createObjectURL(new Blob([bytes]))]));
+      result.imageURLs = state.imageURLs;
       state.trip = buildTrip(result.content);
       main().innerHTML = tripHtml();
       renderBody();

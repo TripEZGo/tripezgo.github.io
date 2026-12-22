@@ -18,7 +18,7 @@
  * 讀不懂（缺欄位、liveRevisions 與 liveLanguages 長度不符、本文解不開）跟 App 一樣顯示成已下架
  * （ADR-0102 補記，主 session 2026-12-22 裁定）。 */
 import { languageIndex } from './language.js';
-import { zipFile } from './zip.js';
+import { zipEntries, zipFile } from './zip.js';
 
 const SUPPORTED_FORMAT_VERSION = 1;
 const tripKeys = ['publisher', 'handle', 'originalLanguage', 'liveRevisions', 'liveLanguages', 'isTakenDown'];
@@ -118,7 +118,16 @@ export function createFeaturedReader({ source }) {
     // 附件只對應 attachmentIDs：本文 files 與參照都以它為準（id 大小寫不分）。
     const ids = (stringList(f.attachmentIDs) ?? []).map((id) => id.toLowerCase());
     const files = (Array.isArray(json.files) ? json.files : []).filter((file) => ids.includes(String(file.id).toLowerCase()));
-    return { content: { ...json, files }, attachments: ids.map((attachmentID) => ({ revisionID: revisionName, attachmentID })) };
+    // 不是附件的 files/ 條目＝筆記、描述、購物照片裡的圖（ADR-0102 12-23 補記），帶出來給頁面畫。
+    const listed = new Set((Array.isArray(json.files) ? json.files : []).map((file) => String(file.id).toLowerCase()));
+    const images = {};
+    for (const name of zipEntries(zip).keys()) {
+      const m = /^files\/(.+)$/.exec(name);
+      if (!m || listed.has(m[1].toLowerCase())) continue;
+      const bytes = await zipFile(zip, name);
+      if (bytes) images[m[1].toLowerCase()] = bytes;
+    }
+    return { content: { ...json, files }, images, attachments: ids.map((attachmentID) => ({ revisionID: revisionName, attachmentID })) };
   }
 
   async function loadTrip(publisherHandle, tripHandle, preferred) {
@@ -137,10 +146,10 @@ export function createFeaturedReader({ source }) {
     const revisionName = trip.liveRevisionNames[index];
     const revisionRecord = await fetchRecord(revisionName, ['languageCode', 'body', 'attachmentIDs']);
     if (!revisionRecord) throw new Unreadable('revision');
-    const { content, attachments } = await decodeBody(revisionRecord, revisionName);
+    const { content, images, attachments } = await decodeBody(revisionRecord, revisionName);
     return {
       state: 'live', publisherHandle, tripHandle, languageCode: trip.liveLanguages[index],
-      content, author, attachments, coverURL: trip.coverURL,
+      content, images, author, attachments, coverURL: trip.coverURL,
     };
   }
 

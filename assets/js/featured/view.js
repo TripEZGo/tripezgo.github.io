@@ -89,7 +89,15 @@ export function overviewHtml(ui, trip, live) {
   const a = langAttr(ui, live.languageCode);
   const note = trip.overview;
   const card = note ? `<section class="fx-card"><h2${a}>${esc(note.title)}</h2>${img(live.coverURL, 'fx-card-img')}`
-    + note.paragraphs.map((p) => (p.style === 'heading' || p.style === 'subheading' ? `<h3${a}>${esc(p.text)}</h3>` : `<p${a}>${esc(p.text)}</p>`)).join('') + '</section>' : '';
+    + note.paragraphs.map((p) => {
+      if (p.style === 'image') {
+        const url = live.imageURLs?.[p.image];
+        if (typeof url !== 'string' || !url.startsWith('blob:')) return '';   // 本文裡沒有那張圖：不畫，也不留空框
+        const size = p.width && p.height ? ` width="${p.width}" height="${p.height}"` : '';
+        return `<img class="fx-note-img" src="${esc(url)}" alt=""${size} loading="lazy" decoding="async">`;
+      }
+      return p.style === 'heading' || p.style === 'subheading' ? `<h3${a}>${esc(p.text)}</h3>` : `<p${a}>${esc(p.text)}</p>`;
+    }).join('') + '</section>' : '';
   const unsch = trip.unscheduled.length
     ? `<section><h2>${esc(t.unsch)}<span class="fx-n">${trip.unscheduled.length}</span></h2><ul class="fx-un"${a}>${trip.unscheduled.map((u) => `<li>${esc(u.title)}</li>`).join('')}</ul></section>` : '';
   return `<div class="fx-wrap"><div class="fx-ov" data-testid="fx-overview">${card}${unsch}</div></div>`;
