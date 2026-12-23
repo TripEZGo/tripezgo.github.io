@@ -25,6 +25,7 @@ swap('assets/js/home.js', /const AUTO_V = '[^']*';/, `const AUTO_V = '${av}';`);
 const demos = ['assets/js/demos/', 'assets/css/demos/'].flatMap((d) => readdirSync(new URL(d, root)).sort().map((f) => d + f));
 swap('assets/js/home.js', /const DEMO_V = '[^']*';/, `const DEMO_V = '${hash(...demos)}';`);
 swap('index.html', /href="\/assets\/css\/home\.css[^"]*"/, `href="/assets/css/home.css?v=${hash('assets/css/home.css')}"`);
+swap('index.html', /href="\/assets\/css\/featured-card\.css[^"]*"/, `href="/assets/css/featured-card.css?v=${hash('assets/css/featured-card.css')}"`);
 swap('index.html', /src="\/assets\/js\/home\.js[^"]*"/, `src="/assets/js/home.js?v=${hash('assets/js/home.js')}"`);
 swap('index.html', /src="\/assets\/js\/promo\.js[^"]*"/, `src="/assets/js/promo.js?v=${hash('assets/js/promo.js')}"`);   // 首頁的限時活動
 // 2026-12 改版：redesign.css 與 assets/js/redesign/*.js（boot.js 把自己的 ?v= 帶給後面載的每一支）

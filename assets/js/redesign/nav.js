@@ -28,6 +28,7 @@
       ['more', 'App 整合', 'Integrations', 'App 連携', '앱 연동', 'App 集成'],
     ]],
     [['最新消息', 'News', 'ニュース', '소식', '最新消息'], [
+      ['featured-home', '精選旅程', 'Featured trips', 'おすすめの旅程', '추천 여행', '精选旅程'],
       ['announcements', '公告', 'Announcements', 'お知らせ', '공지', '公告'],
       ['promo', '限時活動', 'Offer', 'キャンペーン', '이벤트', '限时活动'],
       ['roadmap', '藍圖', 'Roadmap', 'ロードマップ', '로드맵', '蓝图'],

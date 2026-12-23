@@ -40,11 +40,14 @@
 <meta name="twitter:image" content="https://tripezgo.com/assets/img/og-zh-hk.png">
 <script src="/assets/js/zh-hk-vocab.js"></script>
 <script src="/assets/js/zh-hk.js"></script>
-<link rel="stylesheet" href="/assets/css/home.css?v=7a0d98e3c5">
+<link rel="stylesheet" href="/assets/css/home.css?v=61cfcb4948">
+<link rel="stylesheet" href="/assets/css/featured-card.css?v=2b53fdef36">
 <link rel="stylesheet" href="/assets/css/redesign.css?v=583a386b91">
+<link rel="preload" as="fetch" href="/featured/index.json" crossorigin>
 <link rel="preload" as="image" href="/assets/img/shots/v2/zh/home.webp" type="image/webp" fetchpriority="high">
 <script type="module" src="/assets/js/home.js?v=deb6287575"></script>
 <script type="module" src="/assets/js/promo.js?v=d2eff97b60"></script>
+<script type="module" src="/assets/js/featured/home.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -605,6 +608,25 @@
 <p><b>公開分享</b>：用連結把旅程公開給所有人。只公開行程標題、地點與時間，不公開行程描述、附件與待辦。</p>
           </div></details>
     </div>
+  </section>
+
+    <section class="section fh" id="featured-home" aria-labelledby="fh-title">
+    <div class="wrap">
+      <div class="fh-head">
+        <h2 id="fh-title">精選旅程</h2>
+        <div class="fh-tools">
+          <a class="fh-all" href="/featured/" aria-label="查看全部精選旅程">查看全部<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <div class="fh-arrows">
+            <button type="button" class="fh-arrow" data-dir="-1" aria-label="上一頁" disabled><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button type="button" class="fh-arrow" data-dir="1" aria-label="下一頁" disabled><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fh-scroll">
+      <ul class="fh-list" data-featured-list aria-hidden="true" aria-busy="true"><li class="fh-item" aria-hidden="true"><div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3 class="fh-skt"><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span></h3><p class="fx-pl"><span class="fx-sk fh-pl">&nbsp;</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk"></span><span class="fx-sk fh-by">&nbsp;</span></span></div></div></li><li class="fh-item" aria-hidden="true"><div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3 class="fh-skt"><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span></h3><p class="fx-pl"><span class="fx-sk fh-pl">&nbsp;</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk"></span><span class="fx-sk fh-by">&nbsp;</span></span></div></div></li><li class="fh-item" aria-hidden="true"><div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3 class="fh-skt"><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span></h3><p class="fx-pl"><span class="fx-sk fh-pl">&nbsp;</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk"></span><span class="fx-sk fh-by">&nbsp;</span></span></div></div></li><li class="fh-item" aria-hidden="true"><div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3 class="fh-skt"><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span></h3><p class="fx-pl"><span class="fx-sk fh-pl">&nbsp;</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk"></span><span class="fx-sk fh-by">&nbsp;</span></span></div></div></li><li class="fh-item" aria-hidden="true"><div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3 class="fh-skt"><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span></h3><p class="fx-pl"><span class="fx-sk fh-pl">&nbsp;</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk"></span><span class="fx-sk fh-by">&nbsp;</span></span></div></div></li></ul>
+    </div>
+    <noscript><style>#featured-home .fh-scroll, #featured-home .fh-arrows { display:none; }</style></noscript>
   </section>
 
     <section class="section section-alt ann" id="announcements" aria-labelledby="ann-title" hidden>
@@ -1244,8 +1266,8 @@
   
 </footer>
 
-<script src="/assets/js/redesign/restructure.js?v=23b5ec2ca1"></script>
-<script src="/assets/js/redesign/pdiag.js?v=23b5ec2ca1"></script>
-<script src="/assets/js/redesign/boot.js?v=23b5ec2ca1"></script>
+<script src="/assets/js/redesign/restructure.js?v=1883e5b94f"></script>
+<script src="/assets/js/redesign/pdiag.js?v=1883e5b94f"></script>
+<script src="/assets/js/redesign/boot.js?v=1883e5b94f"></script>
 </body>
 </html>

@@ -8,6 +8,7 @@
 
 .fx-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fx-sk { background: var(--sunken); border-radius: var(--radius-sm); }
+.fx-av.fx-sk { border-radius: 50%; }
 .fx-av { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; position: relative; background: var(--accent-wash); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; font-size: var(--text-base); flex: none; }
 .fx-av.sm { width: 28px; height: 28px; font-size: 13px; }
 .fx-av.xl { width: 120px; height: 120px; font-size: 48px; }
@@ -16,8 +17,19 @@
 .fx-tp { display: grid; gap: 12px; align-content: start; color: var(--fg); text-decoration: none; }
 .fx-tp:hover h3 { color: var(--accent-ink); }
 .fx-tp-cv { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius-md); background: var(--sunken); border: 1px solid var(--border-soft); }
-.fx-tp h3 { font-size: 20px; font-weight: 700; margin: 0; overflow-wrap: break-word; min-width: 0; }
+.fx-tp h3 { font-size: 20px; font-weight: 700; margin: 0; overflow-wrap: break-word; min-width: 0; min-height: calc(var(--tp-lines, 1) * 1lh); }   /* 清單裡（首頁、/featured/）標題區固定留 --tp-lines 行，骨架換真卡時高度不動；作者頁不設＝一行 */
 :lang(zh) .fx-tp h3, :lang(ja) .fx-tp h3, :lang(ko) .fx-tp h3 { line-height: 1.35; letter-spacing: 0; }
 .fx-tp :is(h3, p) { margin-top: 0; }
 .fx-pl { color: var(--fg-2); margin: 4px 0 0; }
 .fx-tp-by { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-weight: 600; line-height: 1.35; }
+
+/* ───────── 清單裡的骨架卡（首頁「精選旅程」、/featured/ 載入中）：跟真卡同一組元素、同一組尺寸規則 ───────── */
+.fh-skt { margin: 0; height: calc(var(--tp-lines, 1) * 1lh); overflow: hidden; }   /* 骨架的標題區＝真卡標題區的保留高度；條紋多於行數的部分被裁掉 */
+.fh-bar { display: block; height: 1em; margin-block: calc((1lh - 1em) / 2); }
+.fh-bar:nth-child(2) { width: 88%; }
+.fh-bar:nth-child(3) { width: 52%; }
+.fh-pl { display: inline-block; vertical-align: top; width: 46%; }
+.fh-by { display: inline-block; vertical-align: top; width: 38%; }
+@keyframes fh-pulse { 50% { opacity: .55; } }
+[aria-busy="true"] .fx-sk { animation: fh-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { [aria-busy="true"] .fx-sk { animation: none; } }
