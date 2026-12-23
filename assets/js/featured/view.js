@@ -1,7 +1,7 @@
 /* 精選旅程頁與作者頁的 HTML（稿 z-featured-site.html）。每個函式回字串；所有外來文字一律先過 esc。 */
 import { icon } from './icons.js';
-import { strings, LANGS, LANG_NAME, LANG_TAG } from './strings.js';
-import { reportCategories } from './mail.js';
+import { strings, descStrings, copyrightStrings, CONTENT_LANG, LANGS, LANG_NAME, LANG_TAG } from './strings.js';
+import { reportCategories, reportMailto } from './mail.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -34,10 +34,51 @@ export function headerHtml(ui, brand) {
     + '</nav></div></header>';
 }
 
+/* ---- 描述（單趟頁與作者頁共用）：純文字照原文換行，只有 http／https 變連結 ---- */
+const URL_RE = /https?:\/\/[\x21-\x7e]+/g;
+const URL_TRAIL = /[.,;:!?)\]}'"<>`]+$/;
+/** 純文字 → HTML：先逐段跳脫，網址（只收 ASCII、尾端標點不算）才包成連結。 */
+export function linkify(text) {
+  const source = String(text ?? '');
+  let out = ''; let last = 0;
+  for (const m of source.matchAll(URL_RE)) {
+    const raw = m[0].replace(URL_TRAIL, '');
+    let href = null;
+    try { const u = new URL(raw); if (u.protocol === 'https:' || u.protocol === 'http:') href = raw; } catch { /* 不是網址就當文字 */ }
+    if (!href) continue;
+    out += esc(source.slice(last, m.index)) + `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer nofollow">${esc(raw)}</a>`;
+    last = m.index + raw.length;
+  }
+  return out + esc(source.slice(last));
+}
+/* 收合由 page.js 量行數後決定；按鈕的字等它真的要出現才填（沒收合的描述裡不留藏著的字）。 */
+export function descriptionHtml(ui, text, languageCode, cls = '') {
+  const body = String(text ?? '').trim();
+  if (!body) return '';
+  const d = descStrings[ui];
+  return `<div class="fx-desc${cls ? ` ${cls}` : ''}" data-testid="fx-desc" data-more="${esc(d.more)}" data-less="${esc(d.less)}"><div class="fx-desc-box"><p class="fx-desc-t"${langAttr(ui, languageCode)}>${linkify(body)}</p></div>`
+    + '<button type="button" class="fx-desc-more" data-action="desc" aria-expanded="false" hidden></button></div>';
+}
+
+/* ---- 版權宣告：頁尾正上方的小字，不收合、不做成卡片、上方沒有分隔線 ----
+ * 第一句是預設句（單趟頁／作者頁各一種，帶年份與作者名），作者有自訂版權文字就整句換掉；後面固定一句加「回報侵權」（開回報信、預選「侵權」）。 */
+export function copyrightHtml(ui, { kind, author, year, tripHandle, language, pageURL }) {
+  const c = copyrightStrings[ui];
+  const first = author.copyright ? author.copyright : c[kind].replace('{y}', () => String(year)).replace('{a}', () => author.name);
+  const href = reportMailto({ publisher: author.handle, trip: tripHandle ?? null, category: 'infringement', language, pageURL });
+  return `<div class="fx-wrap"><p class="fx-cpr" data-testid="fx-copyright">${esc(first)}${c.sep}${esc(c.rest)}${c.sep}`
+    + `<a class="fx-cpr-lk" data-testid="fx-copyright-report" href="${esc(href)}">${esc(c.link)}</a></p></div>`;
+}
+
 /* ---- 三種狀態 ---- */
+/* 描述骨架：真的文字行（透明）組成色塊，行盒跟真描述一樣，高度才差 0。手機（≤640）8 行、其餘 5 行：後三行在 641 以上用 CSS 藏起來。 */
+const descSkeletonOf = (lines, hiddenFrom) => `<div class="fx-desc fx-desc-skel" aria-hidden="true"><div class="fx-desc-box"><p class="fx-desc-t fx-sk fx-sk-ghost">${Array.from({ length: lines }, (_, i) => `<span class="fx-ln${i >= hiddenFrom ? ' fx-ln-x' : ''}">&nbsp;</span>`).join('')}</p></div></div>`;
+const descSkeleton = descSkeletonOf(8, 5);
+/* 作者頁的描述通常兩三行（定稿的作者描述加網址在 390 寬 4 行、桌機 2–3 行） */
+const authorDescSkeleton = descSkeletonOf(4, 3);
+
 export function loadingHtml(ui, kind) {
   const t = strings[ui];
-  const msg = `<p class="fx-muted fx-loading"><span class="fx-spin" aria-hidden="true"></span>${esc(kind === 'trip' ? t.loadTrip : t.loadAuthor)}</p>`;
   if (kind === 'trip') {
     /* 整頁骨架：跟 tripHeroHtml 同一組元素、同一組 class（封面、標題、作者列、天數、更新日期、CTA＋選單鈕＋QR、分頁列），
      * 文字用真的字串但透明（折行與寬度跟真頁一樣）。旅程沒有更新日期之類的少一塊時，骨架用最常見的那種（有）。 */
@@ -46,14 +87,18 @@ export function loadingHtml(ui, kind) {
       + '<div class="fx-cover fx-sk"></div>'
       + '<h1 aria-hidden="true"><span class="fx-sk fh-bar" style="width:56%"></span></h1>'
       + '<div class="fx-by" aria-hidden="true"><span class="fx-av fx-sk">&nbsp;</span><span class="fx-sk fh-pl">&nbsp;</span></div>'
-      + '<div class="fx-facts" aria-hidden="true"><span><span class="fx-sk fx-ic"></span><span class="fx-sk fh-pl">&nbsp;</span></span></div>'
+      /* 描述：骨架畫「最常見的行數」（--fx-desc-sk 在 featured.css，依寬度）；描述長短由資料決定，沒有描述或行數不同的旅程，真頁會跟它差幾行 */
+      + descSkeleton
       + '<p class="fx-stamp" aria-hidden="true"><span class="fx-sk fh-by">&nbsp;</span></p>'
       + `<div class="fx-acts" aria-hidden="true"><div class="fx-cta">${ghost('btn btn-primary fx-sk', t.cta)}<span class="fx-mw"><span class="fx-more fx-sk"></span></span></div>`
       + `<div class="fx-qr"><span class="fx-qr-box fx-sk"></span><p>${ghost('fx-sk', t.qr)}</p></div></div>`
       + `<div class="fx-seg" aria-hidden="true">${t.tabs.map((label) => `<button type="button" tabindex="-1" disabled class="fx-sk fx-sk-ghost">${esc(label)}</button>`).join('')}</div>`
       + '</div></section><div id="fx-body"><div class="fx-wrap"><div class="fx-sk" style="height:260px;margin-top:28px"></div></div></div>';
   }
-  return `<div class="fx-wrap fx-apg" data-testid="fx-loading" role="status"><div class="fx-cover fx-sk"></div><div class="fx-prof"><div class="fx-av xl fx-sk"></div><div><div class="fx-sk" style="height:36px;width:60%"></div><div class="fx-sk" style="height:20px;width:36%;margin-top:12px"></div>${msg}</div></div></div>`;
+  /* 作者頁骨架：封面、頭像、名稱、代稱、描述用跟真頁同一組元素與 class（名稱與代稱是透明的真字，行高跟真頁一樣）；旅程卡高度由資料決定，不畫 */
+  return `<div class="fx-wrap fx-apg" data-testid="fx-loading" role="status"><span class="fa-sr">${esc(t.loadAuthor)}</span><div class="fx-cover fx-sk"></div>`
+    + `<div class="fx-prof" aria-hidden="true"><span class="fx-av xl fx-sk">&nbsp;</span><div><h1><span class="fx-sk fx-sk-ghost">TripEZGo</span></h1><p class="fx-handle"><span class="fx-sk fx-sk-ghost">@tripezgo</span></p>${authorDescSkeleton}</div></div>`
+    + `<section class="fx-trips" aria-hidden="true"><h2><span class="fx-sk fx-sk-ghost">${esc(t.tripsH)}</span></h2><div class="fx-grid">${Array.from({ length: 4 }, () => '<div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3><span class="fx-sk fx-sk-ghost">TripEZGo</span></h3><p class="fx-pl"><span class="fx-sk fx-sk-ghost">TripEZGo</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk">&nbsp;</span><span class="fx-sk fx-sk-ghost">TripEZGo</span></span></div></div>').join('')}</div></section></div>`;
 }
 
 /** kind：'down'（已下架，author 還在就有入口）、'noLang'（沒有這個語言的版本，同樣有作者入口）、'err'（讀取失敗＋重試）。 */
@@ -82,16 +127,20 @@ export function menuHtml(ui, { open, reportOpen, mailtos }) {
 
 const qrBlock = (ui, qr) => (qr ? `<div class="fx-qr" data-testid="fx-qr"><span class="fx-qr-box" role="img" aria-label="QR Code">${qr}</span><p>${esc(strings[ui].qr)}</p></div>` : '');
 
-/* ---- 旅程頁抬頭 ---- */
-export function tripHeroHtml(ui, { live, trip, createHref, qr, tab, menu }) {
+/* ---- 旅程頁抬頭（方向 A：封面先行，A17／A23） ---- */
+const pillsHtml = (ui, trip, live, countryName) => `<div class="fx-pills" data-testid="fx-pills"><span>${esc(strings[ui].days(trip.dayCount))}</span>`
+  + (live.countryCodes ?? []).map(countryName).filter(Boolean).map((n) => `<span>${esc(n)}</span>`).join('') + '</div>';
+export function tripHeroHtml(ui, { live, trip, createHref, qr, tab, menu, countryName = () => '' }) {
   const t = strings[ui];
   const { author } = live;
   const tabs = t.tabs.map((label, i) => `<button type="button" role="tab" data-action="tab" data-tab="${i}" aria-selected="${i === tab}"${i === tab ? ' class="on"' : ''}>${esc(label)}</button>`).join('');
+  // 範本有自己的描述就用它；沒有就退回作者描述（同一個語言，不跨語言）；兩者都沒有整塊不出現。
+  const description = live.description || author.bio;
   return `<section class="fx-hero"><div class="fx-wrap">`
-    + `<div class="fx-cover">${img(live.coverURL, 'fx-cover-img')}</div>`
+    + `<div class="fx-cover">${img(live.coverURL, 'fx-cover-img')}${pillsHtml(ui, trip, live, countryName)}</div>`
     + `<h1${langAttr(ui, live.languageCode)} data-testid="fx-title">${esc(trip.title)}</h1>`
     + `<a class="fx-by" data-testid="fx-author" href="${authorPath(author.handle)}" aria-label="${esc(t.by + author.name)}">${avatar(author)}<span${langAttr(ui, author.languageCode)}>${esc(author.name)}</span>${icon('chev', 'xs')}</a>`
-    + `<div class="fx-facts"><span>${icon('clock', 's')}${esc(t.days(trip.dayCount))}</span></div>`
+    + descriptionHtml(ui, description, live.languageCode)
     + (trip.updated ? `<p class="fx-stamp">${esc(t.updated(trip.updated))}</p>` : '')
     + `<div class="fx-acts"><div class="fx-cta"><a class="btn btn-primary" data-testid="fx-create" href="${esc(createHref)}">${esc(t.cta)}</a><span class="fx-mw" data-slot="menu">${menu}</span></div>${qrBlock(ui, qr)}</div>`
     + `<div class="fx-seg" role="tablist">${tabs}</div></div></section>`;
@@ -141,7 +190,11 @@ export function mapHtml(ui, trip, live, day) {
 }
 
 /* ---- 作者頁 ---- */
-export function authorPageHtml(ui, { author, trips }, { qr, countryName }) {
+/* 作者封面：沒有封面就沒有封面區（不留空色塊）；依作者指定的焦點裁（沒指定是正中間）。載入失敗時盒子還在、同高，只剩底色。 */
+const authorCoverHtml = (author) => (safeURL(author.coverURL)
+  ? `<div class="fx-cover" data-testid="fx-author-cover"><img class="fx-cover-img" src="${esc(author.coverURL)}" alt="" loading="lazy" decoding="async" style="object-position: ${(author.coverFocus?.x ?? 0.5) * 100}% ${(author.coverFocus?.y ?? 0.5) * 100}%"></div>` : '');
+
+export function authorPageHtml(ui, { author, trips }, { qr, countryName, year, pageURL }) {
   const t = strings[ui];
   const al = langAttr(ui, author.languageCode);
   const links = author.links.map((l) => `<a class="btn btn-ghost" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}${icon('ext', 'xs')}</a>`).join('');
@@ -151,9 +204,10 @@ export function authorPageHtml(ui, { author, trips }, { qr, countryName }) {
       + `<div class="fx-tp-cv">${img(x.coverURL, 'fx-cover-img')}</div><div><h3${langAttr(ui, x.originalLanguage)}>${esc(x.title)}</h3><p class="fx-pl">${esc(place)}</p>`
       + `<span class="fx-tp-by">${avatar(author, 'sm')}<span${al}>${esc(author.name)}</span></span></div></a>`;
   }).join('');
-  return `<div class="fx-apg"><div class="fx-wrap"><div class="fx-cover" data-testid="fx-author-cover">${img(author.coverURL, 'fx-cover-img')}</div>`
-    + `<div class="fx-prof">${avatar(author, 'xl')}<div><h1${al} data-testid="fx-author-name">${esc(author.name)}</h1><p class="fx-handle">@${esc(author.handle)}</p>${author.bio ? `<p class="fx-bio"${al}>${esc(author.bio)}</p>` : ''}</div>${qrBlock(ui, qr)}`
+  return `<div class="fx-apg"><div class="fx-wrap">${authorCoverHtml(author)}`
+    + `<div class="fx-prof">${avatar(author, 'xl')}<div><h1${al} data-testid="fx-author-name">${esc(author.name)}</h1><p class="fx-handle">@${esc(author.handle)}</p>${descriptionHtml(ui, author.bio, author.languageCode, 'fx-bio')}</div>${qrBlock(ui, qr)}`
     + (links ? `<div class="fx-links">${links}</div>` : '') + '</div>'
     + (trips.length ? `<section class="fx-trips"><h2>${esc(t.tripsH)}<span class="fx-n">${trips.length}</span></h2><div class="fx-grid">${cards}</div></section>` : '')
-    + '</div></div>';
+    + '</div></div>'
+    + copyrightHtml(ui, { kind: 'author', author, year, language: CONTENT_LANG[ui], pageURL });
 }

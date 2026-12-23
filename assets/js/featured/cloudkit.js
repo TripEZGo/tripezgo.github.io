@@ -11,7 +11,8 @@ function offline(message) { return Object.assign(new Error(message), { offline: 
 function plainRecord(raw) {
   const fields = {};
   for (const [key, field] of Object.entries(raw.fields ?? {})) fields[key] = unwrap(field.value);
-  return { recordName: raw.recordName, fields };
+  // created.timestamp：FeaturedTrip 第一次核准上線時才建立，版權年份用它（UTC）。
+  return { recordName: raw.recordName, fields, createdAt: typeof raw.created?.timestamp === 'number' ? raw.created.timestamp : null };
 }
 function unwrap(value) {
   if (Array.isArray(value)) return value.map(unwrap);

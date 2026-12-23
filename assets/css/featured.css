@@ -36,7 +36,7 @@
 
 /* ───────── 旅程頁抬頭 ───────── */
 .fx-hero, .fx-apg { padding-top: 36px; }
-.fx-hero h1 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; margin: 24px 0 0; min-height: calc(var(--fx-title-lines, 1) * 1lh); }   /* 標題留最常見的行數：骨架換真頁不跳（桌機 1 行、手機 2 行） */
+.fx-hero h1 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; margin: 20px 0 0; min-height: calc(var(--fx-title-lines, 1) * 1lh); }   /* 標題留最常見的行數：骨架換真頁不跳（桌機 1 行、手機 2 行） */
 @media (max-width: 640px) { .fx-hero { --fx-title-lines: 2; } }
 .fx-by { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 8px; color: var(--fg); text-decoration: none; font-weight: 600; line-height: 1.35; }
 .fx-by .fx-i { color: var(--muted); }
@@ -168,3 +168,37 @@
 .fx-seg > button.fx-sk { cursor: default; }
 .fx-more.fx-sk { border-radius: 50%; }
 .fx-ic { display: inline-block; width: 18px; height: 18px; flex: none; }
+
+/* ───────── 方向 A：封面先行（票 12；稿 rd/featured-viewer-layout.html A17／A20／A23／A24） ───────── */
+/* 封面上的天數、國家籌碼：深色半透明底、白字，沒有陰影與漸層 */
+.fx-pills { position: absolute; inset-inline-start: 16px; bottom: 16px; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100% - 32px); }
+.fx-pills > span { padding: 4px 12px; border-radius: var(--radius-pill); background: rgba(0, 0, 0, .62); color: #fff; font-size: var(--text-sm); font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
+/* 作者列：旅程名下一行，小頭像加名稱，沒有分隔線、不顯示代稱 */
+.fx-hero .fx-by { margin-top: 4px; }
+/* 描述：純文字，超過十行才收合；收合只是框高，沒有刪節號、沒有淡出、不用 line-clamp。「閱讀更多」在框外 */
+.fx-desc { margin-top: 12px; max-width: 40em; font-size: var(--text-base); }
+.fx-desc-box { overflow: visible; }
+.fx-desc.is-cut .fx-desc-box { height: calc(var(--fx-desc-n, 10) * 1.6em); overflow: hidden; }
+.fx-desc-t { margin: 0; line-height: 1.6; color: var(--fg-2); white-space: pre-line; overflow-wrap: anywhere; }
+.fx-desc-t a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.fx-desc-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent-ink); cursor: pointer; }
+.fx-desc-more[hidden] { display: none; }
+/* 骨架的描述行數：定稿 15 趟在 390 寬多為 7–9 行、768 以上 5–6 行；手機畫 8 行、其餘 5 行 */
+.fx-ln { display: block; }
+@media (min-width: 641px) { .fx-ln-x { display: none; } }
+.fx-desc-skel .fx-desc-t { border-radius: var(--radius-md); }
+.fx-prof .fx-desc { margin-top: 12px; }
+.fx-prof .fx-bio { max-width: 36em; }
+/* 版權宣告：小字、不收合、不做成卡片、上方沒有分隔線；對比 Lc >= 60（--muted 在 --page 上） */
+.fx-main .fx-cpr { max-width: 46em; margin: 48px 0 0; font-size: var(--text-sm); line-height: 1.6; color: var(--muted); overflow-wrap: break-word; }
+.fx-cpr-lk { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; word-break: keep-all; overflow-wrap: anywhere; }
+/* 作者頁封面比例：桌機 3:1、手機 2:1 */
+.fx-apg .fx-cover { aspect-ratio: 3 / 1; }
+@media (max-width: 640px) { .fx-apg .fx-cover { aspect-ratio: 2 / 1; } }
+/* 作者名不從字中間斷開：整個詞放不下才換到下一行（不用 nowrap，所以不會被截掉）；頭像、名稱、箭頭可以折成兩行 */
+.fx-by, .fx-tp-by { flex-wrap: wrap; }
+.fx-by > span, .fx-tp-by > span { overflow-wrap: normal; word-break: normal; }
+.fx-by > .fx-av, .fx-tp-by > .fx-av { flex: none; }
+/* 旅程名、作者名：手機 28px（clamp 的下限），行高 1.35（稿頁自己的 40px／1.05 不照抄） */
+.fx-hero h1, .fx-prof h1 { line-height: 1.35; }
+.fx-by:has(.fx-av.fx-sk) { flex-wrap: nowrap; }   /* 骨架的名稱是色塊，不折行 */

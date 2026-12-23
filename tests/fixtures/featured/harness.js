@@ -10,7 +10,7 @@ if (new URLSearchParams(location.search).has('auto')) {
   const { mount } = await import('/assets/js/featured/page.js');
 
   const wrap = (fields) => Object.fromEntries(Object.entries(fields).map(([k, value]) => [k, { value }]));
-  const raw = (name) => (scenario.records[name] ? { recordName: name, fields: wrap(scenario.records[name]) } : { recordName: name, serverErrorCode: 'NOT_FOUND' });
+  const raw = (name) => (scenario.records[name] ? { recordName: name, fields: wrap(scenario.records[name]), ...(scenario.created?.[name] ? { created: { timestamp: scenario.created[name] } } : {}) } : { recordName: name, serverErrorCode: 'NOT_FOUND' });
   const fail = () => {
     if (scenario.failures > 0) { scenario.failures -= 1; throw Object.assign(new Error('offline'), { ckErrorCode: 'SERVICE_UNAVAILABLE' }); }
   };

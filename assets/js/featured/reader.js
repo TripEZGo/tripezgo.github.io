@@ -24,7 +24,7 @@ const SUPPORTED_FORMAT_VERSION = 1;
 const tripKeys = ['publisher', 'handle', 'originalLanguage', 'liveRevisions', 'liveLanguages', 'isTakenDown'];
 const summaryKeys = [...tripKeys, 'cover', 'liveTitles', 'dayCount', 'countryCodes'];
 /* 單趟（旅程頁）：多要封面——CloudKit 只回 desiredKeys 列的欄位，沒列就沒有封面。 */
-const tripPageKeys = [...tripKeys, 'cover'];
+const tripPageKeys = [...tripKeys, 'cover', 'countryCodes'];
 
 class Unreadable extends Error {}
 
@@ -37,7 +37,17 @@ export const recordName = {
 const isString = (v) => typeof v === 'string';
 const stringList = (v) => (Array.isArray(v) && v.every(isString) ? v : null);
 
-function parsePublisher(record) {
+/* 清單依 index 對齊：語言清單與內容清單長度不符就整組當作沒有；語言嚴格相等，沒有就是 null（不退路）。 */
+function pickByLanguage(languages, values, language) {
+  const l = stringList(languages); const v = stringList(values);
+  if (!l || !v || l.length !== v.length) return null;
+  const index = l.indexOf(language);
+  return index < 0 ? null : v[index].trim() || null;
+}
+const unit = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5);
+const utcYear = (ms) => (typeof ms === 'number' ? new Date(ms).getUTCFullYear() : null);
+
+function parsePublisher(record, language = null) {
   const f = record.fields ?? {};
   if (!isString(f.handle) || !isString(f.name) || !isString(f.languageCode)) throw new Unreadable('publisher');
   let links = [];
@@ -54,11 +64,15 @@ function parsePublisher(record) {
       });
     }
   } catch { links = []; }
+  // 作者描述：新欄位 bioLanguages／bios 依語言挑；新欄位完全沒有（舊資料）才沿用單一 bio。
+  const hasBios = f.bioLanguages !== undefined || f.bios !== undefined;
   return {
     id: record.recordName,
     handle: f.handle,
     name: f.name,
-    bio: isString(f.bio) ? f.bio : '',
+    bio: hasBios ? (language ? pickByLanguage(f.bioLanguages, f.bios, language) ?? '' : '') : (isString(f.bio) ? f.bio : ''),
+    copyright: language ? pickByLanguage(f.copyrightLanguages, f.copyrights, language) ?? '' : '',
+    coverFocus: { x: unit(f.coverFocusX), y: unit(f.coverFocusY) },
     links,
     email: isString(f.email) ? f.email : null,
     languageCode: f.languageCode,
@@ -91,6 +105,8 @@ function parseTrip(record) {
     liveTitles: titles && titles.length === languages.length ? titles : null,
     dayCount: typeof f.dayCount === 'number' ? f.dayCount : null,
     countryCodes: stringList(f.countryCodes) ?? [],
+    createdYear: utcYear(record.createdAt),
+    createdAt: typeof record.createdAt === 'number' ? record.createdAt : null,
   };
 }
 
@@ -146,15 +162,17 @@ export function createFeaturedReader({ source }) {
 
     const publisherRecord = await fetchRecord(trip.publisherRecordName, null);
     if (!publisherRecord) return { state: 'takenDown', author: null };
-    const author = parsePublisher(publisherRecord);
+    const author = parsePublisher(publisherRecord, language);
 
     const revisionName = trip.liveRevisionNames[index];
-    const revisionRecord = await fetchRecord(revisionName, ['languageCode', 'body', 'attachmentIDs']);
+    const revisionRecord = await fetchRecord(revisionName, ['languageCode', 'body', 'attachmentIDs', 'description']);
     if (!revisionRecord) throw new Unreadable('revision');
     const { content, images, attachments } = await decodeBody(revisionRecord, revisionName);
     return {
       state: 'live', publisherHandle, tripHandle, languageCode: trip.liveLanguages[index],
-      content, images, author, attachments, coverURL: trip.coverURL,
+      content, images, author, attachments, coverURL: trip.coverURL, countryCodes: trip.countryCodes,
+      description: isString(revisionRecord.fields?.description) ? revisionRecord.fields.description.trim() : '',
+      copyrightYear: trip.createdYear,
     };
   }
 
@@ -162,13 +180,17 @@ export function createFeaturedReader({ source }) {
   async function loadPublisherPage(handle, language) {
     const record = await fetchRecord(recordName.publisher(handle), null);
     if (!record) return { state: 'notFound' };
-    const author = parsePublisher(record);
+    const author = parsePublisher(record, language);
     const records = await source.queryByReference('FeaturedTrip', 'publisher', recordName.publisher(handle), summaryKeys);
     // 一筆壞掉的不拖垮整頁。isTakenDown 在這裡濾（只有 publisher／handle 是 queryable）。
     // 標題、天數對不起來或沒有上線版本的，跟壞 record 一樣略過。
-    const trips = records
+    const live = records
       .flatMap((r) => { try { return [parseTrip(r)]; } catch { return []; } })
-      .filter((t) => !t.isTakenDown)
+      .filter((t) => !t.isTakenDown);
+    // 版權年份：這位作者所有沒下架的 FeaturedTrip（不分語言）中最早建立的那一年（UTC）。
+    const earliest = live.map((t) => t.createdAt).filter((v) => v !== null);
+    const copyrightYear = earliest.length ? utcYear(Math.min(...earliest)) : null;
+    const trips = live
       .sort((a, b) => (a.handle < b.handle ? -1 : a.handle > b.handle ? 1 : 0))
       .flatMap((t) => {
         const index = t.liveLanguages.indexOf(language);
@@ -179,7 +201,7 @@ export function createFeaturedReader({ source }) {
           coverURL: t.coverURL,
         }];
       });
-    return { state: 'page', author, trips };
+    return { state: 'page', author, trips, copyrightYear };
   }
 
   return {

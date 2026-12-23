@@ -72,11 +72,11 @@ function mailto(to, subject, body) {
   return `mailto:${to}?${query.join('&')}`;
 }
 
-/* publisher／trip 是代稱；name 預設就是 `@<發佈者>/<旅程>`（主旨帶代稱與分類）。 */
+/* publisher／trip 是代稱；name 預設就是 `@<發佈者>/<旅程>`（主旨帶代稱與分類）。作者頁沒有 trip，name 只有 `@<發佈者>`。 */
 export function reportMailto({ publisher, trip, category, language, pageURL }) {
   if (!reportCategories.includes(category)) throw new Error(`unknown report category: ${category}`);
   const s = strings[mailLanguage(language)];
-  const name = `@${publisher}/${trip}`;
+  const name = trip ? `@${publisher}/${trip}` : `@${publisher}`;
   const body = [
     '',
     s.keep,

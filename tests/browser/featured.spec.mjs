@@ -2,7 +2,7 @@
  * 資產下載與封面圖用 page.route 假的 icloud-content 網域；不打任何外部服務。
  * 截圖寫到 FEATURED_SHOTS_DIR（預設 test-results/featured-shots）。 */
 import { test, expect as baseExpect } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { tezgo } from '../helpers/zip-builder.mjs';
 import { throttle, observeShifts, readShifts, report } from '../helpers/layout-shift.mjs';
 import { reportMailto, reportCategories } from '../../assets/js/featured/mail.js';
@@ -14,6 +14,9 @@ const ASSET = (name) => `https://cvws.icloud-content.com/B/test/${name}`;
 /* 封面與頭像的假圖：一張有漸層的 SVG（<img> 看得出有沒有載入、截圖也有東西可看） */
 const PICTURE = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 8" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0b99a"/><stop offset="1" stop-color="#7ab6b0"/></linearGradient></defs><rect width="21" height="8" fill="url(#g)"/></svg>');
 
+/* 骨架量測用的描述：行數等於骨架畫的行數（390 寬 8 行、641 以上 5 行，見 featured.css 的 --fx-desc-sk），每行很短不折行。真描述的行數由資料決定，差幾行見下面的 B2。 */
+const skeletonDescription = (width) => Array.from({ length: width <= 640 ? 8 : 5 }, (_, i) => `第 ${i + 1} 行。`).join('\n');
+const DESCRIPTIONS = JSON.parse(readFileSync(new URL('../fixtures/featured/descriptions.json', import.meta.url), 'utf8'));
 const CORS = { 'access-control-allow-origin': '*' };   // 真的資產網域回的就是這個
 const ref = (recordName) => ({ recordName });
 const asset = (name) => ({ downloadURL: ASSET(name) });
@@ -43,7 +46,7 @@ function records() {
     'publisher-wide': { handle: 'wide', name: '旅人小凪', languageCode: 'zh-Hant', bio: '住台南的上班族。', links: '[]', cover: asset('author-cover.png') },
     'trip-wide-long-title': { publisher: ref('publisher-wide'), handle: 'long-title', originalLanguage: 'zh-Hant', liveRevisions: [ref('rev-long')], liveLanguages: ['zh-Hant'], liveTitles: ['北海道 6 日｜札幌・定山溪・小樽・富良野美瑛・旭川・函館・洞爺湖・登別溫泉（冬季限定雪祭與滑雪行程）'], dayCount: 6, countryCodes: ['JP'], isTakenDown: 0, cover: asset('cover.png') },
     'rev-long': { languageCode: 'zh-Hant', body: asset('body-long'), attachmentIDs: [] },
-    'rev-zh': { languageCode: 'zh-Hant', body: asset('body-zh'), attachmentIDs: [] },
+    'rev-zh': { languageCode: 'zh-Hant', body: asset('body-zh'), attachmentIDs: [], description: '' },
     'rev-en': { languageCode: 'en', body: asset('body-en'), attachmentIDs: [] },
   };
 }
@@ -408,17 +411,18 @@ test('footer 四種語言各畫一次（韓文有自己的）', async ({ page })
   }
 });
 
-/* 票 10 追加 B：讀取中的整頁骨架跟真頁同尺寸。逐塊比（封面、標題、作者列、天數、更新日期、CTA＋QR、分頁列）的上緣與高度，差 0；
+/* 票 10 追加 B：讀取中的整頁骨架跟真頁同尺寸。逐塊比（封面、標題、作者列、描述、更新日期、CTA＋QR、分頁列）的上緣與高度，差 0；
  * 分頁底下的內容（總覽卡、清單）高度由資料決定，骨架只佔一塊，不在比對裡。 */
-const HERO_BLOCKS = ['.fx-cover', '.fx-hero h1', '.fx-by', '.fx-facts', '.fx-stamp', '.fx-acts', '.fx-qr', '.fx-cta', '.fx-seg'];
+const HERO_BLOCKS = ['.fx-cover', '.fx-hero h1', '.fx-by', '.fx-desc', '.fx-stamp', '.fx-acts', '.fx-qr', '.fx-cta', '.fx-seg'];
 const heroGeometry = (page) => page.evaluate((selectors) => Object.fromEntries(selectors.map((s) => {
   const el = document.querySelector(s); if (!el) return [s, null];
   const r = el.getBoundingClientRect(); return [s, { top: Math.round((r.top + scrollY) * 100) / 100, height: Math.round(r.height * 100) / 100 }];
 })), HERO_BLOCKS);
 for (const width of [390, 768, 1280]) {
-  test(`B 單趟頁讀取中的骨架（寬 ${width}）：封面、標題、作者列、天數、更新日期、CTA＋QR、分頁列的位置與高度跟真頁一樣（差 0）`, async ({ page }) => {
+  test(`B 單趟頁讀取中的骨架（寬 ${width}）：封面、標題、作者列、描述、更新日期、CTA＋QR、分頁列的位置與高度跟真頁一樣（差 0）`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await setup(page, { scenario: { gate: true, qr: true } });
+    await page.addInitScript((text) => { window.__featured.records['rev-zh'].description = text; }, skeletonDescription(width));
     await page.goto('/@nagi/kyoto-3d');
     await expect(page.getByTestId('fx-loading')).toBeVisible();
     const skeleton = await heroGeometry(page);
@@ -427,6 +431,44 @@ for (const width of [390, 768, 1280]) {
     const real = await heroGeometry(page);
     for (const selector of HERO_BLOCKS) { expect(skeleton[selector], `骨架缺 ${selector}`).not.toBeNull(); expect(real[selector], `真頁缺 ${selector}`).not.toBeNull(); }
     expect(skeleton).toEqual(real);
+  });
+}
+
+/* B2：真描述（九州 8 日）的行數由資料決定，骨架畫固定行數：把差距量出來（印成 B2| 開頭的行）。 */
+for (const width of [390, 768, 1280]) {
+  test(`B2 骨架與真描述（九州 8 日，寬 ${width}）：量出差幾行`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await setup(page, { scenario: { gate: true, qr: true } });
+    await page.route('https://cvws.icloud-content.com/B/test/body-zh', (route) => route.fulfill({ body: Buffer.from(bodyFor('京都三日')), headers: CORS }));
+    await page.addInitScript((text) => { const r = window.__featured.records['rev-zh']; r.description = text; }, DESCRIPTIONS.trips['jp-kyushu-loop-8d']['zh-Hant']);
+    await page.goto('/@nagi/kyoto-3d');
+    await expect(page.getByTestId('fx-loading')).toBeVisible();
+    const skeleton = await heroGeometry(page);
+    await page.evaluate(() => window.__releaseData());
+    await expect(page.getByTestId('fx-title')).toHaveText('京都三日');
+    const real = await heroGeometry(page);
+    const line = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.fx-desc-t')).lineHeight));
+    const diff = Math.round((skeleton['.fx-seg'].top - real['.fx-seg'].top) * 100) / 100;
+    console.log(`B2|${width}|skeleton seg top ${skeleton['.fx-seg'].top}|real ${real['.fx-seg'].top}|diff ${diff}|line ${line}`);
+    expect(Math.abs(diff)).toBeLessThanOrEqual(3 * line + 0.1);   // 描述行數由資料決定：差距最多三行（真描述 5–9 行、骨架 8／5 行）
+  });
+}
+
+/* B3：作者頁讀取中的骨架（封面、頭像、名稱、代稱）跟真頁同位置同高度（差 0）；描述與旅程卡的高度由資料決定，只量出來不比。 */
+const AUTHOR_BLOCKS = ['.fx-cover', '.fx-av.xl', '.fx-prof h1', '.fx-handle', '.fx-desc'];
+for (const width of [390, 768, 1280]) {
+  test(`B3 作者頁骨架（寬 ${width}）：封面、頭像、名稱、代稱的位置與高度跟真頁一樣（差 0）`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await setup(page, { scenario: { gate: true, qr: true } });
+    await page.goto('/@nagi');
+    await expect(page.getByTestId('fx-loading')).toBeVisible();
+    const geometry = () => page.evaluate((selectors) => Object.fromEntries(selectors.map((s) => { const el = document.querySelector(s); if (!el) return [s, null]; const r = el.getBoundingClientRect(); return [s, { top: Math.round((r.top + scrollY) * 100) / 100, height: Math.round(r.height * 100) / 100 }]; })), AUTHOR_BLOCKS);
+    const skeleton = await geometry();
+    await page.evaluate(() => window.__releaseData());
+    await expect(page.getByTestId('fx-author-name')).toHaveText('旅人小凪');
+    const real = await geometry();
+    for (const s of AUTHOR_BLOCKS.slice(0, 4)) { expect(skeleton[s], `骨架缺 ${s}`).not.toBeNull(); expect(skeleton[s], s).toEqual(real[s]); }
+    console.log(`B3|${width}|desc skeleton ${skeleton['.fx-desc'].height}|real ${real['.fx-desc'].height}`);
   });
 }
 
