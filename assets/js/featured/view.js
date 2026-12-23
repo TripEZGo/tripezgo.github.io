@@ -22,7 +22,7 @@ export const tripPath = (publisher, trip) => `${authorPath(publisher)}/${encodeU
 const safeURL = (url) => (typeof url === 'string' && /^https:\/\//.test(url) ? url : null);
 const img = (url, cls) => (safeURL(url) ? `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy" decoding="async">` : '');
 const initial = (name) => [...String(name || '?')][0].toUpperCase();
-const avatar = (author, size = '') => `<span class="fx-av ${size}" aria-hidden="true">${safeURL(author.avatarURL) ? img(author.avatarURL, 'fx-av-img') : esc(initial(author.name))}</span>`;
+export const avatar = (author, size = '') => `<span class="fx-av ${size}" aria-hidden="true">${safeURL(author.avatarURL) ? img(author.avatarURL, 'fx-av-img') : esc(initial(author.name))}</span>`;
 
 /* ---- 頁首：站上共用的 .site-header ＋ 語言下拉（稿上是單一下拉） ---- */
 export function headerHtml(ui, brand) {
@@ -124,7 +124,7 @@ export function mapHtml(ui, trip, live, day) {
   const seg = trip.days.map((d) => `<button type="button" data-action="day" data-day="${d.number}"${d.number === current?.number ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}>${esc(t.day(d.number))}</button>`).join('');
   const list = (current?.pins ?? []).map((p) => `<li><span class="fx-no">${p.number}</span><div><time>${esc(p.time)}</time><b${a}>${esc(p.title)}</b></div></li>`).join('');
   return `<div class="fx-wrap" data-testid="fx-map-tab"><div class="fx-dseg" role="group">${seg}</div>`
-    + `<div class="fx-map" id="fx-map" role="img" aria-label="${esc(t.mapLabel)}" hidden></div><ul class="fx-list">${list}</ul></div>`;
+    + `<div class="fx-map" id="fx-map" role="img" aria-label="${esc(t.mapLabel)}"${current?.pins?.length ? ' aria-busy="true"' : ' hidden'}></div><ul class="fx-list">${list}</ul></div>`;
 }
 
 /* ---- 作者頁 ---- */

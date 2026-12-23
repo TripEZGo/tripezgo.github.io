@@ -98,12 +98,51 @@ test('W1 地圖分頁：MapKit 畫出編號圖釘；切到沒有座標的那天�
   await expect(page.locator('#fx-map')).toBeHidden();
 });
 
-test('W1 地圖分頁：MapKit 載不到時地圖不出現、清單照常', async ({ page }) => {
+test('W1 地圖分頁：MapKit 載不到時清單照常，地圖那塊底色留著（高度不變，清單不被推動；2026-12-23 起不再收起來）', async ({ page }) => {
   await setup(page, { scenario: { mapkit: false } });
   await page.goto('/@nagi/kyoto-3d');
   await page.getByRole('tab', { name: '地圖' }).click();
   await expect(page.locator('.fx-list li')).toHaveCount(2);
+  await expect(page.locator('#fx-map')).toBeVisible();
+  await expect(page.locator('#fx-map')).not.toHaveAttribute('aria-busy', 'true');
+});
+
+/* 單趟頁跳動的來源之一：地圖容器原本是 hidden，MapKit 載好才出現（把下面的清單往下推）；載不到就永遠不出現（清單比成功時高度少一截）。
+ * 現在有圖釘的那一天，容器一開始就以最終高度（寬 × 7/16，手機寬 × 1.1）佔位：載入前、成功、失敗，三個高度與清單的位置完全一樣。 */
+for (const [label, viewport, ratio] of [['桌機', { width: 1280, height: 900 }, 7 / 16], ['手機', { width: 390, height: 844 }, 1.1]]) {
+  for (const [name, mapkit] of [['成功', 'gate'], ['失敗', 'gate-fail']]) {
+    test(`W1 地圖骨架（${label}）：MapKit 載入前、載入${name}之後，地圖高度與清單位置相同（誤差 0）`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await setup(page, { scenario: { mapkit } });
+      await page.goto('/@nagi/kyoto-3d');
+      await page.getByRole('tab', { name: '地圖' }).click();
+      const measure = () => page.evaluate(() => {
+        const map = document.getElementById('fx-map').getBoundingClientRect();
+        return { width: map.width, height: map.height, top: map.top + scrollY, listTop: document.querySelector('.fx-list').getBoundingClientRect().top + scrollY, doc: document.documentElement.scrollHeight };
+      });
+      await expect(page.locator('#fx-map')).toHaveAttribute('aria-busy', 'true');
+      await expect(page.locator('#fx-map')).toBeVisible();
+      const before = await measure();
+      expect(Math.abs(before.height - before.width * ratio)).toBeLessThan(0.5);   // 就是最終高度，不是暫時的
+      await page.evaluate(() => window.__releaseMap());
+      await expect(page.locator('#fx-map')).not.toHaveAttribute('aria-busy', 'true');
+      if (mapkit === 'gate') await expect.poll(() => page.evaluate(() => window.__mapCalls.some((c) => c.type === 'items'))).toBe(true);
+      expect(await measure()).toEqual(before);
+      await expect(page.locator('.fx-list li')).toHaveCount(2);
+    });
+  }
+}
+
+test('W1 地圖骨架：沒有圖釘的那一天沒有地圖容器（最終高度就是 0，不留空框）；有圖釘的天切回來又先佔位', async ({ page }) => {
+  await setup(page, { scenario: { mapkit: 'gate' } });
+  await page.goto('/@nagi/kyoto-3d');
+  await page.getByRole('tab', { name: '地圖' }).click();
+  await expect(page.locator('#fx-map')).toHaveAttribute('aria-busy', 'true');
+  await page.getByRole('button', { name: '第 2 天' }).click();
   await expect(page.locator('#fx-map')).toBeHidden();
+  await page.getByRole('button', { name: '第 1 天' }).click();
+  await expect(page.locator('#fx-map')).toBeVisible();
+  await expect(page.locator('#fx-map')).toHaveAttribute('aria-busy', 'true');
 });
 
 test.describe('語言挑選（W1）', () => {
