@@ -7,7 +7,7 @@ import { featuredConfig } from './config.js';
 import { createCloudKitSource } from './cloudkit.js';
 import { createFeaturedReader } from './reader.js';
 import { reportMailto, reportCategories } from './mail.js';
-import { strings, uiLanguage, LANGS, LANG_TAG } from './strings.js';
+import { strings, uiLanguage, LANGS, LANG_TAG, CONTENT_LANG } from './strings.js';
 import { buildTrip } from './content.js';
 import { createMapKitLoader, createMapController } from './map.js';
 import { qrSvg as defaultQrSvg } from './qr.js';
@@ -135,7 +135,7 @@ export async function mount(options = {}) {
       try {
         const CloudKit = options.CloudKit ?? (config.apiToken ? await loadCloudKit(config.cloudKitScript) : undefined);
         const reader = createFeaturedReader({ source: createCloudKitSource({ CloudKit, config, fetchImpl: options.fetchImpl }) });
-        result = route.trip ? await reader.featuredTrip(route.publisher, route.trip, preferred()) : await reader.publisherPage(route.publisher, preferred());
+        result = route.trip ? await reader.featuredTrip(route.publisher, route.trip, preferred()) : await reader.publisherPage(route.publisher, CONTENT_LANG[state.ui]);
       } catch { result = { state: 'failed' }; }
     }
     if (mine !== serial) return;

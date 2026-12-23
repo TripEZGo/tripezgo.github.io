@@ -117,7 +117,7 @@ test('讀取失敗：網路類錯誤是 failed（給重試），不是已下架'
   const d = base(); delete d.downloads.zh;                                // 下載失敗但不是網路類 → 讀不懂
   assert.equal((await fixture(d).reader.featuredTrip('tripezgo', 'kyoto-3d', ['zh-Hant'])).state, 'takenDown');
   const { reader } = fixture({ ...base(), failures: { query: offline } });
-  assert.equal((await reader.publisherPage('tripezgo', [])).state, 'failed');
+  assert.equal((await reader.publisherPage('tripezgo', 'zh-Hant')).state, 'failed');
 });
 
 test('作者頁：略過下架、壞的、liveTitles 長度不符的；標題依語言、依代稱排序', async () => {
@@ -131,13 +131,26 @@ test('作者頁：略過下架、壞的、liveTitles 長度不符的；標題依
   d.records['trip-tripezgo-empty'] = tripFields({ handle: 'empty', liveRevisions: [], liveLanguages: [], liveTitles: [] });
   const names = ['trip-tripezgo-kyoto-3d', 'trip-tripezgo-a-first', 'trip-tripezgo-osaka-2d', 'trip-tripezgo-broken', 'trip-tripezgo-badtitles', 'trip-tripezgo-notitles', 'trip-tripezgo-nodays', 'trip-tripezgo-empty'];
   const { reader } = fixture({ ...d, queries: { 'publisher-tripezgo': names } });
-  const page = await reader.publisherPage('tripezgo', ['en']);
+  const zh = await reader.publisherPage('tripezgo', 'zh-Hant');
+  assert.equal(zh.state, 'page');
+  assert.equal(zh.author.handle, 'tripezgo');
+  assert.deepEqual(zh.trips.map((t) => [t.tripHandle, t.title]), [['a-first', '甲'], ['kyoto-3d', '京都三日']]);
+  assert.deepEqual(zh.trips[1].countryCodes, ['JP']);
+  assert.equal(zh.trips[1].dayCount, 3);
+  assert.equal((await reader.publisherPage('ghost', 'zh-Hant')).state, 'notFound');
+});
+
+test('作者頁只列有這個語言版本的旅程：不退到英文、原文，台灣與香港繁中互不代替（2026-12-23）', async () => {
+  const d = base();
+  d.records['trip-tripezgo-a-first'] = tripFields({ handle: 'a-first', liveTitles: ['甲'], liveRevisions: [ref('rev-zh')], liveLanguages: ['zh-Hant'] });
+  d.records['trip-tripezgo-hk'] = tripFields({ handle: 'hk', liveTitles: ['港'], liveRevisions: [ref('rev-hk')], liveLanguages: ['zh-Hant-HK'] });
+  const { reader } = fixture({ ...d, queries: { 'publisher-tripezgo': ['trip-tripezgo-kyoto-3d', 'trip-tripezgo-a-first', 'trip-tripezgo-hk'] } });
+  const list = async (code) => (await reader.publisherPage('tripezgo', code)).trips.map((t) => [t.tripHandle, t.title]);
+  assert.deepEqual(await list('en'), [['kyoto-3d', 'Kyoto in 3 Days']]);
+  assert.deepEqual(await list('zh-Hant-HK'), [['hk', '港']]);
+  assert.deepEqual(await list('ja'), []);
+  const page = await reader.publisherPage('tripezgo', 'ja');
   assert.equal(page.state, 'page');
-  assert.equal(page.author.handle, 'tripezgo');
-  assert.deepEqual(page.trips.map((t) => [t.tripHandle, t.title]), [['a-first', '甲'], ['kyoto-3d', 'Kyoto in 3 Days']]);
-  assert.deepEqual(page.trips[1].countryCodes, ['JP']);
-  assert.equal(page.trips[1].dayCount, 3);
-  assert.equal((await reader.publisherPage('ghost', [])).state, 'notFound');
 });
 
 test('附件：以 recordName（att-<版本>-<id 小寫>）直接 fetch 那一份', async () => {

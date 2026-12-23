@@ -277,11 +277,12 @@ test('W3 作者頁：作者資料、只收 http(s) 連結、未下架的旅程�
   await expect(page.locator('.fx-links a')).toHaveCount(1);
   await expect(page.locator('.fx-links a')).toHaveAttribute('href', 'https://www.instagram.com/nagi');
   const cards = page.getByTestId('fx-trip-card');
-  await expect(cards).toHaveCount(2);
+  // 只依語系篩選（2026-12-23）：繁中頁只列有 zh-Hant 版本的旅程，只有日文版的奈良不出現
+  await expect(cards).toHaveCount(1);
   await expect(cards.first()).toContainText('京都三日');
   await expect(cards.first()).toContainText('3 天，日本');
   await expect(cards.first()).toHaveAttribute('href', '/@nagi/kyoto-3d');
-  await expect(cards.last()).toContainText('奈良日帰り');
+  await expect(page.getByText('奈良日帰り')).toHaveCount(0);
   await expect(page.getByText('大阪兩日')).toHaveCount(0);
 });
 

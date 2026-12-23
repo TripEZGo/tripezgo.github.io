@@ -3,6 +3,8 @@
  * 標 NEW 的是稿上沒有韓文、這裡補的字（韓文的路程方式與時長），要請人確認。 */
 export const LANGS = ['zh', 'zh-hk', 'zh-cn', 'en', 'ja', 'ko'];
 export const LANG_TAG = { zh: 'zh-Hant-TW', 'zh-hk': 'zh-Hant-HK', 'zh-cn': 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko' };
+/* 介面語言 → 精選旅程版本的語言代碼（CloudKit liveLanguages 的值）。2026-12-23 起只依語系篩選：嚴格相等、不退路，台灣與香港繁中互不代替。 */
+export const CONTENT_LANG = { zh: 'zh-Hant', 'zh-hk': 'zh-Hant-HK', 'zh-cn': 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko' };
 export const LANG_NAME = { zh: '繁體中文（台灣）', 'zh-hk': '繁體中文（香港）', 'zh-cn': '简体中文', en: 'English', ja: '日本語', ko: '한국어' };
 
 /* 瀏覽器語言 → 介面語言。zh-Hans／zh-CN／zh-SG 走簡體；zh-HK／zh-MO（含 zh-Hant-HK）走香港繁中；其餘 zh 走台灣繁中；其他語言用英文。 */

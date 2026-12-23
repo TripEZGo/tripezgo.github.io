@@ -155,7 +155,8 @@ export function createFeaturedReader({ source }) {
     };
   }
 
-  async function loadPublisherPage(handle, preferred) {
+  // language：看的人的語言代碼（CONTENT_LANG 的值）。只列 liveLanguages 裡有這個代碼的旅程，標題用那個版本的。
+  async function loadPublisherPage(handle, language) {
     const record = await fetchRecord(recordName.publisher(handle), null);
     if (!record) return { state: 'notFound' };
     const author = parsePublisher(record);
@@ -167,8 +168,8 @@ export function createFeaturedReader({ source }) {
       .filter((t) => !t.isTakenDown)
       .sort((a, b) => (a.handle < b.handle ? -1 : a.handle > b.handle ? 1 : 0))
       .flatMap((t) => {
-        const index = languageIndex(t.liveLanguages, t.originalLanguage, preferred);
-        if (t.liveTitles === null || t.dayCount === null || index === null) return [];
+        const index = t.liveLanguages.indexOf(language);
+        if (t.liveTitles === null || t.dayCount === null || index < 0) return [];
         return [{
           publisherHandle: handle, tripHandle: t.handle, title: t.liveTitles[index], dayCount: t.dayCount,
           countryCodes: t.countryCodes, originalLanguage: t.originalLanguage, liveLanguages: t.liveLanguages,
@@ -186,8 +187,8 @@ export function createFeaturedReader({ source }) {
         return { state: 'takenDown', author: null };
       }
     },
-    async publisherPage(handle, preferredLanguages = []) {
-      try { return await loadPublisherPage(handle, preferredLanguages); }
+    async publisherPage(handle, language) {
+      try { return await loadPublisherPage(handle, language); }
       catch (error) {
         if (error?.offline === true) return { state: 'failed' };
         return { state: 'notFound' };
