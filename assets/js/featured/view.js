@@ -39,7 +39,19 @@ export function loadingHtml(ui, kind) {
   const t = strings[ui];
   const msg = `<p class="fx-muted fx-loading"><span class="fx-spin" aria-hidden="true"></span>${esc(kind === 'trip' ? t.loadTrip : t.loadAuthor)}</p>`;
   if (kind === 'trip') {
-    return `<div class="fx-wrap fx-hero" data-testid="fx-loading" role="status"><div class="fx-cover fx-sk"></div><div class="fx-sk" style="height:36px;width:56%;margin-top:24px"></div><div class="fx-sk" style="height:20px;width:40%;margin-top:12px"></div>${msg}<div class="fx-sk" style="height:260px;margin-top:28px"></div></div>`;
+    /* 整頁骨架：跟 tripHeroHtml 同一組元素、同一組 class（封面、標題、作者列、天數、更新日期、CTA＋選單鈕＋QR、分頁列），
+     * 文字用真的字串但透明（折行與寬度跟真頁一樣）。旅程沒有更新日期之類的少一塊時，骨架用最常見的那種（有）。 */
+    const ghost = (cls, text) => `<span class="${cls} fx-sk-ghost">${esc(text)}</span>`;
+    return `<section class="fx-hero" data-testid="fx-loading" role="status"><div class="fx-wrap"><span class="fa-sr">${esc(t.loadTrip)}</span>`
+      + '<div class="fx-cover fx-sk"></div>'
+      + '<h1 aria-hidden="true"><span class="fx-sk fh-bar" style="width:56%"></span></h1>'
+      + '<div class="fx-by" aria-hidden="true"><span class="fx-av fx-sk">&nbsp;</span><span class="fx-sk fh-pl">&nbsp;</span></div>'
+      + '<div class="fx-facts" aria-hidden="true"><span><span class="fx-sk fx-ic"></span><span class="fx-sk fh-pl">&nbsp;</span></span></div>'
+      + '<p class="fx-stamp" aria-hidden="true"><span class="fx-sk fh-by">&nbsp;</span></p>'
+      + `<div class="fx-acts" aria-hidden="true"><div class="fx-cta">${ghost('btn btn-primary fx-sk', t.cta)}<span class="fx-mw"><span class="fx-more fx-sk"></span></span></div>`
+      + `<div class="fx-qr"><span class="fx-qr-box fx-sk"></span><p>${ghost('fx-sk', t.qr)}</p></div></div>`
+      + `<div class="fx-seg" aria-hidden="true">${t.tabs.map((label) => `<button type="button" tabindex="-1" disabled class="fx-sk fx-sk-ghost">${esc(label)}</button>`).join('')}</div>`
+      + '</div></section><div id="fx-body"><div class="fx-wrap"><div class="fx-sk" style="height:260px;margin-top:28px"></div></div></div>';
   }
   return `<div class="fx-wrap fx-apg" data-testid="fx-loading" role="status"><div class="fx-cover fx-sk"></div><div class="fx-prof"><div class="fx-av xl fx-sk"></div><div><div class="fx-sk" style="height:36px;width:60%"></div><div class="fx-sk" style="height:20px;width:36%;margin-top:12px"></div>${msg}</div></div></div>`;
 }
@@ -95,7 +107,8 @@ export function overviewHtml(ui, trip, live) {
       if (p.style === 'image') {
         const url = live.imageURLs?.[p.image];
         if (typeof url !== 'string' || !url.startsWith('blob:')) return '';   // 本文裡沒有那張圖：不畫，也不留空框
-        const size = p.width && p.height ? ` width="${p.width}" height="${p.height}"` : '';
+        // 有寬高就用真的比例佔位；沒有就交給 CSS 的 4:3。圖還沒載入，框就已經是最終大小。
+        const size = p.width && p.height ? ` width="${p.width}" height="${p.height}" style="aspect-ratio: ${p.width} / ${p.height}"` : '';
         return `<img class="fx-note-img" src="${esc(url)}" alt=""${size} loading="lazy" decoding="async">`;
       }
       return p.style === 'heading' || p.style === 'subheading' ? `<h3${a}>${esc(p.text)}</h3>` : `<p${a}>${esc(p.text)}</p>`;

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildTrip, clock, dateLabel } from '../../assets/js/featured/content.js';
 import { strings, LANGS, uiLanguage, pickLanguage, queryLanguage, withLanguageInURL } from '../../assets/js/featured/strings.js';
-import { esc, tripPath, authorPath } from '../../assets/js/featured/view.js';
+import { esc, tripPath, authorPath, overviewHtml } from '../../assets/js/featured/view.js';
 import { featuredCsp, featuredCspDirectives } from '../../tools/featured-csp.mjs';
 import { reportCategories } from '../../assets/js/featured/mail.js';
 
@@ -157,4 +157,13 @@ test('精選卡連到單趟頁：帶目前介面語言的 ?lang=', async () => {
   assert.equal(tripHref(e), '/@tripezgo/jp-nagoya-1d/');
   assert.equal(mergeQuery('?lang=ja&mode=embed', { country: 'JP', q: '' }), '?country=JP&lang=ja&mode=embed');
   assert.equal(mergeQuery('?lang=ja&country=JP&q=x', { country: '', q: '' }), '?lang=ja');
+});
+
+test('總覽本文圖：有寬高就把真的比例寫成 aspect-ratio；沒有寬高不寫（交給 CSS 的 4:3）', () => {
+  const trip = buildTrip(content);
+  const html = overviewHtml('zh', { overview: { title: 't', paragraphs: [
+    { style: 'image', image: 'a', width: 2000, height: 1500 }, { style: 'image', image: 'b', width: null, height: null }] }, unscheduled: [] }, { languageCode: 'zh-Hant', coverURL: null, imageURLs: { a: 'blob:a', b: 'blob:b' } });
+  assert.match(html, /<img class="fx-note-img" src="blob:a"[^>]*style="aspect-ratio: 2000 \/ 1500"/);
+  assert.doesNotMatch(html.match(/<img class="fx-note-img" src="blob:b"[^>]*>/)[0], /aspect-ratio/);
+  assert.ok(trip);
 });
