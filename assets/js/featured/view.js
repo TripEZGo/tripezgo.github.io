@@ -22,7 +22,7 @@ export const tripPath = (publisher, trip) => `${authorPath(publisher)}/${encodeU
 const safeURL = (url) => (typeof url === 'string' && /^https:\/\//.test(url) ? url : null);
 const img = (url, cls) => (safeURL(url) ? `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy" decoding="async">` : '');
 const initial = (name) => [...String(name || '?')][0].toUpperCase();
-const avatar = (author, size = '') => `<span class="fx-av ${size}" aria-hidden="true">${safeURL(author.avatarURL) ? img(author.avatarURL, 'fx-av-img') : esc(initial(author.name))}</span>`;
+export const avatar = (author, size = '') => `<span class="fx-av ${size}" aria-hidden="true">${safeURL(author.avatarURL) ? img(author.avatarURL, 'fx-av-img') : esc(initial(author.name))}</span>`;
 
 /* ---- 頁首：站上共用的 .site-header ＋ 語言下拉（稿上是單一下拉） ---- */
 export function headerHtml(ui, brand) {
