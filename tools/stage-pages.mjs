@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 export const PUBLISH = [
   '.nojekyll', '.well-known', '404.html', 'CNAME', 'android-auth', 'announcements', 'app-ads.txt', 'assets', 'contact', 'covers',
   'en', 'index.html', 'ja', 'join', 'ko', 'open', 'privacy.html', 'robots.txt', 'screens', 'share-styles',
-  'sitemap.xml', 'templates', 'terms.html', 'trip', 'zh-cn',
+  'sitemap.xml', 'templates', 'terms.html', 'trip', 'zh-cn', 'zh-hk',
 ];
 /** 後台（GAS）寫進根目錄的精選旅程殼：`/@<發佈者>/…`，名字不固定，所以用前綴認，而不是逐個列在 PUBLISH。 */
 export const isFeaturedShell = (name) => /^@[^/]+$/.test(name);
@@ -67,7 +67,7 @@ export function stampAnalytics(html) {
 export function stageAnalytics(root) {
   // Marketing pages only: screens are demos; open/join/android-auth are App utility flows.
   const files = ['index.html', 'privacy.html', 'terms.html', 'contact/index.html', 'announcements/index.html'];
-  for (const locale of ['', 'en/', 'ja/', 'ko/', 'zh-cn/']) {
+  for (const locale of ['', 'en/', 'ja/', 'ko/', 'zh-cn/', 'zh-hk/']) {
     for (const name of files) {
       const file = new URL(locale + name, root);
       if (existsSync(file)) writeFileSync(file, stampAnalytics(readFileSync(file, 'utf8')));

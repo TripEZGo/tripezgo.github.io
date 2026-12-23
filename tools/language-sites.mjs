@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync, cpSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { refreshScriptHashes } from './csp-hashes.mjs';
-export const locales = { 'zh-tw': '', 'zh-cn': '/zh-cn', en: '/en', ja: '/ja', ko: '/ko' };   // zh-cn：簡體中文版（1.7.0）；目前只有首頁，其餘頁面連回 zh-tw（見 stageLanguage）
+export const locales = { 'zh-tw': '', 'zh-hk': '/zh-hk', 'zh-cn': '/zh-cn', en: '/en', ja: '/ja', ko: '/ko' };   // zh-cn：簡體中文版（1.7.0）；目前只有首頁，其餘頁面連回 zh-tw（見 stageLanguage）
 const apex = 'tripezgo.com';
 const marketing = /^\/(?:index\.html)?$|^\/(?:contact|announcements)(?:\/|\/index\.html)?$|^\/(?:privacy|terms)\.html$/;
 export function preferredLanguage(header = '') {
@@ -21,7 +21,7 @@ export function publicURL(value) {
   let url;
   try { url = new URL(value, 'https://' + apex); } catch { return value; }
   if (![apex, 'www.' + apex].includes(url.hostname)) return value;
-  const match = url.pathname.match(/^\/(en|ja|ko|zh-cn)(?=\/|$)/);
+  const match = url.pathname.match(/^\/(en|ja|ko|zh-cn|zh-hk)(?=\/|$)/);
   const path = match ? url.pathname.slice(match[0].length) || '/' : url.pathname;
   if (!marketing.test(path)) return value;
   return `https://${match ? match[1] : 'zh-tw'}.${apex}${path}${url.search}${url.hash}`;
@@ -82,7 +82,7 @@ export function stageLanguage(root, lang = 'router') {
       .map(name => [name, readFileSync(new URL('en/' + name, root), 'utf8')])
   ) : null;
   // Old language paths remain usable on the main domain and each language host.
-  for (const code of ['en', 'ja', 'ko', 'zh-cn']) {
+  for (const code of ['en', 'ja', 'ko', 'zh-cn', 'zh-hk']) {
     rmSync(new URL(code + '/', root), { recursive: true, force: true });
     for (const name of code === 'zh-cn' ? ['index.html'] : ['index.html', 'privacy.html', 'terms.html', 'contact/index.html', 'announcements/index.html']) {
       const file = new URL(code + '/' + name, root);

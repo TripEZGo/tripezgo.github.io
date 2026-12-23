@@ -106,9 +106,9 @@ GitHub repo 的 `Settings → Pages → Source` 要選 **GitHub Actions**。
 
 ## 官網 GA4
 
-Measurement ID：`G-MMDNPN68XK`。`tools/stage-pages.mjs` 在頁面產生後，為四語首頁、聯絡、公告、隱私與條款頁注入 `assets/js/analytics.js`，避免頁面重產後遺失。Google tag 使用標準 `js` 與 `config` 初始化，自動記錄 page_view，UTM 可用於 Threads 來源歸因。
+Measurement ID：`G-MMDNPN68XK`。`tools/stage-pages.mjs` 在頁面產生後，為各語言（含香港繁中）的首頁、聯絡、公告、隱私與條款頁注入 `assets/js/analytics.js`，避免頁面重產後遺失。Google tag 使用標準 `js` 與 `config` 初始化，自動記錄 page_view，UTM 可用於 Threads 來源歸因。
 
-在 `tripezgo.com`／`www.tripezgo.com` 與 `en`／`zh-tw`／`ja`／`ko` 語言子網域啟用；localhost、iframe、`?mode=embed` 不載入 GA。screens 展示頁、open/join/android-auth App 工具流程與 404 不注入，避免 App 內嵌畫面及自動展示算成官網造訪。此設定不會變更 iOS App 的 Firebase 收集政策。
+在 `tripezgo.com`／`www.tripezgo.com` 與 `en`／`zh-tw`／`zh-hk`／`zh-cn`／`ja`／`ko` 語言子網域啟用；localhost、iframe、`?mode=embed` 不載入 GA。screens 展示頁、open/join/android-auth App 工具流程與 404 不注入，避免 App 內嵌畫面及自動展示算成官網造訪。此設定不會變更 iOS App 的 Firebase 收集政策。
 
 ## 語言子網域與 shell repositories
 
@@ -122,17 +122,18 @@ Measurement ID：`G-MMDNPN68XK`。`tools/stage-pages.mjs` 在頁面產生後，�
 | `TripEZGo/tripezgo-ja` | `ja` | `ja.tripezgo.com` |
 | `TripEZGo/tripezgo-ko` | `ko` | `ko.tripezgo.com` |
 | `TripEZGo/tripezgo-zh-cn` | `zh-cn` | `zh-cn.tripezgo.com` |
+| `TripEZGo/tripezgo-zh-hk` | `zh-hk` | `zh-hk.tripezgo.com` |
 
-五個 shell repo 已建立並啟用（zh-cn 於 2026-11-04 隨 1.7.0 簡體版加入；瀏覽器偏好 zh-Hans／zh-CN／zh-SG 導到 zh-cn，其他 zh-* 導到 zh-tw） GitHub Actions Pages、設定對應 custom domain 與 Actions variables。Shell workflow 不監聽 push，支援手動、排程與 repository_dispatch；執行前會確認主 repo 已有語系產生器。各 shell 的 Settings → Secrets and variables → Actions → Variables 設定：
+六個 shell repo（zh-cn 於 2026-11-04 隨 1.7.0 簡體版加入；瀏覽器偏好 zh-Hans／zh-CN／zh-SG 導到 zh-cn；zh-HK／zh-MO／zh-Hant-HK／zh-Hant-MO 導到 zh-hk〔2026-12-23 加入香港繁中，首頁、隱私、條款、聯絡、公告五頁俱全〕，其他 zh-* 導到 zh-tw）；`tripezgo-zh-hk` 要先建立 repo、放 `.github/workflows/pages.yml`（照其他 shell 複製），再依下面設定（Pages 來源、Custom domain、Actions variables、`SHELL_REPOS`）。前五個已建立並啟用 GitHub Actions Pages、設定對應 custom domain 與 Actions variables。Shell workflow 不監聽 push，支援手動、排程與 repository_dispatch；執行前會確認主 repo 已有語系產生器。各 shell 的 Settings → Secrets and variables → Actions → Variables 設定：
 
 - `SOURCE_REPOSITORY`：本主 repo 的 `owner/repo`。
 - `DEPLOY_LANG`：上表的語言。
 - Pages → Source 選 **GitHub Actions**，Custom domain 填對應子網域，開啟 Enforce HTTPS。
 - 四個 shell 會讀取主站公開的公告快照，不需要複製 secret gist 的 Actions secrets。
 
-主 repo 設定 `SHELL_REPOS` variable 為四個 shell 的 JSON 陣列，例如 `["owner/site-en","owner/site-zh-tw","owner/site-ja","owner/site-ko"]`；設定 `GH_TOKEN` secret，使用只對這四個 shell 有 Contents write 的 fine-grained PAT（repository_dispatch 所需）。主 repo 部署完成後會觸發四個 shell 重建；也可以個別手動執行 workflow。shell 的排程同樣會更新內容。部署 workflow 日後有修改時，也要更新 shell 的那一份。
+主 repo 設定 `SHELL_REPOS` variable 為所有 shell 的 JSON 陣列，**要含 `TripEZGo/tripezgo-zh-hk`**，例如 `["TripEZGo/tripezgo-en","TripEZGo/tripezgo-zh-tw","TripEZGo/tripezgo-ja","TripEZGo/tripezgo-ko","TripEZGo/tripezgo-zh-cn","TripEZGo/tripezgo-zh-hk"]`；設定 `GH_TOKEN` secret，使用只對這四個 shell 有 Contents write 的 fine-grained PAT（repository_dispatch 所需）。主 repo 部署完成後會觸發四個 shell 重建；也可以個別手動執行 workflow。shell 的排程同樣會更新內容。部署 workflow 日後有修改時，也要更新 shell 的那一份。
 
-Cloudflare DNS：保留 apex 的 GitHub Pages 記錄；`www` 與四個語言子網域各加 CNAME，指向 **GitHub 帳號／組織的 `<owner>.github.io`，不是含 repo 路徑的 URL**。先用 DNS only 完成 GitHub 的網域與 HTTPS 驗證；HTTPS 就緒後可依需求啟用 proxy。移除會把所有語言子網域重新導回 apex 的舊 redirect rules。
+Cloudflare DNS：保留 apex 的 GitHub Pages 記錄；`www` 與各語言子網域（含 `zh-hk`）各加 CNAME，指向 **GitHub 帳號／組織的 `<owner>.github.io`，不是含 repo 路徑的 URL**。先用 DNS only 完成 GitHub 的網域與 HTTPS 驗證；HTTPS 就緒後可依需求啟用 proxy。移除會把所有語言子網域重新導回 apex 的舊 redirect rules。
 
 `tools/stage-pages.mjs` 讀取 `DEPLOY_LANG`：語言站將所選內容放到根路徑、產生對應 CNAME，並轉換導覽、canonical、hreflang、OG、sitemap 與公告連結。主網域與 `www` 的首頁／聯絡／公告／政策／條款頁讀取 `navigator.languages`，按偏好順序找 `zh-*`、`en-*`、`ja-*`、`ko-*`；沒有支援的語言時預設英文。使用 `location.replace` 並保留路徑、query、hash；入口本身提供完整英文頁面；停用 JavaScript、語言讀取失敗或跳轉被阻擋時仍可閱讀。英文兜底頁 canonical 指向英文子網域，入口不重複載入 GA。
 
@@ -146,7 +147,7 @@ DEPLOY_LANG=router node tools/stage-pages.mjs _site
 npm run test:unit
 ```
 
-GA4 已允許四個語言子網域。首頁 MapKit 的既有 token 若僅授權 apex，需在 Apple 端重新簽發允許新子網域的 token，才能讓新網域內的地圖示範正常運作。
+GA4 已允許各語言子網域。首頁 MapKit 的既有 token 若僅授權 apex，需在 Apple 端重新簽發允許新子網域的 token，才能讓新網域內的地圖示範正常運作。
 
 ### 遷移進度與 SEO 轉址
 
@@ -157,6 +158,19 @@ Cloudflare 已新增 `en`、`zh-tw`、`ja`、`ko` 的 CNAME → `tripezgo.github
 2026-11-02 已完成切換：主 repo 設為 `DEPLOY_LANG=router`；四語站已部署、各自啟用 GitHub Enforce HTTPS；四條 Cloudflare 舊網址轉址規則已啟用並實測 301。20 個行銷頁的 canonical／hreflang 與四份語系 sitemap 均已驗證。
 
 即時同步使用主 repo 的 `SHELL_REPOS` variable 與 `GH_TOKEN` Actions secret。依使用者指定，實際權杖為 Classic、No expiration，僅有 `public_repo` scope；Classic 的權限涵蓋使用者有權操作的公開 repositories，無法只限制在四個語系 repo。權杖值不放在原始碼或文件。主站部署成功後發出 `master-updated`，四個語系 repo 由主 repo 的最新內容重建；每日排程與手動部署也保留。
+
+## 香港繁中站（zh-hk，2026-12-23）
+
+`/zh-hk/` 有完整五頁：首頁、隱私、條款、聯絡、公告。**不是台灣頁的複本，也不是逐句翻**——版面與截圖位置照繁中母版，只換「用詞」：
+
+- 用詞對照在 `tools/zh-hk-vocab.json`（網路→網絡、照片→相片、帳號→帳戶、隱私→私隱、行事曆→日曆、便利商店→便利店、天→日、使用者→用戶…），
+  來源是 App 的 zh-Hant-HK 字串（`Scripts/i18n/maps`，逐條比對 zh-Hant-TW 欄位的系統性差異）。App 的香港字串是口語粵語（呢、嘅、喺），官網行銷文與法律文用書面語、只取用詞；
+  /open/ 與精選旅程頁（流程頁）照 App 的口語。整句 App 沒有現成字串的是草譯，等人校（`tools/home-i18n-hk.py` 的 `HK_FIX`、`tools/gen-contact.mjs`、`tools/announcements.mjs`、`open/index.html` 的 `zh-hk` 字串）。
+- 首頁、隱私、條款由 `tools/home-i18n.py` 讀 `tools/home-i18n-hk.py` 產生（改了繁中母版或用詞表就重跑 `node tools/stamp-home.mjs`）；聯絡與公告由 `tools/gen-contact.mjs`、`tools/announcements.mjs` 產生，
+  公告用 gist 的 `zh` 那份、標題內文換成香港用詞。隱私與條款的法律內容（準據法、引用的法規）一個字不動，只換用詞。
+- 同一份用詞也產生 `assets/js/zh-hk-vocab.js`，`assets/js/zh-hk.js` 在 `<html lang="zh-Hant-HK">` 的頁面上把腳本畫出來的字（redesign／home／promo／demos）換成香港用詞。
+- 限時活動的價格列（NT$1,290 → NT$0）在香港版拿掉：香港的 App Store 價格沒有量過。
+- 還沒做：`screens/` 裡的 App 畫面示範與 `assets/img/shots/v2/zh/` 的截圖是台灣版 App 的畫面（用台灣用詞），香港版沿用。
 
 ## 精選旅程頁的第三方程式
 
