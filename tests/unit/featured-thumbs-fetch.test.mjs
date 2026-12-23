@@ -72,7 +72,13 @@ test('主站 404：警告、不寫檔、不擋（回傳而不是丟錯）', asyn
 test('逾時：照設定的秒數中止，警告、不擋', async () => {
   const root = fixture(['a']); const warnings = [];
   try {
-    const hang = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason)));
+    // 假的 fetch 永遠不回，只聽 abort。Node 22 的 AbortSignal.timeout 計時器是 unref 的，撐不住事件迴圈：
+    // 真的 fetch 有 socket 撐著，假的沒有，行程會在逾時前結束（CI 報 cancelledByParent）。所以這裡自己掛一個
+    // 會撐住迴圈的計時器，abort 時清掉。
+    const hang = (url, init) => new Promise((_, reject) => {
+      const keepAlive = setTimeout(() => reject(new Error('timeout never fired')), 5000);
+      init.signal.addEventListener('abort', () => { clearTimeout(keepAlive); reject(init.signal.reason); });
+    });
     const started = Date.now();
     const result = await fetchShellThumbs({ root, fetchImpl: hang, limits: { timeoutMs: 40, minBytes: 1024, maxBytes: 2097152, width: 600 }, warn: (m) => warnings.push(m), ...quiet });
     assert.ok(Date.now() - started < 2000);
