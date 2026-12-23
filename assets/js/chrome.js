@@ -7,21 +7,29 @@ const FOOTER = {
   zh: {
     home: '/', label: 'TripEZGo 首頁', tag: '旅行規劃、旅途所需一次搞定。', width: '32ch', nav: '頁尾導覽',
     links: [['/privacy.html', '隱私權政策'], ['/terms.html', '使用者條款'], ['/#about', '關於'], ['/contact/', '聯絡我們'],
-      ['/en/', 'English', 'en'], ['/ja/', '日本語', 'ja'], ['/ko/', '한국어', 'ko']],
+      ['/zh-hk/', '繁體中文（香港）', 'zh-Hant-HK'], ['/en/', 'English', 'en'], ['/ja/', '日本語', 'ja'], ['/ko/', '한국어', 'ko']],
     author: 'https://zhgchg.li/',   // 頁尾「Produced by ZhgChg.Li」徽章連到的作者網站（同語言）
+    heads: ['網站', '條款', '語言', '追蹤我們'],
+  },
+  // 香港繁中（2026-12-23）：精選旅程頁的介面語言之一；頁尾的字用詞照 tools/zh-hk-vocab.json（隱私權政策→私隱政策、使用者條款→用戶條款）
+  'zh-hk': {
+    home: '/zh-hk/', label: 'TripEZGo 首頁', tag: '旅行規劃、旅途所需一次搞定。', width: '32ch', nav: '頁尾導覽',
+    links: [['/zh-hk/privacy.html', '私隱政策'], ['/zh-hk/terms.html', '用戶條款'], ['/zh-hk/#about', '關於'], ['/zh-hk/contact/', '聯絡我們'],
+      ['/', '繁體中文（台灣）', 'zh-Hant'], ['/en/', 'English', 'en'], ['/ja/', '日本語', 'ja'], ['/ko/', '한국어', 'ko']],
+    author: 'https://zhgchg.li/',
     heads: ['網站', '條款', '語言', '追蹤我們'],
   },
   en: {
     home: '/en/', label: 'TripEZGo home', tag: 'Plan the trip, carry what it needs — all in one app.', width: '34ch', nav: 'Footer',
     links: [['/en/privacy.html', 'Privacy Policy'], ['/en/terms.html', 'Terms of Use'], ['/en/#about', 'About'], ['/en/contact/', 'Contact'],
-      ['/', '繁體中文', 'zh-Hant'], ['/ja/', '日本語', 'ja'], ['/ko/', '한국어', 'ko']],
+      ['/', '繁體中文（台灣）', 'zh-Hant'], ['/zh-hk/', '繁體中文（香港）', 'zh-Hant-HK'], ['/ja/', '日本語', 'ja'], ['/ko/', '한국어', 'ko']],
     author: 'https://en.zhgchg.li/',   // 頁尾「Produced by ZhgChg.Li」徽章連到的作者網站（同語言）
     heads: ['Site', 'Legal', 'Language', 'Follow'],
   },
   ja: {
     home: '/ja/', label: 'TripEZGo ホーム', tag: '旅の計画も、旅先で要るものも、これひとつで。', width: '32ch', nav: 'フッター',
     links: [['/ja/privacy.html', 'プライバシーポリシー'], ['/ja/terms.html', '利用規約'], ['/ja/#about', 'このアプリについて'], ['/ja/contact/', 'お問い合わせ'],
-      ['/', '繁體中文', 'zh-Hant'], ['/en/', 'English', 'en'], ['/ko/', '한국어', 'ko']],
+      ['/', '繁體中文（台灣）', 'zh-Hant'], ['/zh-hk/', '繁體中文（香港）', 'zh-Hant-HK'], ['/en/', 'English', 'en'], ['/ko/', '한국어', 'ko']],
     author: 'https://jp.zhgchg.li/',   // 頁尾「Produced by ZhgChg.Li」徽章連到的作者網站（同語言）
     heads: ['サイト', '規約', '言語', 'フォロー'],
   },
@@ -29,7 +37,7 @@ const FOOTER = {
   'zh-cn': {
     home: '/zh-cn/', label: 'TripEZGo 首页', tag: '行程规划、旅途所需一次搞定。', width: '32ch', nav: '页脚导航',
     links: [['/privacy.html', '隐私政策'], ['/terms.html', '用户条款'], ['/zh-cn/#about', '关于'], ['/contact/', '联系我们'],
-      ['/', '繁體中文', 'zh-Hant'], ['/en/', 'English', 'en'], ['/ja/', '日本語', 'ja'], ['/ko/', '한국어', 'ko']],
+      ['/', '繁體中文（台灣）', 'zh-Hant'], ['/zh-hk/', '繁體中文（香港）', 'zh-Hant-HK'], ['/en/', 'English', 'en'], ['/ja/', '日本語', 'ja'], ['/ko/', '한국어', 'ko']],
     author: 'https://zhgchg.li/',
     heads: ['网站', '条款', '语言', '关注我们'],
   },
@@ -37,7 +45,7 @@ const FOOTER = {
   ko: {
     home: '/ko/', label: 'TripEZGo 홈', tag: '여행 계획부터 여행길에 필요한 것까지, 앱 하나로.', width: '32ch', nav: '푸터',
     links: [['/ko/privacy.html', '개인정보 처리방침'], ['/ko/terms.html', '이용약관'], ['/ko/#about', '소개'], ['/ko/contact/', '문의하기'],
-      ['/', '繁體中文', 'zh-Hant'], ['/en/', 'English', 'en'], ['/ja/', '日本語', 'ja']],
+      ['/', '繁體中文（台灣）', 'zh-Hant'], ['/zh-hk/', '繁體中文（香港）', 'zh-Hant-HK'], ['/en/', 'English', 'en'], ['/ja/', '日本語', 'ja']],
     author: 'https://en.zhgchg.li/',
     heads: ['사이트', '약관', '언어', '팔로우'],
   },
@@ -72,7 +80,7 @@ export function footerHtml(lang) {
   const langs = f.links.filter((l) => l[2]);
   const legal = f.links.filter((l) => !l[2] && /(privacy|terms)\.html$/.test(l[0]));
   const site = f.links.filter((l) => !langs.includes(l) && !legal.includes(l));
-  site.push(['https://sound.tripezgo.com/', ({zh:'旅行 x 音樂','zh-cn':'旅行 x 音乐',en:'Travel x Music',ja:'旅行 x 音楽',ko:'여행 x 음악'})[lang] || '旅行 x 音樂']);
+  site.push(['https://sound.tripezgo.com/', ({zh:'旅行 x 音樂','zh-hk':'旅行 x 音樂','zh-cn':'旅行 x 音乐',en:'Travel x Music',ja:'旅行 x 音楽',ko:'여행 x 음악'})[lang] || '旅行 x 音樂']);
   const group = (cls, head, items) => '<div class="footer-group footer-group--' + cls + '"><h2 class="footer-heading">' + esc(head)
     + '</h2><ul>' + items.map(a).join('') + '</ul></div>';
   const social = '<div class="footer-social"><h2 class="footer-heading">' + esc(f.heads[3]) + '</h2><ul>'

@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5JIlgK+Z4fFfFsy6rXnJ1n3Osnra7+p1D+m7/3VBNYA=' 'sha256-r+6wCecIXRI4mKPfsgpKZIXfQVifIk1HXepoCvx1+yA='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-m7s/fMnkV2swcR+3+U8L+b5h63ScWnRvR/oIYgkhhCc=' 'sha256-r+6wCecIXRI4mKPfsgpKZIXfQVifIk1HXepoCvx1+yA='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>在 TripEZGo 中打開 — TripEZGo</title>
@@ -70,6 +70,22 @@
       badLede: '重新複製連結。網址最後（# 之後）的部分也要帶上。',
       learnPrefix: '還沒有 TripEZGo？', learn: '了解 TripEZGo', home: '/'
     },
+    'zh-hk': {   /* 香港繁中（2026-12-23）：全站香港書面語（使用者裁定，不用粵語口語）；用詞照 App 的 zh-Hant-HK。草譯，等人校 */
+      lang: 'zh-Hant-HK', title: '在 TripEZGo 中開啟 — TripEZGo',
+      join: '旅程邀請', featured: '精選旅程',
+      disabled: '此連結已停用',
+      head: '正在打開 TripEZGo⋯',
+      lede: '已安裝 TripEZGo 的 iPhone 會直接開啟 App。如未開啟，請按下方的按鈕。',
+      go: '在 TripEZGo 中開啟',
+      get: '取得 TripEZGo',
+      getNote: '按下後，此連結會存入剪貼簿。安裝 TripEZGo 並首次開啟時，App 會接上此連結。',
+      copiedHead: '連結已存入剪貼簿',
+      copiedLede: '接著取得 TripEZGo。首次開啟 App 時，App 會接上此連結。',
+      copiedGo: '前往下載',
+      badHead: '此連結不完整',
+      badLede: '請重新複製連結。網址最後（# 之後）的部分亦須一併複製。',
+      learnPrefix: '還沒有 TripEZGo？', learn: '了解 TripEZGo', home: '/zh-hk/'
+    },
     en: {
       lang: 'en', title: 'Open in TripEZGo — TripEZGo',
       join: 'Trip invitation', featured: 'Featured trip',
@@ -107,7 +123,7 @@
   var saved = null;
   try { saved = localStorage.getItem('tez.lang'); } catch (err) { /* 私密瀏覽 */ }
   var tag = (navigator.language || 'zh').toLowerCase();
-  var key = STRINGS[saved] ? saved : (tag.indexOf('ja') === 0 ? 'ja' : (tag.indexOf('zh') === 0 ? 'zh' : 'en'));
+  var key = STRINGS[saved] ? saved : (tag.indexOf('ja') === 0 ? 'ja' : (tag.indexOf('zh') === 0 ? (/^zh-(hant-)?(hk|mo)(-|$)/.test(tag) ? 'zh-hk' : 'zh') : 'en'));
   var t = STRINGS[key];
   document.documentElement.dataset.tz = key;   /* 底下畫頁首頁尾的那一段照這個語言 */
   /* 去哪裡拿 App：App Store 的那一頁。不帶地區，Apple 會依使用者的商店地區導過去。 */

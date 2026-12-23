@@ -52,6 +52,23 @@ POSTS = {
 LANGS = ['en', 'ja', 'ko']   # T 每條的三欄就是這個順序
 NAMES = {'en': 'English', 'ja': '日本語', 'ko': '한국어', 'zh-cn': '简体中文'}
 
+# 語言下拉與頁尾的語言欄：六種語言固定這個順序（2026-12-23 加香港繁中），每一頁列出「除了自己以外」的五種。
+# 繁中兩種的名稱帶地區，跟精選旅程頁（assets/js/featured/strings.js 的 LANG_NAME）一致。
+LANG_MENU = [('zh-Hant', '/', '繁體中文（台灣）'), ('zh-Hant-HK', '/zh-hk/', '繁體中文（香港）'), ('zh-Hans', '/zh-cn/', '简体中文'),
+             ('en', '/en/', 'English'), ('ja', '/ja/', '日本語'), ('ko', '/ko/', '한국어')]
+_MENU_HEAD = re.compile(r'(<details class="lang-menu">\n        <summary>)[^<]*(</summary>\n        <div class="lang-list">\n)(.*?)(\n        </div>\n      </details>)', re.S)
+_MENU_FOOT = re.compile(r'(footer-group--lang">\n            <h2 class="footer-heading">[^<]*</h2>\n            <ul>\n)(.*?)(\n            </ul>)', re.S)
+def set_langs(body, own):
+    """頁首的語言下拉（上面顯示這一頁的語言）與頁尾的語言欄，都照 LANG_MENU 重排。"""
+    name = next(n for l, _, n in LANG_MENU if l == own)
+    others = [e for e in LANG_MENU if e[0] != own]
+    body, n1 = _MENU_HEAD.subn(lambda m: m.group(1) + name + m.group(2) + '\n'.join(
+        f'          <a class="lang" href="{h}" hreflang="{l}" lang="{l}">{t}</a>' for l, h, t in others) + m.group(4), body, count=1)
+    body, n2 = _MENU_FOOT.subn(lambda m: m.group(1) + '\n'.join(
+        f'              <li><a href="{h}" hreflang="{l}" lang="{l}">{t}</a></li>' for l, h, t in others) + m.group(3), body, count=1)
+    assert n1 == 1 and n2 == 1, '母版頁首或頁尾的語言欄結構變了，這裡要跟著改'
+    return body
+
 T = {
   '旅行 x 音樂 ↗': ('Travel x Music ↗', '旅行 x 音楽 ↗', '여행 x 음악 ↗'),
   # chrome
@@ -824,17 +841,10 @@ def build(lang):
     body = body.replace('href="/announcements/"', f'href="/{lang}/announcements/"')   # 區塊的「所有公告」與頁尾 → 各語的公告頁   # 頁尾「聯絡我們」→ 各語的聯絡頁   # 頁尾的「關於」：寫成絕對路徑，分享頁照抄頁尾也指得對
     for pid, urls in POSTS.items():
         body = body.replace(f'https://zhgchg.li/posts/{pid}/', urls[1 if lang == 'ja' else 0])
-    # 頁首的語言下拉：上面顯示這一頁的語言，選單裡放另外三種——繁中排第一，其餘照母版的順序。
-    # 頁尾的語言連結：這一頁的語言換成繁中，留在原位。
-    zh_link = '<a class="lang" href="/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>'
-    links = {l: f'<a class="lang" href="/{l}/" hreflang="{l}" lang="{l}">{NAMES[l]}</a>' for l in LANGS}
-    assert '<summary>繁體中文</summary>' in body and all(v in body for v in links.values()), '母版頁首的語言下拉變了，這裡要跟著改'
-    body = body.replace('<summary>繁體中文</summary>', f'<summary>{NAMES[lang]}</summary>', 1)
-    body = body.replace('<div class="lang-list">\n          ', '<div class="lang-list">\n          ' + zh_link + '\n          ', 1)
-    body = body.replace('\n          ' + links[lang], '', 1)
-    body = body.replace(f'<a href="/{lang}/" hreflang="{lang}" lang="{lang}">{NAMES[lang]}</a>', '<a href="/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>')
+    # 頁首的語言下拉與頁尾的語言欄：這一頁的語言放在上面，其餘照 LANG_MENU 的順序
+    body = set_langs(body, lang)
     # 語言名稱本身要留原文（中文／繁體中文／日本語），上面替換後再檢查一次
-    missing -= {'中文', '繁體中文', '日本語', '简体中文'}
+    missing -= {'中文', '繁體中文', '繁體中文（台灣）', '繁體中文（香港）', '日本語', '简体中文'}
     if missing:
         sys.exit(f'{lang}: 沒有對照的中文字串：\n' + '\n'.join(sorted(missing)))
     out = head + jsonld + '\n</head>\n' + body + '</body>\n</html>\n'
@@ -882,14 +892,9 @@ def build_cn():
     body = body.replace('\x01', faq_ld(body))
     body = body.replace('/assets/img/shots/v2/zh/', '/assets/img/shots/v2/zh-Hans/')   # 主視覺三張 webp（唯一例外）
     # 隱私、條款、聯絡、公告還沒有簡體版：連結照舊指到繁中那一份
-    zh_link = '<a class="lang" href="/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>'
-    cn_link = '<a class="lang" href="/zh-cn/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>'
-    assert '<summary>繁體中文</summary>' in body and cn_link in body
-    body = body.replace('<summary>繁體中文</summary>', '<summary>简体中文</summary>', 1)
-    body = body.replace('<div class="lang-list">\n          ' + cn_link, '<div class="lang-list">\n          ' + zh_link, 1)
-    body = body.replace('<a href="/zh-cn/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>', '<a href="/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>')
+    body = set_langs(body, 'zh-Hans')
     body = body.replace('class="brand" href="/"', 'class="brand" href="/zh-cn/"').replace('href="/#about"', 'href="/zh-cn/#about"')
-    missing -= {'中文', '繁體中文', '日本語', '简体中文'}
+    missing -= {'中文', '繁體中文', '繁體中文（台灣）', '繁體中文（香港）', '日本語', '简体中文'}
     if missing:
         sys.exit('zh-cn: 沒有對照的中文字串：\n' + '\n'.join(sorted(missing)))
     head = SRC[:SRC.index('<link rel="stylesheet"')]
@@ -915,3 +920,6 @@ def build_cn():
 
 
 build_cn()
+
+# ── 香港繁中版：/zh-hk/（用詞對照在 tools/zh-hk-vocab.json，邏輯在 tools/home-i18n-hk.py）──
+exec(open(os.path.join(ROOT, 'tools/home-i18n-hk.py'), encoding='utf-8').read())

@@ -25,11 +25,11 @@ const strings = {
   },
   'zh-hk': {
     subject: (name, category) => `回報範本：${name}（${category}）`,
-    keep: '以下資訊請保留，方便我哋搵到呢份範本：',
+    keep: '以下資訊請保留，方便我們找到此範本：',
     line: (key, value) => `${key}：${value}`,
     id: '範本 ID', language: '語系', url: '網址',
-    categories: { wrong: '內容有誤', closed: '地點唔存在或已結業', inappropriate: '不當內容', infringement: '侵權', other: '其他' },
-    authorSubject: '關於你嘅 TripEZGo 範本',
+    categories: { wrong: '內容有誤', closed: '地點不存在或已結業', inappropriate: '不當內容', infringement: '侵權', other: '其他' },
+    authorSubject: '關於你的 TripEZGo 範本',
   },
   'zh-cn': {
     subject: (name, category) => `反馈模板：${name}（${category}）`,

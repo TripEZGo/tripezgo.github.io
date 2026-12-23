@@ -14,7 +14,7 @@ function htmlFiles(dir) {
 }
 
 test('every built page: each inline script hash is allowed by its CSP, on every language site', () => {
-  for (const lang of ['router', 'zh-tw', 'zh-cn', 'en', 'ja', 'ko']) {
+  for (const lang of ['router', 'zh-tw', 'zh-hk', 'zh-cn', 'en', 'ja', 'ko']) {
     const out = mkdtempSync(join(tmpdir(), 'tripezgo-csp-'));
     try {
       execFileSync('node', [join(repo, 'tools/stage-pages.mjs'), out], { cwd: repo, env: { ...process.env, DEPLOY_LANG: lang }, stdio: 'pipe' });

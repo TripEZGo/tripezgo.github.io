@@ -1,7 +1,7 @@
 /* 官網 ?mode=embed（2026-10-12）：App 設定的 WebView 開首頁、聯絡我們、隱私權政策、使用條款。 */
 import { test, expect } from '@playwright/test';
 
-const LANGS = ['/', '/en/', '/ja/', '/ko/'];
+const LANGS = ['/', '/zh-hk/', '/en/', '/ja/', '/ko/'];
 const HIDDEN = ['.site-header', '.hero', '.site-footer', '.fab-dl', '.plans-cta', '.nav-menu', '.fab-qr', 'a[href*="apps.apple.com"]'];
 
 // 外站（MapKit、Google 表單、字型）一律擋掉：測的是這個站自己的頁
@@ -96,7 +96,7 @@ for (const lang of LANGS) {
     const href = await cta.getAttribute('href');
     expect(href).toContain('docs.google.com/forms/');
     expect(href).toContain('usp=pp_url');
-    expect(decodeURIComponent(href)).toContain('entry.986219665=' + { '/': '繁體中文', '/en/': 'English', '/ja/': '日本語', '/ko/': '한국어' }[lang]);
+    expect(decodeURIComponent(href)).toContain('entry.986219665=' + { '/': '繁體中文', '/zh-hk/': '繁體中文', '/en/': 'English', '/ja/': '日本語', '/ko/': '한국어' }[lang]);
     await expect(page.locator('main a[href="mailto:contact@tripezgo.com"]')).toBeVisible();
   });
 

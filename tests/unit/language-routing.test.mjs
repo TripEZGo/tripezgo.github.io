@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { pathToFileURL } from 'node:url';
 
 test('language negotiation respects priority, regional tags, exclusions and fallback', () => {
-  for (const [input, expected] of [['', 'en'], ['fr-FR', 'en'], ['ja-JP,en;q=0.8', 'ja'], ['en;q=0.3,ko-KR;q=0.9', 'ko'], ['zh-TW', 'zh-tw'], ['zh-Hant', 'zh-tw'], ['zh-CN', 'zh-cn'], ['zh-Hans-CN', 'zh-cn'], ['zh-SG', 'zh-cn'], ['zh-Hans', 'zh-cn'], ['zh-HK', 'zh-tw'], ['zh', 'zh-tw'], ['ja;q=0,en;q=0.5', 'en'], ['fr,ko;q=0.8', 'ko']]) assert.equal(preferredLanguage(input), expected);
+  for (const [input, expected] of [['', 'en'], ['fr-FR', 'en'], ['ja-JP,en;q=0.8', 'ja'], ['en;q=0.3,ko-KR;q=0.9', 'ko'], ['zh-TW', 'zh-tw'], ['zh-Hant', 'zh-tw'], ['zh-CN', 'zh-cn'], ['zh-Hans-CN', 'zh-cn'], ['zh-SG', 'zh-cn'], ['zh-Hans', 'zh-cn'], ['zh-HK', 'zh-hk'], ['zh-MO', 'zh-hk'], ['zh-Hant-HK', 'zh-hk'], ['zh-Hant-MO', 'zh-hk'], ['zh-hk;q=0.5,en;q=0.9', 'en'], ['zh-Hant-TW', 'zh-tw'], ['zh-Hans-HK', 'zh-cn'], ['zh', 'zh-tw'], ['ja;q=0,en;q=0.5', 'en'], ['fr,ko;q=0.8', 'ko']]) assert.equal(preferredLanguage(input), expected);
 });
 
 test('static entry reads browser languages and preserves path, query and fragment', () => {
@@ -29,11 +29,11 @@ test('static entry reads browser languages and preserves path, query and fragmen
 });
 
 test('each language publishes root content, its CNAME, and legacy redirects', () => {
-  for (const lang of ['router', 'en', 'zh-tw', 'ja', 'ko']) {
+  for (const lang of ['router', 'en', 'zh-tw', 'zh-hk', 'ja', 'ko']) {
     const dir = mkdtempSync(tmpdir() + '/tripezgo-language-');
     const root = pathToFileURL(dir + '/');
     try {
-      for (const name of ['index.html', 'privacy.html', 'terms.html', 'contact', 'announcements', 'en', 'ja', 'ko', 'trip', 'sitemap.xml', 'robots.txt']) cpSync(new URL('../../' + name, import.meta.url), new URL(name, root), { recursive: true });
+      for (const name of ['index.html', 'privacy.html', 'terms.html', 'contact', 'announcements', 'en', 'ja', 'ko', 'zh-hk', 'trip', 'sitemap.xml', 'robots.txt']) cpSync(new URL('../../' + name, import.meta.url), new URL(name, root), { recursive: true });
       const originalTrip = readFileSync(new URL('trip/icons.js', root), 'utf8');
       stageLanguage(root, lang);
       assert.equal(readFileSync(new URL('CNAME', root), 'utf8').trim(), lang === 'router' ? 'tripezgo.com' : lang + '.tripezgo.com');
@@ -55,7 +55,7 @@ test('each language publishes root content, its CNAME, and legacy redirects', ()
         for (const name of ['index.html', 'privacy.html', 'terms.html', 'contact/index.html', 'announcements/index.html']) {
           const page = readFileSync(new URL(name, root), 'utf8');
           assert.ok(page.includes('rel="canonical" href="https://' + lang + '.tripezgo.com/' + name.replace(/index\.html$/, '') + '"'));
-          for (const code of ['en', 'zh-tw', 'ja', 'ko']) assert.ok(page.includes('https://' + code + '.tripezgo.com/'));
+          for (const code of ['en', 'zh-tw', 'zh-hk', 'ja', 'ko']) assert.ok(page.includes('https://' + code + '.tripezgo.com/'));
         }
       }
       if (lang !== 'router') assert.match(html, new RegExp('https://' + lang + '.tripezgo.com/'));
@@ -66,4 +66,5 @@ test('each language publishes root content, its CNAME, and legacy redirects', ()
 
 test('metadata, navigation and announcements migrate without rewriting assets or external links', () => {
   assert.equal(rewriteContent('"https://tripezgo.com/en/privacy.html" "/ja/#about" "/#promo" "/assets/a.png" "https://example.com/"'), '"https://en.tripezgo.com/privacy.html" "https://ja.tripezgo.com/#about" "https://zh-tw.tripezgo.com/#promo" "/assets/a.png" "https://example.com/"');
+  assert.equal(rewriteContent('"/zh-hk/privacy.html" "https://tripezgo.com/zh-hk/contact/" "/zh-hk/#about"'), '"https://zh-hk.tripezgo.com/privacy.html" "https://zh-hk.tripezgo.com/contact/" "https://zh-hk.tripezgo.com/#about"');
 });

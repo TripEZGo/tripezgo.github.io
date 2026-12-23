@@ -74,8 +74,8 @@ test('介面語言：zh-Hans／CN／SG 簡體，zh-HK／MO 香港繁中，zh-TW�
 });
 
 test('香港繁中：回報五類跟 App 的 zh-Hant-HK 一致', () => {
-  assert.deepEqual(strings['zh-hk'].reasons, ['內容有誤', '地點唔存在或已結業', '不當內容', '侵權', '其他']);
-  assert.equal(strings['zh-hk'].cta, '喺 TripEZGo 建立呢個旅程');
+  assert.deepEqual(strings['zh-hk'].reasons, ['內容有誤', '地點不存在或已結業', '不當內容', '侵權', '其他']);
+  assert.equal(strings['zh-hk'].cta, '在 TripEZGo 建立此旅程');
 });
 
 test('回報五類的字跟 App 一致（en 與 ja 抽查）', () => {

@@ -2,7 +2,7 @@
 """官網 SEO 補齊（使用者 2026-10-12）：python3 tools/seo.py（tools/stamp-home.mjs 也會跑）。冪等，重跑不會疊字。
 
 首頁×4、隱私權×4、條款×4 的 <head> 統一成同一套：
-  · canonical、hreflang（zh-Hant／en／ja／ko＋x-default）——缺了就補
+  · canonical、hreflang（zh-Hant／zh-Hant-HK／en／ja／ko＋x-default）——缺了就補
   · og:locale ＋ 另外三語的 og:locale:alternate
   · og:image 用該語的 /assets/img/og-<lang>.png（tools/og/make.mjs 產），附寬高與 alt
   · twitter:card／title／description／image（照 og 的值）
@@ -12,9 +12,9 @@ import json, os, re
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SITE = 'https://tripezgo.com'
-LANGS = {'zh': ('', 'zh-Hant', 'zh_TW'), 'en': ('en/', 'en', 'en_US'), 'ja': ('ja/', 'ja', 'ja_JP'), 'ko': ('ko/', 'ko', 'ko_KR')}
+LANGS = {'zh': ('', 'zh-Hant', 'zh_TW'), 'zh-hk': ('zh-hk/', 'zh-Hant-HK', 'zh_HK'), 'en': ('en/', 'en', 'en_US'), 'ja': ('ja/', 'ja', 'ja_JP'), 'ko': ('ko/', 'ko', 'ko_KR')}
 LANGS_HOME = {**LANGS, 'zh-cn': ('zh-cn/', 'zh-Hans', 'zh_CN')}   # 簡體中文版（1.7.0）只有首頁：首頁的 hreflang／og:locale 五語互指，隱私、條款仍是四語
-ALT = {'zh-cn': 'TripEZGo：旅行规划、旅途所需一次搞定', 'zh': 'TripEZGo：旅行規劃、旅途所需一次搞定', 'en': 'TripEZGo: plan the trip, carry what it needs — all in one app',
+ALT = {'zh-cn': 'TripEZGo：旅行规划、旅途所需一次搞定', 'zh': 'TripEZGo：旅行規劃、旅途所需一次搞定', 'zh-hk': 'TripEZGo：旅行規劃、旅途所需一次搞定', 'en': 'TripEZGo: plan the trip, carry what it needs — all in one app',
        'ja': 'TripEZGo：旅の計画も、旅先で要るものも、これひとつで', 'ko': 'TripEZGo: 여행 계획부터 여행길에 필요한 것까지, 앱 하나로'}
 
 def meta(head, attr, key):

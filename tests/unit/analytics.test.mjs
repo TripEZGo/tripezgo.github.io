@@ -10,7 +10,7 @@ function run(hostname, search = '', embedded = false) {
   return {tags, window};
 }
 test('only production standalone pages load GA and initialize the supplied measurement ID', () => {
-  for (const host of ['tripezgo.com', 'www.tripezgo.com']) {
+  for (const host of ['tripezgo.com', 'www.tripezgo.com', 'zh-hk.tripezgo.com']) {
     const {tags, window} = run(host);
     assert.equal(tags.length, 1);
     assert.equal(tags[0].src, 'https://www.googletagmanager.com/gtag/js?id=G-MMDNPN68XK');

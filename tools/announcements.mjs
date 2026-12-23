@@ -28,13 +28,23 @@ import { fileURLToPath } from 'node:url';
 import { siteCssHref } from './stamp-css.mjs';
 import { EMBED_HEAD } from './embed.mjs';
 import { dropHomeOnlyLanguages } from './gen-contact.mjs';
+// 香港繁中頁沒有自己的公告欄位：gist 裡的公告沒有香港版文字，用 zh（台灣繁中）那一份，標題與內文換成香港用詞（assets/js/zh-hk.js，與首頁同一份規則）
+await import('../assets/js/zh-hk-vocab.js');
+await import('../assets/js/zh-hk.js');
+const { hk } = globalThis.tzHk;
+// 台灣 App Store 的價格（例：NT$1,290 → NT$0，）在香港頁拿掉：香港的價格沒有量過，不放錯的數字（同香港首頁的限時活動價格列）
+const hkAnnouncement = (text) => hk(text.replace(/NT\$[\d,]+\s*→\s*NT\$[\d,]+[，,]?\s*/g, ''));
+/** 只換人讀的字（標題、內文、按鈕、新版本介紹的每一頁），網址、日期、id 不碰。 */
+const localize = (items, f) => items.map((a) => ({ ...a, title: a.title && f(a.title), body: a.body && f(a.body),
+  ...(a.button ? { button: { ...a.button, title: f(a.button.title) } } : {}),
+  ...(a.pages ? { pages: a.pages.map((p) => ({ ...p, title: f(p.title), body: p.body && f(p.body) })) } : {}) }));
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(root, 'assets/data/announcements.json');
 
 // 官網每一頁的語言 → App 的 lookupOrder（CheckForUpdateUseCase.lookupOrder）
 export const LOOKUP = { zh: ['zh-Hant-TW', 'zh-Hant', 'zh', 'en'], en: ['en'], ja: ['ja', 'en'], ko: ['ko', 'en'] };
-const HOME = { zh: '/', en: '/en/', ja: '/ja/', ko: '/ko/' };
+const HOME = { zh: '/', 'zh-hk': '/zh-hk/', en: '/en/', ja: '/ja/', ko: '/ko/' };
 
 const str = (v) => (typeof v === 'string' ? v : null);
 const dict = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -137,6 +147,8 @@ export const PAGES = [
   { key: 'ko', htmlLang: 'ko', locale: 'ko_KR', title: '모든 공지 — TripEZGo', eyebrow: '공지', h1: '모든 공지',
     lede: '새 기능, 이벤트, 중요한 안내. 앱의 「자료 › 알림 › 공지」에서도 같은 내용을 볼 수 있어요.',
     empty: '현재 공지가 없습니다', fresh: 'NEW', head: (v, t) => `${v} 새로운 기능${t ? ': ' + t : ''}`, more: '펼치기', less: '접기' },
+  { key: 'zh-hk', dataKey: 'zh', convert: hkAnnouncement, htmlLang: 'zh-Hant-HK', locale: 'zh_HK', title: '所有公告 — TripEZGo', eyebrow: '公告', h1: '所有公告',
+    lede: '新功能、活動與重要通知。App 裡的「資料 › 通知 › 公告」亦可看到同一份。', empty: '目前沒有公告', fresh: '新', head: (v, t) => `${v} 新功能${t ? '：' + t : ''}`, more: '展開', less: '收合' },
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function slice(html, start, end) {
@@ -180,7 +192,7 @@ export function renderPage(page, items) {
   const header = dropHomeOnlyLanguages(slice(home, '<header class="site-header">', '</header>'))
     .replace(/href="#announcements"/g, `href="${self}" aria-current="page"`)
     .replace(/href="#/g, `href="${HOME[page.key]}#`)
-    .replace(/class="lang" href="(\/(?:en\/|ja\/|ko\/)?)"/g, (_, href) => `class="lang" href="${href}announcements/"`);
+    .replace(/class="lang" href="(\/(?:zh-hk\/|en\/|ja\/|ko\/)?)"/g, (_, href) => `class="lang" href="${href}announcements/"`);
   const footer = dropHomeOnlyLanguages(slice(home, '<footer class="site-footer">', '</footer>'));
   const skipLink = slice(home, '<a class="skip-link"', '</a>');
   const url = `https://tripezgo.com${self}`, img = `https://tripezgo.com/assets/img/og-${page.key}.png`;
@@ -288,11 +300,17 @@ ${footer}
 `;
 }
 
+/** 這一頁要畫的公告：香港繁中沒有自己的欄位，拿 zh 那一份換成香港用詞。 */
+export function pageItems(page, data) {
+  const items = data?.[page.dataKey || page.key] || [];
+  return page.convert ? localize(items, page.convert) : items;
+}
+
 export function writePages(data) {
   for (const page of PAGES) {
     const out = path.join(root, pagePath(page.key).slice(1), 'index.html');
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, renderPage(page, data?.[page.key] || []));
+    fs.writeFileSync(out, renderPage(page, pageItems(page, data)));
   }
   console.log('announcements: 寫了 ' + PAGES.map((p) => pagePath(p.key)).join('、'));
 }

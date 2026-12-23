@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build, day, siteLink, PAGES, pagePath, renderPage } from '../../tools/announcements.mjs';
+import { build, day, siteLink, PAGES, pagePath, renderPage, pageItems } from '../../tools/announcements.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -91,7 +91,7 @@ test('/announcements/ 四頁跟產生器、快照與首頁同步（改了首頁�
   const data = JSON.parse(read('assets/data/announcements.json'));
   for (const page of PAGES) {
     const file = pagePath(page.key).slice(1) + 'index.html';
-    assert.equal(read(file), renderPage(page, data[page.key]), file);
+    assert.equal(read(file), renderPage(page, pageItems(page, data)), file);
   }
 });
 
