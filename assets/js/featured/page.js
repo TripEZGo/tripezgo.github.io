@@ -59,7 +59,7 @@ export async function mount(options = {}) {
   const state = {
     ui: picked.ui,
     explicit: picked.explicit,
-    tab: 0, day: 1, menu: false, report: false, data: null, trip: null, kind: route?.trip ? 'trip' : 'author',
+    tab: 0, day: 1, country: '', menu: false, report: false, data: null, trip: null, kind: route?.trip ? 'trip' : 'author',
   };
   const loadMapKit = options.loadMapKit ?? createMapKitLoader({ ui: () => state.ui, location: win.location });
   const maps = createMapController({ loadMapKit });
@@ -175,7 +175,7 @@ export async function mount(options = {}) {
   /* ---- 讀資料 → 畫 ---- */
   async function open() {
     const mine = ++serial;
-    state.menu = false; state.report = false; state.tab = 0; state.day = 1; state.data = null; state.trip = null;
+    state.country = ''; state.menu = false; state.report = false; state.tab = 0; state.day = 1; state.data = null; state.trip = null;
     chrome();
     renderStatic(view.loadingHtml(state.ui, state.kind));
     let result;
@@ -230,6 +230,14 @@ export async function mount(options = {}) {
     if (action === 'tab') { state.tab = Number(target.dataset.tab); renderBody(); }
     else if (action === 'day') { state.day = Number(target.dataset.day); renderBody(); }
     else if (action === 'desc') { const el = target.closest('.fx-desc'); el.dataset.open = el.dataset.open === '1' ? '0' : '1'; fitDescription(el); }
+    else if (action === 'country') {
+      state.country = target.dataset.country;
+      const section = root.querySelector('.fx-trips');
+      if (section && state.data?.state === 'page') {
+        section.outerHTML = view.authorTripsHtml(state.ui, state.data, { countryName, country: state.country });
+        [...root.querySelectorAll('[data-action="country"]')].find((b) => b.dataset.country === state.country)?.focus();
+      }
+    }
     else if (action === 'menu') { state.menu = !state.menu; state.report = false; renderMenu(); }
     else if (action === 'report') { state.report = !state.report; renderMenu(); }
     else if (action === 'copy') {

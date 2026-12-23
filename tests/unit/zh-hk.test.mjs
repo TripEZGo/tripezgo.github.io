@@ -102,18 +102,17 @@ test('MapKit：香港站有自己的 token，origin 限 https://zh-hk.tripezgo.c
   assert.equal(hkToken.claims.exp, tw.claims.exp);
 });
 
-test('頁尾（精選旅程頁與 /open/ 畫的那一份）：香港繁中有自己的、其他語言列出香港與台灣兩個繁中', async () => {
+test('頁尾（精選旅程頁與 /open/ 畫的那一份）：香港繁中有自己的字；六種語言的介面都完整列出六個語言（含目前這個，稿上七站都列）', async () => {
   const { footerHtml, brandHtml } = await import('../../assets/js/chrome.js');
   const footer = footerHtml('zh-hk');
   assert.match(footer, /href="\/zh-hk\/privacy\.html">私隱政策</);
   assert.match(footer, /href="\/zh-hk\/terms\.html">用戶條款</);
-  assert.match(footer, /hreflang="zh-Hant" lang="zh-Hant">繁體中文（台灣）</);
-  assert.doesNotMatch(footer, /hreflang="zh-Hant-HK"/);
   assert.match(brandHtml('zh-hk'), /href="\/zh-hk\/"/);
-  for (const lang of ['zh', 'en', 'ja', 'ko', 'zh-cn']) {
+  const expected = [['/', 'zh-Hant', '繁體中文（台灣）'], ['/zh-hk/', 'zh-Hant-HK', '繁體中文（香港）'], ['/zh-cn/', 'zh-Hans', '简体中文'], ['/en/', 'en', 'English'], ['/ja/', 'ja', '日本語'], ['/ko/', 'ko', '한국어']];
+  for (const lang of ['zh', 'zh-hk', 'zh-cn', 'en', 'ja', 'ko']) {
     const html = footerHtml(lang);
-    assert.equal(lang === 'zh' ? 0 : 1, (html.match(/hreflang="zh-Hant" lang="zh-Hant">繁體中文（台灣）</g) || []).length, lang);
-    assert.equal(1, (html.match(/hreflang="zh-Hant-HK" lang="zh-Hant-HK">繁體中文（香港）</g) || []).length, lang);
+    const listed = [...html.matchAll(/<a href="([^"]+)" hreflang="([^"]+)" lang="[^"]+">([^<]+)<\/a>/g)].map((m) => [m[1], m[2], m[3]]);
+    assert.deepEqual(listed, expected, lang);
   }
 });
 

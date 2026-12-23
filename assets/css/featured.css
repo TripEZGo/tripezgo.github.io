@@ -36,7 +36,9 @@
 
 /* ───────── 旅程頁抬頭 ───────── */
 .fx-hero, .fx-apg { padding-top: 36px; }
-.fx-hero h1 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; margin: 20px 0 0; min-height: calc(var(--fx-title-lines, 1) * 1lh); }   /* 標題留最常見的行數：骨架換真頁不跳（桌機 1 行、手機 2 行） */
+.fx-hero h1 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; margin: 20px 0 0; }
+/* 骨架的標題留最常見的行數（桌機 1 行、手機 2 行）；真頁用自然高度，單行標題下面不留空（票 12 覆核：單欄不預留行數，骨架換真頁差的那一行接受） */
+.fx-hero[data-testid="fx-loading"] h1 { min-height: calc(var(--fx-title-lines, 1) * 1lh); }
 @media (max-width: 640px) { .fx-hero { --fx-title-lines: 2; } }
 .fx-by { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 8px; color: var(--fg); text-decoration: none; font-weight: 600; line-height: 1.35; }
 .fx-by .fx-i { color: var(--muted); }
@@ -74,7 +76,7 @@
 .fx-ov { display: grid; gap: 40px; margin-top: 28px; }
 @media (min-width: 900px) { .fx-ov:has(.fx-card):has(.fx-un) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; } }
 .fx-ov h2, .fx-trips h2 { font-size: var(--text-xl); font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin: 0; }
-.fx-card { display: grid; gap: 16px; padding: 24px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--page); }
+.fx-card { display: grid; gap: 16px; }   /* 總覽說明直接是頁面內容，不包卡片（稿 A2 圖說） */
 .fx-card h3 { font-size: var(--text-lg); margin: 8px 0 0; }
 .fx-card p { margin: 0; color: var(--fg-2); white-space: pre-line; }
 .fx-card-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); }
@@ -202,3 +204,9 @@
 /* 旅程名、作者名：手機 28px（clamp 的下限），行高 1.35（稿頁自己的 40px／1.05 不照抄） */
 .fx-hero h1, .fx-prof h1 { line-height: 1.35; }
 .fx-by:has(.fx-av.fx-sk) { flex-wrap: nowrap; }   /* 骨架的名稱是色塊，不折行 */
+/* 作者頁的國家篩選：沿用 /featured/ 的 .fa-chip，排不下就換行（不橫向捲動）；數字跟在名稱後面 */
+.fx-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.fx-filter .fa-chip { display: inline-flex; align-items: center; gap: 0; }
+.fx-filter .fa-chip .fx-n { color: inherit; font-size: inherit; font-weight: inherit; margin-inline-start: .35em; }
+.fx-filter .fa-chip.fx-sk { cursor: default; }
+.fx-trips .fx-grid { margin-top: 24px; }

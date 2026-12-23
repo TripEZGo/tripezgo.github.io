@@ -19,7 +19,7 @@ const UI = { 'zh-Hant': 'zh', 'zh-Hant-HK': 'zh-hk', 'zh-Hans': 'zh-cn', en: 'en
 const KYUSHU = D.trips['jp-kyushu-loop-8d'];
 const SUBURBS = D.trips['jp-tokyo-suburbs-summer-5d'];
 
-const body = () => tezgo({ formatVersion: 1, trip: { name: 'T', dayCount: 2, days: [{ place: { name: 'A' } }, { place: null }] }, events: [], files: [], overviewNote: { title: 'Note', paragraphs: [{ text: 'p' }] } });
+const body = () => tezgo({ formatVersion: 1, exportedAt: '2026-12-22T08:00:00Z', trip: { name: 'T', dayCount: 2, days: [{ place: { name: 'A' } }, { place: null }] }, events: [], files: [], overviewNote: { title: 'Note', paragraphs: [{ text: 'p' }] } });
 const liveTrip = (publisher, handle, revPrefix, created) => ({
   publisher: ref(publisher), handle, originalLanguage: 'zh-Hant',
   liveRevisions: CODES.map((c) => ref(`${revPrefix}-${c}`)), liveLanguages: CODES, isTakenDown: 0,
@@ -59,6 +59,12 @@ function records() {
     // 作者名「TripEZGo」：200% 大字時不能從字中間斷開
     'publisher-tripezgo': { handle: 'tripezgo', name: 'TripEZGo', languageCode: 'zh-Hant', links: '[]', avatar: asset('avatar.png') },
     'trip-tripezgo-x': liveTrip('publisher-tripezgo', 'x', 'rt'), ...revisions('rt', {}),
+    // 國家篩選：日本 4（含一趟日韓）、南韓 2、泰國 1，共 6 趟
+    'publisher-geo': { handle: 'geo', name: '地理人', languageCode: 'zh-Hant', links: '[]' },
+    ...Object.fromEntries([['a', ['JP']], ['b', ['JP']], ['c', ['JP']], ['d', ['KR']], ['e', ['TH']], ['f', ['JP', 'KR']]].flatMap(([h, codes]) => [
+      [`trip-geo-${h}`, { ...liveTrip('publisher-geo', h, `rg${h}`), countryCodes: codes }], ...Object.entries(revisions(`rg${h}`, {}))])),
+    'publisher-one': { handle: 'one', name: '單一國', languageCode: 'zh-Hant', links: '[]' },
+    'trip-one-a': { ...liveTrip('publisher-one', 'a', 'ro'), countryCodes: ['JP'] }, ...revisions('ro', {}),
     // 沒有封面、沒有描述、沒有版權文字的作者
     'publisher-bare': { handle: 'bare', name: '素人', languageCode: 'zh-Hant', links: '[]' },
     'trip-bare-x': liveTrip('publisher-bare', 'x', 'rb'), ...revisions('rb', {}),
@@ -427,3 +433,80 @@ for (const width of [240, 195]) {
     await context.close();
   });
 }
+
+/* ───── 抬頭的細節（票 12 覆核） ───── */
+test('旅程頁：「最後更新」在描述下面、主鈕上面', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@rich/long');
+  await expect(page.locator('.fx-stamp')).toHaveText('最後更新 2026/12/22');
+  const y = await page.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return [top('.fx-desc'), top('.fx-stamp'), top('.fx-acts')]; });
+  expect([...y].sort((a, b) => a - b)).toEqual(y);
+});
+
+test('總覽：內容直接是頁面內容，不包卡片（沒有框、沒有內距、沒有底色），左緣跟封面對齊', async ({ page }) => {
+  await setup(page);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/@rich/long');
+    await expect(page.getByTestId('fx-overview')).toBeVisible();
+    const r = await page.evaluate(() => {
+      const card = document.querySelector('[data-testid="fx-overview"] section'); const cs = getComputedStyle(card);
+      return { border: cs.borderTopWidth + cs.borderLeftWidth, padding: cs.paddingTop + cs.paddingLeft, bg: cs.backgroundColor, radius: cs.borderTopLeftRadius,
+        cardLeft: card.getBoundingClientRect().left, coverLeft: document.querySelector('.fx-cover').getBoundingClientRect().left };
+    });
+    expect(r.border, `寬 ${width}`).toBe('0px0px'); expect(r.padding).toBe('0px0px'); expect(r.bg).toBe('rgba(0, 0, 0, 0)'); expect(r.radius).toBe('0px');
+    expect(Math.abs(r.cardLeft - r.coverLeft)).toBeLessThan(1);
+  }
+});
+
+test('標題只有一行時真頁用自然高度，不預留第二行（骨架才預留）', async ({ page }) => {
+  await setup(page);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/@rich/long');
+  await expect(page.getByTestId('fx-title')).toBeVisible();
+  const r = await page.evaluate(() => { const h = document.querySelector('.fx-hero h1'); const by = document.querySelector('.fx-by'); const lh = parseFloat(getComputedStyle(h).lineHeight);
+    return { lines: Math.round(h.getBoundingClientRect().height / lh), gap: by.getBoundingClientRect().top - h.getBoundingClientRect().bottom }; });
+  expect(r.lines).toBe(1);
+  expect(r.gap).toBeLessThan(12);
+});
+
+/* ───── 作者頁的國家篩選 ───── */
+test('作者頁國家篩選：「全部」加有旅程的國家（名稱＋數量，多的在前）；選了只剩那個國家的旅程，標題的總數不變', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@geo');
+  const chips = page.locator('[data-action="country"]');
+  await expect(chips).toHaveText(['全部', '日本 4', '南韓 2', '泰國 1']);
+  await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('fx-trip-card')).toHaveCount(6);
+  await page.getByTestId('fx-country-KR').click();
+  await expect(page.getByTestId('fx-trip-card')).toHaveCount(2);
+  await expect(page.getByTestId('fx-country-KR')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('fx-country-all')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('fx-country-KR')).toBeFocused();
+  await expect(page.locator('.fx-trips h2 .fx-n')).toHaveText('6');
+  await page.getByTestId('fx-country-TH').click();
+  await expect(page.getByTestId('fx-trip-card')).toHaveCount(1);
+  await page.getByTestId('fx-country-all').click();
+  await expect(page.getByTestId('fx-trip-card')).toHaveCount(6);
+});
+
+test('作者頁國家篩選：版權宣告在清單最底；只有一個國家時沒有篩選', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@geo');
+  await page.getByTestId('fx-country-KR').click();
+  const order = await page.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return [y('.fx-filter'), y('.fx-grid'), y('.fx-cpr'), y('.site-footer')]; });
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  await page.goto('/@one');
+  await expect(page.getByTestId('fx-trip-card')).toHaveCount(1);
+  await expect(page.getByTestId('fx-filter')).toHaveCount(0);
+});
+
+test('作者頁國家篩選：排不下就換行，不橫向捲動；每顆至少 44 高', async ({ page }) => {
+  await setup(page);
+  await page.setViewportSize({ width: 240, height: 900 });
+  await page.goto('/@geo');
+  await expect(page.getByTestId('fx-filter')).toBeVisible();
+  const r = await page.evaluate(() => { const f = document.querySelector('.fx-filter'); const rows = new Set([...f.children].map((c) => Math.round(c.getBoundingClientRect().top)));
+    return { overflow: f.scrollWidth - f.clientWidth, rows: rows.size, minH: Math.min(...[...f.children].map((c) => c.getBoundingClientRect().height)), page: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+  expect(r.overflow).toBeLessThanOrEqual(0); expect(r.rows).toBeGreaterThan(1); expect(r.minH).toBeGreaterThanOrEqual(44); expect(r.page).toBeLessThanOrEqual(0);
+});

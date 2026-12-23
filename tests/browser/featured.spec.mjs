@@ -430,7 +430,17 @@ for (const width of [390, 768, 1280]) {
     await expect(page.getByTestId('fx-title')).toHaveText('京都三日');
     const real = await heroGeometry(page);
     for (const selector of HERO_BLOCKS) { expect(skeleton[selector], `骨架缺 ${selector}`).not.toBeNull(); expect(real[selector], `真頁缺 ${selector}`).not.toBeNull(); }
-    expect(skeleton).toEqual(real);
+    // 骨架的標題預留最常見的行數（手機 2 行、桌機 1 行），真頁用自然高度：單行標題時差 shift 這一段，其餘區塊高度一樣、位置整體平移 shift（票 12 覆核）
+    const shift = Math.round((skeleton['.fx-hero h1'].height - real['.fx-hero h1'].height) * 100) / 100;
+    console.log(`B|${width}|title skeleton ${skeleton['.fx-hero h1'].height}|real ${real['.fx-hero h1'].height}|shift ${shift}`);
+    expect(shift).toBeGreaterThanOrEqual(0);
+    for (const selector of HERO_BLOCKS) {
+      if (selector === '.fx-hero h1') continue;
+      expect(skeleton[selector].height, `${selector} 高度`).toBeCloseTo(real[selector].height, 1);
+      if (real[selector].height === 0) continue;   // 這個寬度不顯示的（手機的 QR）
+      const expectedTop = selector === '.fx-cover' ? real[selector].top : real[selector].top + shift;
+      expect(skeleton[selector].top, `${selector} 位置`).toBeCloseTo(expectedTop, 1);
+    }
   });
 }
 

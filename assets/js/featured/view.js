@@ -98,7 +98,7 @@ export function loadingHtml(ui, kind) {
   /* 作者頁骨架：封面、頭像、名稱、代稱、描述用跟真頁同一組元素與 class（名稱與代稱是透明的真字，行高跟真頁一樣）；旅程卡高度由資料決定，不畫 */
   return `<div class="fx-wrap fx-apg" data-testid="fx-loading" role="status"><span class="fa-sr">${esc(t.loadAuthor)}</span><div class="fx-cover fx-sk"></div>`
     + `<div class="fx-prof" aria-hidden="true"><span class="fx-av xl fx-sk">&nbsp;</span><div><h1><span class="fx-sk fx-sk-ghost">TripEZGo</span></h1><p class="fx-handle"><span class="fx-sk fx-sk-ghost">@tripezgo</span></p>${authorDescSkeleton}</div></div>`
-    + `<section class="fx-trips" aria-hidden="true"><h2><span class="fx-sk fx-sk-ghost">${esc(t.tripsH)}</span></h2><div class="fx-grid">${Array.from({ length: 4 }, () => '<div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3><span class="fx-sk fx-sk-ghost">TripEZGo</span></h3><p class="fx-pl"><span class="fx-sk fx-sk-ghost">TripEZGo</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk">&nbsp;</span><span class="fx-sk fx-sk-ghost">TripEZGo</span></span></div></div>').join('')}</div></section></div>`;
+    + `<section class="fx-trips" aria-hidden="true"><h2><span class="fx-sk fx-sk-ghost">${esc(t.tripsH)}</span></h2><div class="fx-filter">${[t.all, 4, 4, 4].map((label) => `<span class="fa-chip fx-sk fx-sk-ghost">${esc(label)}</span>`).join('')}</div><div class="fx-grid">${Array.from({ length: 4 }, () => '<div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3><span class="fx-sk fx-sk-ghost">TripEZGo</span></h3><p class="fx-pl"><span class="fx-sk fx-sk-ghost">TripEZGo</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk">&nbsp;</span><span class="fx-sk fx-sk-ghost">TripEZGo</span></span></div></div>').join('')}</div></section></div>`;
 }
 
 /** kind：'down'（已下架，author 還在就有入口）、'noLang'（沒有這個語言的版本，同樣有作者入口）、'err'（讀取失敗＋重試）。 */
@@ -194,20 +194,36 @@ export function mapHtml(ui, trip, live, day) {
 const authorCoverHtml = (author) => (safeURL(author.coverURL)
   ? `<div class="fx-cover" data-testid="fx-author-cover"><img class="fx-cover-img" src="${esc(author.coverURL)}" alt="" loading="lazy" decoding="async" style="object-position: ${(author.coverFocus?.x ?? 0.5) * 100}% ${(author.coverFocus?.y ?? 0.5) * 100}%"></div>` : '');
 
-export function authorPageHtml(ui, { author, trips }, { qr, countryName, year, pageURL }) {
+/** 作者頁的旅程區：標題＋國家篩選＋旅程卡。country 是選中的國家代碼（'' ＝ 全部）。
+ *  篩選鈕＝「全部」加上有旅程的國家（名稱＋數量，多的在前），排不下就換行；只有一個國家時沒有篩選（篩了也一樣）。 */
+export function authorTripsHtml(ui, { author, trips }, { countryName, country = '' }) {
   const t = strings[ui];
   const al = langAttr(ui, author.languageCode);
-  const links = author.links.map((l) => `<a class="btn btn-ghost" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}${icon('ext', 'xs')}</a>`).join('');
-  const cards = trips.map((x) => {
+  if (!trips.length) return '';
+  const counts = new Map();
+  for (const x of trips) for (const code of new Set(x.countryCodes)) counts.set(code, (counts.get(code) ?? 0) + 1);
+  const countries = [...counts].filter(([code]) => countryName(code)).sort((p, q) => q[1] - p[1] || (countryName(p[0]) < countryName(q[0]) ? -1 : 1));
+  const selected = counts.has(country) ? country : '';
+  const chip = (code, label, n) => `<button type="button" class="fa-chip${code === selected ? ' on' : ''}" data-action="country" data-country="${esc(code)}" data-testid="fx-country-${esc(code || 'all')}" aria-pressed="${code === selected}">${esc(label)}${n === null ? '' : `<span class="fx-n"> ${n}</span>`}</button>`;
+  const filter = countries.length > 1
+    ? `<div class="fx-filter" role="group" aria-label="${esc(t.tripsH)}" data-testid="fx-filter">${chip('', t.all, null)}${countries.map(([code, n]) => chip(code, countryName(code), n)).join('')}</div>` : '';
+  const shown = selected ? trips.filter((x) => x.countryCodes.includes(selected)) : trips;
+  const cards = shown.map((x) => {
     const place = [t.days(x.dayCount), ...x.countryCodes.map(countryName).filter(Boolean)].join(t.sep);
     return `<a class="fx-tp" data-testid="fx-trip-card" href="${tripPath(x.publisherHandle, x.tripHandle)}">`
       + `<div class="fx-tp-cv">${img(x.coverURL, 'fx-cover-img')}</div><div><h3${langAttr(ui, x.originalLanguage)}>${esc(x.title)}</h3><p class="fx-pl">${esc(place)}</p>`
       + `<span class="fx-tp-by">${avatar(author, 'sm')}<span${al}>${esc(author.name)}</span></span></div></a>`;
   }).join('');
+  return `<section class="fx-trips" data-testid="fx-trips"><h2>${esc(t.tripsH)}<span class="fx-n">${trips.length}</span></h2>${filter}<div class="fx-grid">${cards}</div></section>`;
+}
+
+export function authorPageHtml(ui, { author, trips }, { qr, countryName, year, pageURL }) {
+  const al = langAttr(ui, author.languageCode);
+  const links = author.links.map((l) => `<a class="btn btn-ghost" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}${icon('ext', 'xs')}</a>`).join('');
   return `<div class="fx-apg"><div class="fx-wrap">${authorCoverHtml(author)}`
     + `<div class="fx-prof">${avatar(author, 'xl')}<div><h1${al} data-testid="fx-author-name">${esc(author.name)}</h1><p class="fx-handle">@${esc(author.handle)}</p>${descriptionHtml(ui, author.bio, author.languageCode, 'fx-bio')}</div>${qrBlock(ui, qr)}`
     + (links ? `<div class="fx-links">${links}</div>` : '') + '</div>'
-    + (trips.length ? `<section class="fx-trips"><h2>${esc(t.tripsH)}<span class="fx-n">${trips.length}</span></h2><div class="fx-grid">${cards}</div></section>` : '')
+    + authorTripsHtml(ui, { author, trips }, { countryName })
     + '</div></div>'
     + copyrightHtml(ui, { kind: 'author', author, year, language: CONTENT_LANG[ui], pageURL });
 }

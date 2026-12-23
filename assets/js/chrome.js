@@ -3,6 +3,11 @@
  * 首頁三個語言版本（/、/en/、/ja/）的頁尾逐字搬過來；樣式在 /assets/css/chrome.css。
  * 首頁另有 /ko/，但公開頁與 /open/ 沒有韓文介面，所以這裡沒有 ko 那一份，只在連結裡多一個 한국어。
  * 公開頁是在頁內切語言的，所以頁尾用這一支照當下的語言畫，而不是寫死在 HTML 裡。 */
+/* 頁尾「語言」那一欄：六個介面語言全列、順序固定，含目前這個（稿上每一站都七個站名全列；使用者 2026-12-23）。
+ * 各語言的 links 裡原本只列「別的語言」，這裡統一換掉。 */
+const LANG_LINKS = [['/', '繁體中文（台灣）', 'zh-Hant'], ['/zh-hk/', '繁體中文（香港）', 'zh-Hant-HK'], ['/zh-cn/', '简体中文', 'zh-Hans'],
+  ['/en/', 'English', 'en'], ['/ja/', '日本語', 'ja'], ['/ko/', '한국어', 'ko']];
+
 const FOOTER = {
   zh: {
     home: '/', label: 'TripEZGo 首頁', tag: '旅行規劃、旅途所需一次搞定。', width: '32ch', nav: '頁尾導覽',
@@ -77,9 +82,9 @@ export function footerHtml(lang) {
     + (hl ? ' hreflang="' + hl + '" lang="' + hl + '"' : '')
     + (href.startsWith('http') ? ' target="_blank" rel="noopener"' : '') + '>' + esc(text) + '</a></li>';   // 聯絡表單等站外連結開新視窗
   // 頁尾 A 款（Open Design 稿 site-footer-redesign，使用者 2026-11-09）：網站／條款／語言三組，社群自成第四組
-  const langs = f.links.filter((l) => l[2]);
+  const langs = LANG_LINKS;
   const legal = f.links.filter((l) => !l[2] && /(privacy|terms)\.html$/.test(l[0]));
-  const site = f.links.filter((l) => !langs.includes(l) && !legal.includes(l));
+  const site = f.links.filter((l) => !l[2] && !legal.includes(l));
   site.push(['https://sound.tripezgo.com/', ({zh:'旅行 x 音樂','zh-hk':'旅行 x 音樂','zh-cn':'旅行 x 音乐',en:'Travel x Music',ja:'旅行 x 音楽',ko:'여행 x 음악'})[lang] || '旅行 x 音樂']);
   const group = (cls, head, items) => '<div class="footer-group footer-group--' + cls + '"><h2 class="footer-heading">' + esc(head)
     + '</h2><ul>' + items.map(a).join('') + '</ul></div>';
