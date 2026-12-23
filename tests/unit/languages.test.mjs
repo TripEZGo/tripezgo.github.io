@@ -1,5 +1,5 @@
-/* 網站的四種語言（2026-10-12 加了韓文）：每一頁的語言下拉、hreflang 與 sitemap 都要四語互通。
- * 加第五種語言時，從 SITE_LANGS 開始改，這裡會把漏掉的頁指出來。 */
+/* 網站的五種語言（2026-10-12 加了韓文，2026-12-23 加了香港繁中）：每一頁的語言下拉、hreflang 與 sitemap 都要互通。
+ * 加下一種語言時，從 SITE_LANGS 開始改，這裡會把漏掉的頁指出來。 */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -11,7 +11,8 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 
 /** 語言代碼 → 網址前綴與下拉上的名稱 */
 const SITE_LANGS = {
-  'zh-Hant': { prefix: '/', name: '繁體中文' },
+  'zh-Hant': { prefix: '/', name: '繁體中文（台灣）' },
+  'zh-Hant-HK': { prefix: '/zh-hk/', name: '繁體中文（香港）' },
   en: { prefix: '/en/', name: 'English' },
   ja: { prefix: '/ja/', name: '日本語' },
   ko: { prefix: '/ko/', name: '한국어' },
@@ -27,7 +28,7 @@ test('every language has every page', () => {
   for (const lang of Object.keys(SITE_LANGS)) for (const page of PAGES) assert.ok(existsSync(join(root, fileOf(lang, page))), fileOf(lang, page));
 });
 
-test('each page\'s language menu shows its own language and links to the same page in the other three', () => {
+test('each page\'s language menu shows its own language and links to the same page in the other four', () => {
   for (const lang of Object.keys(SITE_LANGS)) for (const page of PAGES) {
     const html = read(fileOf(lang, page));
     const at = html.indexOf('<details class="lang-menu">');   // 頁首另有漢堡選單的 <details>，從語言選單開頭往後找它自己的結尾
@@ -51,7 +52,7 @@ test('the <html lang> matches the folder', () => {
   }
 });
 
-test('homepages and legal pages list all four languages as hreflang alternates', () => {
+test('homepages and legal pages list every language as hreflang alternates', () => {
   for (const lang of Object.keys(SITE_LANGS)) for (const page of ['index.html', 'privacy.html', 'terms.html']) {
     const html = read(fileOf(lang, page));
     for (const l of Object.keys(SITE_LANGS)) {
@@ -60,7 +61,7 @@ test('homepages and legal pages list all four languages as hreflang alternates',
   }
 });
 
-test('the sitemap lists every language of the homepage and legal pages, each with all four alternates', () => {
+test('the sitemap lists every language of the homepage and legal pages, each with every alternate', () => {
   const xml = read('sitemap.xml');
   for (const page of ['index.html', 'privacy.html', 'terms.html']) for (const lang of Object.keys(SITE_LANGS)) {
     const loc = `https://tripezgo.com${urlOf(lang, page)}`;
@@ -75,7 +76,7 @@ test('the sitemap lists every language of the homepage and legal pages, each wit
 
 test('the 404 page links to every language\'s homepage', () => {
   const html = read('404.html');
-  for (const lang of ['en', 'ja', 'ko']) assert.ok(html.includes(`href="${SITE_LANGS[lang].prefix}" hreflang="${lang}"`), lang);
+  for (const lang of ['zh-Hant-HK', 'en', 'ja', 'ko']) assert.ok(html.includes(`href="${SITE_LANGS[lang].prefix}" hreflang="${lang}"`), lang);
 });
 
 test('the Simplified Chinese homepage (/zh-cn/) is its own language: html lang, canonical, a menu that lists the others, hreflang alternates both ways', () => {
@@ -85,8 +86,8 @@ test('the Simplified Chinese homepage (/zh-cn/) is its own language: html lang, 
   const at = html.indexOf('<details class="lang-menu">');
   const menu = html.slice(at, html.indexOf('</details>', at));
   assert.match(menu, /<summary>简体中文<\/summary>/);
-  assert.deepEqual([...menu.matchAll(/hreflang="([^"]+)" lang=/g)].map((m) => m[1]).sort(), ['en', 'ja', 'ko', 'zh-Hant']);
-  for (const l of ['zh-Hant', 'en', 'ja', 'ko', 'zh-Hans']) assert.ok(html.includes(`hreflang="${l}" href=`), l);
+  assert.deepEqual([...menu.matchAll(/hreflang="([^"]+)" lang=/g)].map((m) => m[1]).sort(), ['en', 'ja', 'ko', 'zh-Hant', 'zh-Hant-HK']);
+  for (const l of ['zh-Hant', 'zh-Hant-HK', 'en', 'ja', 'ko', 'zh-Hans']) assert.ok(html.includes(`hreflang="${l}" href=`), l);
   for (const lang of Object.keys(SITE_LANGS)) assert.ok(read(fileOf(lang, 'index.html')).includes('<link rel="alternate" hreflang="zh-Hans" href="https://tripezgo.com/zh-cn/">'), lang);
   assert.doesNotMatch(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ''), /[一-鿿]*(隱私權|註冊|離線|購物清單|總覽)/, '還有繁體詞');
 });

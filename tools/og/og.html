@@ -41,17 +41,18 @@
   const COPY = {
     'zh-cn': ['旅行规划、旅途所需<br>[一次搞定]', '日历排行程，时间轴排路程。'],
     zh: ['旅行規劃、旅途所需<br>[一次搞定]', '行事曆排行程，時間軸排路程。'],
+    'zh-hk': ['旅行規劃、旅途所需<br>[一次搞定]', '日曆排行程，時間軸排路程。'],
     en: ['Plan the trip, carry what it needs — [all in one app]', 'Plan events on a calendar. Plan legs on a timeline. See the next stop on the Lock Screen.'],
     ja: ['旅の計画も、<br>旅先で要るものも、<br>[これひとつで]', 'カレンダーで予定を、タイムラインで移動を組みます。'],
     ko: ['여행 계획부터 여행길에 필요한 것까지, [앱 하나로]', '캘린더로 일정을, 타임라인으로 이동을 짭니다.'],
   };
   const lang = new URLSearchParams(location.search).get('lang') || 'zh';
-  document.body.dataset.lang = lang;
+  document.body.dataset.lang = lang === 'zh-hk' ? 'zh' : lang;   // 字型與字級跟繁中一樣
   document.getElementById('h1').innerHTML = COPY[lang][0].replace(/\[([^\]]+)\]/, '<em>$1</em>');
   document.getElementById('sub').textContent = COPY[lang][1];
   const img = document.getElementById('shot');
   img.onload = () => document.fonts.ready.then(() => { document.documentElement.dataset.ready = '1'; });
-  img.src = `../../assets/img/shots/v2/${lang === "zh-cn" ? "zh-Hans" : lang}/calendar.webp`;
+  img.src = `../../assets/img/shots/v2/${lang === "zh-cn" ? "zh-Hans" : lang === "zh-hk" ? "zh" : lang}/calendar.webp`;
 </script>
 </body>
 </html>
