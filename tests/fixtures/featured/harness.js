@@ -14,12 +14,16 @@ if (new URLSearchParams(location.search).has('auto')) {
   const fail = () => {
     if (scenario.failures > 0) { scenario.failures -= 1; throw Object.assign(new Error('offline'), { ckErrorCode: 'SERVICE_UNAVAILABLE' }); }
   };
+  /* scenario.gate：資料卡著不放，測試呼叫 window.__releaseData() 才回（量「讀取中」的畫面用） */
+  let gated;
+  const gate = () => (scenario.gate ? (gated ??= new Promise((resolve) => { globalThis.__releaseData = resolve; })) : undefined);
   const CloudKit = {
     configure() {},
     getContainer: () => ({
       publicCloudDatabase: {
-        async fetchRecords(names) { fail(); return { records: names.map(raw) }; },
+        async fetchRecords(names) { await gate(); fail(); return { records: names.map(raw) }; },
         async performQuery(query) {
+          await gate();
           fail();
           const target = query.filterBy[0].fieldValue.value.recordName;
           const records = Object.entries(scenario.records)

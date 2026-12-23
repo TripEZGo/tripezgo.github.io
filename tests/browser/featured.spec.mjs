@@ -4,6 +4,7 @@
 import { test, expect as baseExpect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { tezgo } from '../helpers/zip-builder.mjs';
+import { throttle, observeShifts, readShifts, report } from '../helpers/layout-shift.mjs';
 import { reportMailto, reportCategories } from '../../assets/js/featured/mail.js';
 
 /* 開發機常常同時有很多別的工作在跑，5 秒的預設等不夠 */
@@ -39,6 +40,9 @@ function records() {
     'trip-nagi-kyoto-3d': { publisher: ref('publisher-nagi'), handle: 'kyoto-3d', originalLanguage: 'zh-Hant', liveRevisions: [ref('rev-zh'), ref('rev-en')], liveLanguages: ['zh-Hant', 'en'], liveTitles: ['京都三日', 'Kyoto in 3 Days'], dayCount: 3, countryCodes: ['JP'], isTakenDown: 0, cover: asset('cover.png') },
     'trip-nagi-osaka-2d': { publisher: ref('publisher-nagi'), handle: 'osaka-2d', originalLanguage: 'zh-Hant', liveRevisions: [ref('rev-zh')], liveLanguages: ['zh-Hant'], liveTitles: ['大阪兩日'], dayCount: 2, countryCodes: ['JP'], isTakenDown: 1 },
     'trip-nagi-nara-1d': { publisher: ref('publisher-nagi'), handle: 'nara-1d', originalLanguage: 'ja', liveRevisions: [ref('rev-zh')], liveLanguages: ['ja'], liveTitles: ['奈良日帰り'], dayCount: 1, countryCodes: ['JP'], isTakenDown: 0, cover: asset('cover.png') },
+    'publisher-wide': { handle: 'wide', name: '旅人小凪', languageCode: 'zh-Hant', bio: '住台南的上班族。', links: '[]', cover: asset('author-cover.png') },
+    'trip-wide-long-title': { publisher: ref('publisher-wide'), handle: 'long-title', originalLanguage: 'zh-Hant', liveRevisions: [ref('rev-long')], liveLanguages: ['zh-Hant'], liveTitles: ['北海道 6 日｜札幌・定山溪・小樽・富良野美瑛・旭川・函館・洞爺湖・登別溫泉（冬季限定雪祭與滑雪行程）'], dayCount: 6, countryCodes: ['JP'], isTakenDown: 0, cover: asset('cover.png') },
+    'rev-long': { languageCode: 'zh-Hant', body: asset('body-long'), attachmentIDs: [] },
     'rev-zh': { languageCode: 'zh-Hant', body: asset('body-zh'), attachmentIDs: [] },
     'rev-en': { languageCode: 'en', body: asset('body-en'), attachmentIDs: [] },
   };
@@ -48,6 +52,7 @@ async function setup(page, { scenario = {}, locale } = {}) {
   await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
   await page.route('https://cvws.icloud-content.com/**', (route) => {
     const name = route.request().url().split('/').pop();
+    if (name === 'body-long') return route.fulfill({ body: Buffer.from(bodyFor('北海道 6 日｜札幌・定山溪・小樽・富良野美瑛・旭川・函館・洞爺湖・登別溫泉（冬季限定雪祭與滑雪行程）')), headers: CORS });
     if (name === 'body-zh') return route.fulfill({ body: Buffer.from(bodyFor('京都三日')), headers: CORS });
     if (name === 'body-en') return route.fulfill({ body: Buffer.from(bodyFor('Kyoto in 3 Days')), headers: CORS });
     return route.fulfill({ body: PICTURE, contentType: 'image/svg+xml', headers: CORS });
@@ -402,3 +407,83 @@ test('footer 四種語言各畫一次（韓文有自己的）', async ({ page })
     await expect(page.locator('.footer-heading').first()).toHaveText(heading);
   }
 });
+
+/* 票 10 追加 B：讀取中的整頁骨架跟真頁同尺寸。逐塊比（封面、標題、作者列、天數、更新日期、CTA＋QR、分頁列）的上緣與高度，差 0；
+ * 分頁底下的內容（總覽卡、清單）高度由資料決定，骨架只佔一塊，不在比對裡。 */
+const HERO_BLOCKS = ['.fx-cover', '.fx-hero h1', '.fx-by', '.fx-facts', '.fx-stamp', '.fx-acts', '.fx-qr', '.fx-cta', '.fx-seg'];
+const heroGeometry = (page) => page.evaluate((selectors) => Object.fromEntries(selectors.map((s) => {
+  const el = document.querySelector(s); if (!el) return [s, null];
+  const r = el.getBoundingClientRect(); return [s, { top: Math.round((r.top + scrollY) * 100) / 100, height: Math.round(r.height * 100) / 100 }];
+})), HERO_BLOCKS);
+for (const width of [390, 768, 1280]) {
+  test(`B 單趟頁讀取中的骨架（寬 ${width}）：封面、標題、作者列、天數、更新日期、CTA＋QR、分頁列的位置與高度跟真頁一樣（差 0）`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await setup(page, { scenario: { gate: true, qr: true } });
+    await page.goto('/@nagi/kyoto-3d');
+    await expect(page.getByTestId('fx-loading')).toBeVisible();
+    const skeleton = await heroGeometry(page);
+    await page.evaluate(() => window.__releaseData());
+    await expect(page.getByTestId('fx-title')).toHaveText('京都三日');
+    const real = await heroGeometry(page);
+    for (const selector of HERO_BLOCKS) { expect(skeleton[selector], `骨架缺 ${selector}`).not.toBeNull(); expect(real[selector], `真頁缺 ${selector}`).not.toBeNull(); }
+    expect(skeleton).toEqual(real);
+  });
+}
+
+test('C 總覽本文圖：有寬高就用真的比例（aspect-ratio），沒有就固定 4:3 並 object-fit，圖還沒載入框就是最終大小', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@nagi/kyoto-3d');
+  await expect(page.getByTestId('fx-overview')).toBeVisible();
+  const sizes = await page.evaluate(() => {
+    const host = document.querySelector('[data-testid="fx-overview"] .fx-card') ?? document.querySelector('[data-testid="fx-overview"]');
+    const make = (style) => { const img = document.createElement('img'); img.className = 'fx-note-img'; if (style) img.setAttribute('style', style); host.appendChild(img); const r = img.getBoundingClientRect(); const out = { width: r.width, height: r.height, fit: getComputedStyle(img).objectFit }; img.remove(); return out; };
+    return { none: make(''), wide: make('aspect-ratio: 2000 / 1000'), tall: make('aspect-ratio: 1000 / 2000') };
+  });
+  expect(Math.abs(sizes.none.height - sizes.none.width * 3 / 4)).toBeLessThan(0.5);
+  expect(sizes.none.fit).toBe('cover');
+  expect(Math.abs(sizes.wide.height - sizes.wide.width / 2)).toBeLessThan(0.5);
+  expect(Math.abs(sizes.tall.height - sizes.tall.width * 2)).toBeLessThan(0.5);
+});
+
+/* 票 10 追加 D：載入過程的版面位移（CLS）與骨架 → 真頁的 document 高度變化。CPU 4 倍慢、網路慢；三種寬度；一般、長標題、英文站。
+ * 數字印成 SHIFT| 開頭的行；斷言只擋「整頁骨架 → 真頁」這個 B、C 修的位移不能大。 */
+for (const width of [390, 768, 1280]) {
+  for (const [label, path, locale] of [['一般', '/@nagi/kyoto-3d', 'zh-TW'], ['長標題', '/@wide/long-title', 'zh-TW'], ['英文', '/@nagi/kyoto-3d', 'en-US']]) {
+    test.describe(`D 單趟頁 ${width} ${label}`, () => {
+      test.use({ locale });
+      test('量 CLS 與高度', async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await setup(page, { scenario: { gate: true, qr: true } });
+        await observeShifts(page, '[data-testid="fx-loading"]');
+        await throttle(page);
+        await page.goto(path);
+        await expect(page.getByTestId('fx-loading')).toBeVisible();
+        await page.waitForTimeout(800);
+        await page.evaluate(() => window.__releaseData());
+        await expect(page.getByTestId('fx-title')).toBeVisible({ timeout: 60_000 });
+        await page.waitForTimeout(1500);
+        const r = await readShifts(page);
+        report('單趟頁', width, label, r);
+        expect(r.cls).toBeLessThan(0.1);
+      });
+    });
+  }
+  for (const [label, path, locale] of [['一般', '/@nagi', 'zh-TW'], ['英文', '/@nagi', 'en-US']]) {
+    test.describe(`D 作者頁 ${width} ${label}`, () => {
+      test.use({ locale });
+      test('量 CLS 與高度', async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await setup(page, { scenario: { gate: true } });
+        await observeShifts(page, '[data-testid="fx-loading"]');
+        await throttle(page);
+        await page.goto(path);
+        await expect(page.getByTestId('fx-loading')).toBeVisible();
+        await page.waitForTimeout(800);
+        await page.evaluate(() => window.__releaseData());
+        await expect(page.getByTestId('fx-author-name')).toBeVisible({ timeout: 60_000 });
+        await page.waitForTimeout(1500);
+        report('作者頁', width, label, await readShifts(page));
+      });
+    });
+  }
+}
