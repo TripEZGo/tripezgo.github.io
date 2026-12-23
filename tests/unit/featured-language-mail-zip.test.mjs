@@ -83,7 +83,7 @@ test('zip：壞檔丟 ZipError', async () => {
   await assert.rejects(zipFile(bytes, 'a'), ZipError);
 });
 
-test('回報信：香港繁中用 App 的 zh-Hant-HK 字（地點唔存在或已結業）；zh-HK／zh-Hant-HK／zh-MO 都走香港', async () => {
+test('回報信：香港繁中用 App 的 zh-Hant-HK 字（書面語：地點不存在或已結業）；zh-HK／zh-Hant-HK／zh-MO 都走香港', async () => {
   const { mailLanguage } = await import('../../assets/js/featured/mail.js');
   assert.deepEqual(['zh-HK', 'zh-Hant-HK', 'zh-MO', 'zh-TW', 'zh-Hant', 'zh-CN'].map(mailLanguage), ['zh-hk', 'zh-hk', 'zh-hk', 'zh-tw', 'zh-tw', 'zh-cn']);
 });

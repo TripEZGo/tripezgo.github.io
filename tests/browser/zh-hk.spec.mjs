@@ -48,7 +48,7 @@ test('觀察器：之後才加進頁面的字、屬性也換成香港用詞，�
 });
 
 test('/open/：zh-HK 的瀏覽器看到香港版字、html lang 是 zh-Hant-HK；zh-TW 不變；沒有 CSP 違規', async ({ browser }) => {
-  for (const [locale, lang, head] of [['zh-HK', 'zh-Hant-HK', '呢條連結唔完整'], ['zh-MO', 'zh-Hant-HK', '呢條連結唔完整'], ['zh-TW', 'zh-Hant-TW', '這條連結不完整']]) {
+  for (const [locale, lang, head] of [['zh-HK', 'zh-Hant-HK', '此連結不完整'], ['zh-MO', 'zh-Hant-HK', '此連結不完整'], ['zh-TW', 'zh-Hant-TW', '這條連結不完整']]) {
     const context = await browser.newContext({ locale });
     const page = await context.newPage();
     const seen = [];
@@ -62,6 +62,6 @@ test('/open/：zh-HK 的瀏覽器看到香港版字、html lang 是 zh-Hant-HK�
   const context = await browser.newContext({ locale: 'zh-HK' });
   const page = await context.newPage();
   await page.goto('/open/#' + encodeURIComponent('https://www.tripezgo.com/trip/#5f0c2a9e7d3b41c8a6e2f19b0d4c7a31.AAcOFRwjKjE4P0ZNVFtiaXB3foWMk5qhqK-2vcTL0tk'));
-  await expect(page.locator('#head')).toHaveText('呢個連結已停用');
+  await expect(page.locator('#head')).toHaveText('此連結已停用');
   await context.close();
 });

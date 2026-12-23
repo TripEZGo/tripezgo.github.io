@@ -78,7 +78,7 @@ test('隱私權與條款：只換用詞，法律內容一個字不動（準據�
 
 test('/open/：zh-HK、zh-MO、zh-Hant-HK 走香港繁中，zh-TW 與 zh-Hans-HK 照舊；「這個連結已停用」跟 App 一字不差', () => {
   const html = read('open/index.html');
-  assert.ok(html.includes("disabled: '呢個連結已停用'"));   // App 的 zh-Hant-HK（Scripts/i18n/maps 的「這個連結已停用」）
+  assert.ok(html.includes("disabled: '此連結已停用'"));   // 香港書面語（使用者 2026-12-23：全站書面語，不用 App 的粵語口語）
   const pick = html.match(/var key = (.*);\n/)[1];
   const run = (tag, saved = null) => new Function('STRINGS', 'saved', 'tag', `return ${pick};`)({ zh: 1, 'zh-hk': 1, en: 1, ja: 1 }, saved, tag);
   for (const [tag, key] of [['zh-hk', 'zh-hk'], ['zh-mo', 'zh-hk'], ['zh-hant-hk', 'zh-hk'], ['zh-hant-mo', 'zh-hk'], ['zh-tw', 'zh'], ['zh-hant', 'zh'], ['zh-hans-hk', 'zh'], ['zh', 'zh'], ['ja-jp', 'ja'], ['fr', 'en']]) assert.equal(run(tag), key, tag);
@@ -127,4 +127,18 @@ test('/announcements/：香港頁不放台灣的價格（NT$… → NT$…），
   assert.equal(items[0].body, '全部打開。\n兌換到 12/31 為止。');
   const tw = pageItems(pages.find((p) => p.key === 'zh'), { zh: [{ id: 'p', date: '2026-12-01', title: '限時活動', body: 'NT$1,290 → NT$0，兌換到 12/31 為止。' }] });
   assert.equal(tw[0].body, 'NT$1,290 → NT$0，兌換到 12/31 為止。');
+});
+
+test('香港站全站書面語（使用者 2026-12-23）：/open/、精選旅程頁、回報信的 zh-hk 字串沒有粵語口語字', async () => {
+  const CANTONESE = /[喺呢嘅唔冇睇咗撳埋嗰啲哋搵嚟咁佢]/;
+  const { strings } = await import('../../assets/js/featured/strings.js');
+  const { readFileSync } = await import('node:fs');
+  const flat = (o) => Object.values(o).flatMap((v) => typeof v === 'function' ? [v('作者'), v(1)] : typeof v === 'object' ? flat(v) : [String(v)]);
+  for (const s of flat(strings['zh-hk'])) assert.doesNotMatch(s, CANTONESE, s);
+  const open = readFileSync(new URL('../../open/index.html', import.meta.url), 'utf8');
+  const block = open.slice(open.indexOf("'zh-hk': {"), open.indexOf("home: '/zh-hk/'"));
+  assert.doesNotMatch(block.replace(/\/\*[\s\S]*?\*\//g, ''), CANTONESE);
+  const mail = readFileSync(new URL('../../assets/js/featured/mail.js', import.meta.url), 'utf8');
+  const mb = mail.slice(mail.indexOf("'zh-hk': {"));
+  assert.doesNotMatch(mb.slice(0, mb.indexOf('\n  },')), CANTONESE);
 });
