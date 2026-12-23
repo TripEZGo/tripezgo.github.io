@@ -31,6 +31,10 @@ export const PAGES = [
   { key: 'ko', pick: '한국어', htmlLang: 'ko', hl: 'ko', locale: 'ko_KR', home: '/ko/', out: 'ko/contact/index.html',
     title: '문의하기 — TripEZGo', h1: '문의하기', lede: '사용 중 문제, 기능 제안, 결제 문의, 제휴 제안을 여기에서 남겨 주세요. 남겨 주신 이메일로 답변드립니다.',
     cta: '문의 양식 열기', fallback: '이메일로 보내셔도 됩니다:' },
+  // 香港繁中（2026-12-23）：用詞照 App 的 zh-Hant-HK、書面語（見 tools/zh-hk-vocab.json）；整句是草譯，等人校。表單的「語言」選項只有繁體中文，預填它
+  { key: 'zh-hk', pick: '繁體中文', htmlLang: 'zh-Hant-HK', hl: 'zh-HK', locale: 'zh_HK', home: '/zh-hk/', out: 'zh-hk/contact/index.html',
+    title: '聯絡我們 — TripEZGo', h1: '聯絡我們', lede: '使用問題、功能建議、付費問題與合作提案，都可以在這裡寄給我們。我們會以你留下的電郵地址回覆。',
+    cta: '開啟聯絡表單', fallback: '亦可直接電郵至' },
 ];
 const CONTACT_PATH = Object.fromEntries(PAGES.map((p) => [p.home, p.home + 'contact/']));
 /** 簡體中文只有首頁（tests/unit/languages.test.mjs 的 HOME_ONLY）：從首頁抽來的頁首語言選單與頁尾，要拿掉指到 /zh-cn/ 的那一條，
@@ -51,7 +55,7 @@ export function render(page) {
   const home = readFileSync(join(root, page.home.slice(1), 'index.html'), 'utf8');
   const header = dropHomeOnlyLanguages(slice(home, '<header class="site-header">', '</header>'))
     .replace(/href="#/g, `href="${page.home}#`)
-    .replace(/class="lang" href="(\/(?:en\/|ja\/|ko\/)?)"/g, (_, href) => `class="lang" href="${CONTACT_PATH[href]}"`);
+    .replace(/class="lang" href="(\/(?:zh-hk\/|en\/|ja\/|ko\/)?)"/g, (_, href) => `class="lang" href="${CONTACT_PATH[href]}"`);
   const footer = dropHomeOnlyLanguages(slice(home, '<footer class="site-footer">', '</footer>'));
   const skipLink = slice(home, '<a class="skip-link"', '</a>');
   const url = `https://tripezgo.com${page.home}contact/`, img = `https://tripezgo.com/assets/img/og-${page.key}.png`;
