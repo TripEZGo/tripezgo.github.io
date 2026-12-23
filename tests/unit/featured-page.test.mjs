@@ -119,3 +119,10 @@ test('總覽的圖：本文裡有那張圖就畫成 blob: 的 <img>（帶原尺�
   assert.doesNotMatch(view.overviewHtml('zh', trip, { ...live, imageURLs: {} }), /fx-note-img/);
   assert.doesNotMatch(view.overviewHtml('zh', trip, { ...live, imageURLs: { f1: 'javascript:alert(1)' } }), /fx-note-img/);
 });
+
+test('語言子網域 → 介面語言：六個子網域各自的語言，主站、www、本機與其他主機回 null（照選過的語言＞瀏覽器）', async () => {
+  const { hostLanguage } = await import('../../assets/js/featured/strings.js');
+  assert.deepEqual(['en', 'ja', 'ko', 'zh-tw', 'zh-cn', 'zh-hk'].map((s) => hostLanguage(s + '.tripezgo.com')), ['en', 'ja', 'ko', 'zh', 'zh-cn', 'zh-hk']);
+  for (const h of ['tripezgo.com', 'www.tripezgo.com', 'localhost', '127.0.0.1', 'fr.tripezgo.com', '']) assert.equal(hostLanguage(h), null, h);
+  assert.equal(hostLanguage('JA.TRIPEZGO.COM'), 'ja');
+});

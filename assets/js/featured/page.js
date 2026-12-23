@@ -7,7 +7,7 @@ import { featuredConfig } from './config.js';
 import { createCloudKitSource } from './cloudkit.js';
 import { createFeaturedReader } from './reader.js';
 import { reportMailto, reportCategories } from './mail.js';
-import { strings, uiLanguage, LANGS, LANG_TAG, CONTENT_LANG } from './strings.js';
+import { strings, uiLanguage, hostLanguage, LANGS, LANG_TAG, CONTENT_LANG } from './strings.js';
 import { buildTrip } from './content.js';
 import { createMapKitLoader, createMapController } from './map.js';
 import { qrSvg as defaultQrSvg } from './qr.js';
@@ -53,11 +53,12 @@ export async function mount(options = {}) {
   const qrSvg = options.qrSvg === undefined ? defaultQrSvg : options.qrSvg;
   const storage = (() => { try { return win.localStorage; } catch { return null; } })();
 
-  // 介面語言：頁面上選過的（localStorage，跟 /open/ 同一把 tez.lang）優先，再看瀏覽器。
+  // 介面語言：語言子網域一律用自己的語言（使用者 2026-12-23）；主站才看頁面上選過的（localStorage，跟 /open/ 同一把 tez.lang），再看瀏覽器。
   const saved = (() => { try { return storage?.getItem('tez.lang'); } catch { return null; } })();
+  const host = hostLanguage(win.location.hostname);
   const state = {
-    ui: LANGS.includes(saved) ? saved : uiLanguage(win.navigator.languages?.[0] ?? win.navigator.language),
-    explicit: LANGS.includes(saved),
+    ui: host ?? (LANGS.includes(saved) ? saved : uiLanguage(win.navigator.languages?.[0] ?? win.navigator.language)),
+    explicit: !!host || LANGS.includes(saved),
     tab: 0, day: 1, menu: false, report: false, data: null, trip: null, kind: route?.trip ? 'trip' : 'author',
   };
   const loadMapKit = options.loadMapKit ?? createMapKitLoader({ ui: () => state.ui, location: win.location });
@@ -68,10 +69,6 @@ export async function mount(options = {}) {
   document.documentElement.classList.add('fx-page');
   await loadStyles(CSS);
 
-  const preferred = () => {
-    const nav = [...(win.navigator.languages ?? [win.navigator.language])].filter(Boolean);
-    return state.explicit ? [LANG_TAG[state.ui], ...nav] : nav;
-  };
   const pageURL = () => `${win.location.origin}${win.location.pathname}`;
   const countryName = (code) => {
     try { return new Intl.DisplayNames([LANG_TAG[state.ui]], { type: 'region' }).of(code) ?? ''; } catch { return ''; }

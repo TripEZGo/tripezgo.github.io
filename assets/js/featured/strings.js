@@ -8,6 +8,10 @@ export const CONTENT_LANG = { zh: 'zh-Hant', 'zh-hk': 'zh-Hant-HK', 'zh-cn': 'zh
 export const LANG_NAME = { zh: '繁體中文（台灣）', 'zh-hk': '繁體中文（香港）', 'zh-cn': '简体中文', en: 'English', ja: '日本語', ko: '한국어' };
 
 /* 瀏覽器語言 → 介面語言。zh-Hans／zh-CN／zh-SG 走簡體；zh-HK／zh-MO（含 zh-Hant-HK）走香港繁中；其餘 zh 走台灣繁中；其他語言用英文。 */
+/* 語言子網域 → 介面語言（使用者 2026-12-23：子網域一律用自己的語言）。主站與其他主機回 null，照選過的語言＞瀏覽器。 */
+const HOST_LANG = { 'en.tripezgo.com': 'en', 'ja.tripezgo.com': 'ja', 'ko.tripezgo.com': 'ko', 'zh-tw.tripezgo.com': 'zh', 'zh-cn.tripezgo.com': 'zh-cn', 'zh-hk.tripezgo.com': 'zh-hk' };
+export function hostLanguage(hostname) { return HOST_LANG[String(hostname || '').toLowerCase()] ?? null; }
+
 export function uiLanguage(code) {
   const c = String(code || '').toLowerCase();
   if (c.startsWith('zh')) return /hans|-cn|-sg/.test(c) ? 'zh-cn' : /-hk|-mo/.test(c) ? 'zh-hk' : 'zh';

@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-m7s/fMnkV2swcR+3+U8L+b5h63ScWnRvR/oIYgkhhCc=' 'sha256-r+6wCecIXRI4mKPfsgpKZIXfQVifIk1HXepoCvx1+yA='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZtLqenOCjzQSGMPzo1q5z/5/8H8ZPK6m+pWBgCzTEx0=' 'sha256-r+6wCecIXRI4mKPfsgpKZIXfQVifIk1HXepoCvx1+yA='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>在 TripEZGo 中打開 — TripEZGo</title>
@@ -117,13 +117,49 @@
       badHead: 'このリンクは不完全です',
       badLede: 'リンクをもう一度コピーしてください。URL の最後の部分（# のあと）も必要です。',
       learnPrefix: 'TripEZGo をまだお持ちでない方は', learn: 'TripEZGo について', home: '/ja/'
+    },
+    'zh-cn': {   /* 简体中文（2026-12-23，語言子網域 zh-cn 用）：「这个链接已停用」同 App 的 zh-Hans；其餘草譯，等人校 */
+      lang: 'zh-Hans', title: '在 TripEZGo 中打开 — TripEZGo',
+      join: '旅程邀请', featured: '精选旅程',
+      disabled: '这个链接已停用',
+      head: '正在打开 TripEZGo⋯',
+      lede: '装了 TripEZGo 的 iPhone 会直接打开 App。没有打开时，按下面的按钮。',
+      go: '在 TripEZGo 中打开',
+      get: '获取 TripEZGo',
+      getNote: '按下后，这条链接会存进剪贴板。安装 TripEZGo 并第一次打开时，App 会接上这条链接。',
+      copiedHead: '链接已存进剪贴板',
+      copiedLede: '接着获取 TripEZGo。第一次打开 App 时，App 会接上这条链接。',
+      copiedGo: '前往下载',
+      badHead: '这条链接不完整',
+      badLede: '重新复制链接。网址最后（# 之后）的部分也要带上。',
+      learnPrefix: '还没有 TripEZGo？', learn: '了解 TripEZGo', home: '/zh-cn/'
+    },
+    ko: {   /* 한국어（2026-12-23，語言子網域 ko 用）：「이 링크는 사용 중지되었습니다」同 App 的 ko；其餘草譯，等人校 */
+      lang: 'ko', title: 'TripEZGo에서 열기 — TripEZGo',
+      join: '여행 초대', featured: '추천 여행',
+      disabled: '이 링크는 사용 중지되었습니다',
+      head: 'TripEZGo를 여는 중⋯',
+      lede: 'TripEZGo가 설치된 iPhone에서는 앱이 바로 열립니다. 열리지 않으면 아래 버튼을 누르세요.',
+      go: 'TripEZGo에서 열기',
+      get: 'TripEZGo 받기',
+      getNote: '버튼을 누르면 이 링크가 클립보드에 저장됩니다. TripEZGo를 설치하고 처음 열 때 앱이 이 링크를 이어받습니다.',
+      copiedHead: '링크를 클립보드에 저장했습니다',
+      copiedLede: '이제 TripEZGo를 받으세요. 앱을 처음 열 때 이 링크를 이어받습니다.',
+      copiedGo: '다운로드하러 가기',
+      badHead: '링크가 완전하지 않습니다',
+      badLede: '링크를 다시 복사하세요. URL 끝부분(# 뒤)도 필요합니다.',
+      learnPrefix: 'TripEZGo가 아직 없나요? ', learn: 'TripEZGo 알아보기', home: '/ko/'
     }
   };
-  /* 公開頁上選過的語言（同一個網域的 localStorage）優先，再看瀏覽器。 */
+  /* 語言子網域一律用自己的語言（使用者 2026-12-23）；主站（tripezgo.com）才看選過的語言（localStorage），再看瀏覽器。 */
+  var HOSTS = { 'en.tripezgo.com': 'en', 'ja.tripezgo.com': 'ja', 'ko.tripezgo.com': 'ko',
+    'zh-tw.tripezgo.com': 'zh', 'zh-cn.tripezgo.com': 'zh-cn', 'zh-hk.tripezgo.com': 'zh-hk' };
   var saved = null;
   try { saved = localStorage.getItem('tez.lang'); } catch (err) { /* 私密瀏覽 */ }
   var tag = (navigator.language || 'zh').toLowerCase();
-  var key = STRINGS[saved] ? saved : (tag.indexOf('ja') === 0 ? 'ja' : (tag.indexOf('zh') === 0 ? (/^zh-(hant-)?(hk|mo)(-|$)/.test(tag) ? 'zh-hk' : 'zh') : 'en'));
+  var browser = tag.indexOf('ja') === 0 ? 'ja' : tag.indexOf('ko') === 0 ? 'ko'
+    : tag.indexOf('zh') === 0 ? (/^zh-(hant-)?(hk|mo)(-|$)/.test(tag) ? 'zh-hk' : /^zh-(hans|cn|sg)(-|$)/.test(tag) ? 'zh-cn' : 'zh') : 'en';
+  var key = HOSTS[location.hostname] || (STRINGS[saved] ? saved : browser);
   var t = STRINGS[key];
   document.documentElement.dataset.tz = key;   /* 底下畫頁首頁尾的那一段照這個語言 */
   /* 去哪裡拿 App：App Store 的那一頁。不帶地區，Apple 會依使用者的商店地區導過去。 */

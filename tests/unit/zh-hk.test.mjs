@@ -76,13 +76,17 @@ test('隱私權與條款：只換用詞，法律內容一個字不動（準據�
   }
 });
 
-test('/open/：zh-HK、zh-MO、zh-Hant-HK 走香港繁中，zh-TW 與 zh-Hans-HK 照舊；「這個連結已停用」跟 App 一字不差', () => {
+test('/open/：主站依選過的語言＞瀏覽器（zh-HK／zh-MO 走香港、簡體走 zh-cn、韓文走 ko）；語言子網域一律用自己的語言', () => {
   const html = read('open/index.html');
   assert.ok(html.includes("disabled: '此連結已停用'"));   // 香港書面語（使用者 2026-12-23：全站書面語，不用 App 的粵語口語）
-  const pick = html.match(/var key = (.*);\n/)[1];
-  const run = (tag, saved = null) => new Function('STRINGS', 'saved', 'tag', `return ${pick};`)({ zh: 1, 'zh-hk': 1, en: 1, ja: 1 }, saved, tag);
-  for (const [tag, key] of [['zh-hk', 'zh-hk'], ['zh-mo', 'zh-hk'], ['zh-hant-hk', 'zh-hk'], ['zh-hant-mo', 'zh-hk'], ['zh-tw', 'zh'], ['zh-hant', 'zh'], ['zh-hans-hk', 'zh'], ['zh', 'zh'], ['ja-jp', 'ja'], ['fr', 'en']]) assert.equal(run(tag), key, tag);
-  assert.equal(run('en-us', 'zh-hk'), 'zh-hk', '公開頁上選過的語言（tez.lang）優先');
+  const block = html.slice(html.indexOf('  var HOSTS = '), html.indexOf('\n', html.indexOf('  var key = ')));
+  const run = (tag, saved = null, hostname = 'tripezgo.com') => new Function('STRINGS', 'localStorage', 'navigator', 'location', `${block}; return key;`)(
+    { zh: 1, 'zh-hk': 1, 'zh-cn': 1, en: 1, ja: 1, ko: 1 }, { getItem: () => saved }, { language: tag }, { hostname });
+  for (const [tag, key] of [['zh-hk', 'zh-hk'], ['zh-mo', 'zh-hk'], ['zh-hant-hk', 'zh-hk'], ['zh-hant-mo', 'zh-hk'], ['zh-tw', 'zh'], ['zh-hant', 'zh'], ['zh-hans-hk', 'zh-cn'], ['zh-cn', 'zh-cn'], ['zh', 'zh'], ['ja-jp', 'ja'], ['ko-kr', 'ko'], ['fr', 'en']]) assert.equal(run(tag), key, tag);
+  assert.equal(run('en-us', 'zh-hk'), 'zh-hk', '主站：公開頁上選過的語言（tez.lang）優先');
+  for (const [sub, key] of [['en', 'en'], ['ja', 'ja'], ['ko', 'ko'], ['zh-tw', 'zh'], ['zh-cn', 'zh-cn'], ['zh-hk', 'zh-hk']]) {
+    assert.equal(run('fr', sub === 'ja' ? 'en' : 'ja', sub + '.tripezgo.com'), key, sub + '：子網域蓋過選過的語言與瀏覽器');
+  }
 });
 
 test('MapKit：香港站有自己的 token，origin 限 https://zh-hk.tripezgo.com，與其他站同一把 key、同樣到期', () => {
