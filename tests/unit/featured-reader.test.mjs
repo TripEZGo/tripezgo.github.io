@@ -211,3 +211,21 @@ test('上線：旅程頁帶封面網址——單趟讀取要的欄位裡要有 c
   assert.equal(zh.state, 'live');
   assert.equal(zh.coverURL, 'https://asset/cover');
 });
+
+test('CloudKit 回的驗證、權限、伺服器錯誤是讀取失敗（給重試），不准說成已下架（2026-12-23 語言子網域被 API token 的 Allowed Origins 擋下時顯示已下架）', async () => {
+  for (const code of ['AUTHENTICATION_FAILED', 'AUTHENTICATION_REQUIRED', 'ACCESS_DENIED', 'INTERNAL_ERROR', 'BAD_REQUEST']) {
+    const db = {
+      fetchRecords: async () => Promise.reject(Object.assign(new Error(code), { ckErrorCode: code, serverErrorCode: code })),
+      performQuery: async () => Promise.reject(Object.assign(new Error(code), { ckErrorCode: code })),
+    };
+    const CloudKit = { configure() {}, getContainer: () => ({ publicCloudDatabase: db }) };
+    const source = createCloudKitSource({ CloudKit, config: { containerIdentifier: 'iCloud.x', apiToken: 'tok', environment: 'production' } });
+    const reader = createFeaturedReader({ source });
+    assert.equal((await reader.featuredTrip('tripezgo', 'kyoto-3d', ['zh-Hant'])).state, 'failed', code);
+    assert.equal((await reader.publisherPage('tripezgo', 'zh-Hant')).state, 'failed', code);
+  }
+  // 單筆 record 帶的權限錯誤也一樣
+  const db = { fetchRecords: async ([name]) => ({ records: [{ recordName: name, serverErrorCode: 'ACCESS_DENIED' }] }) };
+  const source = createCloudKitSource({ CloudKit: { configure() {}, getContainer: () => ({ publicCloudDatabase: db }) }, config: { containerIdentifier: 'iCloud.x', apiToken: 'tok', environment: 'production' } });
+  assert.equal((await createFeaturedReader({ source }).featuredTrip('tripezgo', 'kyoto-3d', [])).state, 'failed');
+});

@@ -25,6 +25,10 @@ function classify(error) {
   if (error?.offline) return error;
   const code = error?.ckErrorCode ?? error?.serverErrorCode;
   if (error instanceof TypeError || NETWORK_CODES.has(code)) return offline(String(error?.message ?? code));
+  // CloudKit 自己回的錯誤（驗證、權限、伺服器）＝讀不到，不是內容說它下架了：一律讀取失敗。
+  // 已下架只來自資料本身（record 不存在、isTakenDown、內容讀不懂）。2026-12-23：語言子網域被 API token 的 Allowed Origins
+  // 擋下（AUTHENTICATION_FAILED）時，頁面曾顯示「已下架」。
+  if (code && code !== 'NOT_FOUND') return offline(String(error?.message ?? code));
   return error;
 }
 
