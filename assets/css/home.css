@@ -1217,10 +1217,12 @@ html[lang^="ja"] h1, html[lang^="ja"] h2, html[lang^="ja"] h3 { word-break:auto-
    卡片是作者頁的 .fx-tp（assets/css/featured-card.css）。橫列延伸到頁面右緣，第一張對齊內容欄左緣；
    超出才有箭頭，到頭那一邊停用；手機露出下一張的邊；不到 5 筆靠左、不出箭頭。 */
 .fh[hidden] { display:none !important; }
-/* 標題區固定留幾行（骨架換真卡時高度不動）：15 趟 × 6 語在 280／300px 寬實量的最多行數——中日韓 2 行（日文有一趟 4 行）、英文 3 行 */
-:lang(en) main > section.section.fh { --tp-lines:3; }
-:lang(ja) main > section.section.fh { --tp-lines:4; }
-main > section.section.fh { text-align:start; --tp-lines:2; --fh-w:min(78vw, 300px); --fh-gap:16px; --fh-pad:max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter))); }
+/* 骨架的標題區行數：部署時（tools/featured-home.mjs）依這一站語言前 5 張標題的字數估出三個斷點的行數，寫在區塊的 style（--fh-tl-s／m／l，1～4）。
+   資料到了以後 home.js 換成真卡量到的最高值（--tp-h）；沒有估值（本機直接開原始檔）就 2 行。 */
+main > section.section.fh { --fh-title-lines:var(--fh-tl-m, 2); }
+@media (max-width:360px) { main > section.section.fh { --fh-title-lines:var(--fh-tl-s, 2); } }
+@media (min-width:900px) { main > section.section.fh { --fh-title-lines:var(--fh-tl-l, 2); } }
+main > section.section.fh { text-align:start; --tp-min:0; --tp-lines:var(--fh-title-lines, 2); --fh-w:min(78vw, 300px); --fh-gap:16px; --fh-pad:max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter))); }
 @media (min-width:900px) { main > section.section.fh { --fh-w:280px; --fh-gap:24px; } }
 .fh-head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:16px; margin-bottom:clamp(20px, 3vw, 32px); }
 .fh-head h2 { margin:0; }

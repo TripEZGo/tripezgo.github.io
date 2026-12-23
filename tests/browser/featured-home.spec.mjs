@@ -2,6 +2,7 @@
  * 清單用 page.route 假的（想擋住載入就等一個 gate）；外部網域一律擋掉。 */
 import { test, expect as baseExpect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { serveStaged } from '../helpers/staged-site.mjs';
 
 const expect = baseExpect.configure({ timeout: 15_000 });
 const seed = JSON.parse(readFileSync(new URL('../../featured/index.json', import.meta.url), 'utf8'));
@@ -33,14 +34,20 @@ async function geometry(page) {
   });
 }
 
+/* 骨架 → 真卡：用「部署出來的語言站」量（標題行數的估值是部署時寫進去的），六種語言 × 三種寬度。 */
+const SITES = { '/': 'zh-tw', '/zh-hk/': 'zh-hk', '/zh-cn/': 'zh-cn', '/en/': 'en', '/ja/': 'ja', '/ko/': 'ko' };
+const staged = {};
+test.beforeAll(async () => { for (const lang of new Set(Object.values(SITES))) staged[lang] = await serveStaged(lang); });
+test.afterAll(async () => { for (const site of Object.values(staged)) await site.close(); });
+
 for (const [path, code, locale] of PAGES) {
-  for (const [label, viewport] of [['桌機', { width: 1280, height: 900 }], ['手機', { width: 390, height: 844 }]]) {
-    test(`${path} ${label}：骨架換成真卡，區塊高度、後面區塊的位置、捲動位置都不變`, async ({ page }) => {
+  for (const [label, viewport] of [['桌機', { width: 1280, height: 900 }], ['平板', { width: 768, height: 900 }], ['手機', { width: 390, height: 844 }]]) {
+    test(`${path} ${label}：骨架換成真卡，區塊高度、後面區塊的位置、捲動位置都不變（部署出來的站）`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const gate = gateOf();
       await setup(page, { gate: gate.promise });
-      await page.goto(path);
+      await page.goto(staged[SITES[path]].base + '/');
       const section = page.locator('#featured-home');
       await expect(section.locator('.fh-item')).toHaveCount(5);
       await expect(section.locator('.fh-item .fx-sk').first()).toBeVisible();
@@ -170,7 +177,7 @@ test('卡片：連到 /@發佈者/旅程/、封面用 cover-600.jpg，載入失�
   await page.goto('/en/');
   const card = page.locator('#featured-home a.fx-tp').first();
   const first = seed.entries.filter((e) => e.language === 'en')[0];
-  await expect(card).toHaveAttribute('href', `/@${first.publisher}/${first.trip}/`);
+  await expect(card).toHaveAttribute('href', `/@${first.publisher}/${first.trip}/?lang=en`);
   await expect(card.locator('.fx-tp-cv')).toHaveCSS('aspect-ratio', '4 / 3');
   await expect(card.locator('h3')).toHaveText(first.title);
   await expect(card.locator('.fx-pl')).toHaveText('5 days, Thailand');
@@ -188,7 +195,7 @@ test('讀螢幕：區塊有標題、卡片清單是 <ul>、箭頭與「查看全
   const section = page.getByRole('region', { name: 'Featured trips' });
   await expect(section).toBeVisible();
   await expect(section.getByRole('list').getByRole('listitem')).toHaveCount(5);
-  await expect(section.getByRole('link', { name: 'View all featured trips' })).toHaveAttribute('href', '/featured/');
+  await expect(section.getByRole('link', { name: 'View all featured trips' })).toHaveAttribute('href', '/featured/?lang=en');
   await expect(section.getByRole('button', { name: 'Previous' })).toBeVisible();
   await expect(section.getByRole('button', { name: 'Next' })).toBeVisible();
   await page.goto('/ja/');
@@ -202,7 +209,7 @@ test('沒有 JavaScript：「查看全部」連結照樣可用，骨架與箭頭
   await expect(page.getByRole('link', { name: '查看全部精選旅程' })).toBeVisible();
   await expect(page.locator('#featured-home .fh-scroll')).toBeHidden();
   await page.getByRole('link', { name: '查看全部精選旅程' }).click();
-  await expect(page).toHaveURL(/\/featured\/$/);
+  await expect(page).toHaveURL(/\/featured\/\?lang=zh$/);
   await context.close();
 });
 
@@ -235,4 +242,23 @@ for (const [label, failure] of [['兩個網址都 404', (route) => route.fulfill
     expect(after).toEqual(before);
     expect(Math.abs(after.height - after.width * 3 / 4)).toBeLessThan(0.5);
   });
+}
+
+/* 標題行數：載入後卡片高度＝這 5 張裡最高的標題，同一排都不到三行就不留空白。 */
+for (const width of [390, 768, 1280]) {
+  for (const [path, code] of [['/', 'zh-Hant'], ['/en/', 'en'], ['/ja/', 'ja']]) {
+    test(`首頁精選區 ${path} 寬 ${width}：標題區的高度＝最高那張的實際行數（沒有多餘的行）`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await setup(page);
+      await page.goto(path);
+      await expect(page.locator('#featured-home a.fx-tp')).toHaveCount(5);
+      const r = await page.evaluate(() => {
+        const hs = [...document.querySelectorAll('#featured-home .fx-tp h3')];
+        const box = hs.map((h) => h.getBoundingClientRect().height);
+        const natural = hs.map((h) => { h.style.minHeight = '0'; const n = h.getBoundingClientRect().height; h.style.minHeight = ''; return n; });
+        return { box, tallest: Math.max(...natural) };
+      });
+      for (const b of r.box) expect(b).toBe(r.tallest);   // 5 張一樣高，而且就是最高那張的自然高度（沒有多餘的行）
+    });
+  }
 }

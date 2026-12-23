@@ -20,6 +20,15 @@ export async function mountHome(section = document.getElementById('featured-home
   const t = strings[ui];
   armCoverFallback(list);
 
+  /* 骨架的標題行數是部署時的估值；資料到了以後換成真卡量到的最高標題高度，這 5 張的卡片高度就是最高那張，
+   * 同一排都不到三行就不留三行的空白。寬度改變（轉向、縮放）會重量。量的是自己這幾個 h3，不是系統數值。 */
+  function alignTitles() {
+    section.style.removeProperty('--tp-h');
+    const titles = [...list.querySelectorAll('.fx-tp h3')];
+    if (!titles.length) return;
+    section.style.setProperty('--tp-h', `${Math.max(...titles.map((h) => h.getBoundingClientRect().height))}px`);
+  }
+
   /* 箭頭：超出才出現、到頭那一邊停用（這裡量的是自己的捲動容器，不是系統數值） */
   function update() {
     const overflow = scroller.scrollWidth > scroller.clientWidth + 1;
@@ -31,7 +40,7 @@ export async function mountHome(section = document.getElementById('featured-home
   prev.addEventListener('click', () => page(-1));
   next.addEventListener('click', () => page(1));
   scroller.addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', update);
+  addEventListener('resize', () => { if (section.classList.contains('fh--ready')) alignTitles(); update(); });
 
   function showError() {
     section.querySelector('.fh-err')?.remove();
@@ -58,6 +67,7 @@ export async function mountHome(section = document.getElementById('featured-home
     tagEmbed(list);
     list.removeAttribute('aria-hidden'); list.removeAttribute('aria-busy');
     section.classList.add('fh--ready');
+    alignTitles();
     update();
   }
   await load();

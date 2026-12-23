@@ -74,6 +74,7 @@ def build_hk_home():
     body = convert_text_nodes(body, HK_FIX)
     body = body.replace('\x01', faq_ld(body))
     body = set_langs(body, 'zh-Hant-HK')
+    body = body.replace('href="/featured/?lang=zh"', 'href="/featured/?lang=zh-hk"')
     body = body.replace('href="/privacy.html"', 'href="/zh-hk/privacy.html"').replace('href="/terms.html"', 'href="/zh-hk/terms.html"')
     body = body.replace('class="brand" href="/"', 'class="brand" href="/zh-hk/"')
     body = body.replace('href="/#about"', 'href="/zh-hk/#about"')

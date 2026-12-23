@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildTrip, clock, dateLabel } from '../../assets/js/featured/content.js';
-import { strings, LANGS, uiLanguage } from '../../assets/js/featured/strings.js';
+import { strings, LANGS, uiLanguage, pickLanguage, queryLanguage, withLanguageInURL } from '../../assets/js/featured/strings.js';
 import { esc, tripPath, authorPath } from '../../assets/js/featured/view.js';
 import { featuredCsp, featuredCspDirectives } from '../../tools/featured-csp.mjs';
 import { reportCategories } from '../../assets/js/featured/mail.js';
@@ -125,4 +125,36 @@ test('語言子網域 → 介面語言：六個子網域各自的語言，主站
   assert.deepEqual(['en', 'ja', 'ko', 'zh-tw', 'zh-cn', 'zh-hk'].map((s) => hostLanguage(s + '.tripezgo.com')), ['en', 'ja', 'ko', 'zh', 'zh-cn', 'zh-hk']);
   for (const h of ['tripezgo.com', 'www.tripezgo.com', 'localhost', '127.0.0.1', 'fr.tripezgo.com', '']) assert.equal(hostLanguage(h), null, h);
   assert.equal(hostLanguage('JA.TRIPEZGO.COM'), 'ja');
+});
+
+test('挑介面語言的順序：語言子網域 → 合法的 ?lang= → 存過的選擇 → 瀏覽器；不合法的 ?lang= 忽略', () => {
+  const base = { hostname: 'tripezgo.com', search: '', saved: null, browser: 'en-US' };
+  assert.deepEqual(pickLanguage(base), { ui: 'en', explicit: false });                                   // 只有瀏覽器
+  assert.equal(pickLanguage({ ...base, saved: 'ko' }).ui, 'ko');                                          // 存過的蓋過瀏覽器
+  assert.equal(pickLanguage({ ...base, saved: 'ko', search: '?lang=ja' }).ui, 'ja');                      // ?lang= 蓋過存過的
+  assert.equal(pickLanguage({ ...base, search: '?lang=zh-hk' }).ui, 'zh-hk');
+  assert.equal(pickLanguage({ ...base, saved: 'ko', search: '?lang=fr' }).ui, 'ko');                      // 不合法：忽略，退到存過的
+  assert.equal(pickLanguage({ ...base, search: '?lang=' }).ui, 'en');
+  assert.equal(pickLanguage({ ...base, search: '?lang=JA' }).ui, 'en');                                   // 大小寫要對
+  assert.equal(pickLanguage({ ...base, hostname: 'zh-tw.tripezgo.com', saved: 'ko', search: '?lang=ja' }).ui, 'zh');   // 子網域永遠第一，?lang= 衝突也以子網域為準
+  assert.equal(pickLanguage({ ...base, hostname: 'en.tripezgo.com', search: '?lang=en' }).ui, 'en');       // 不衝突也一樣
+  assert.equal(pickLanguage({ ...base, hostname: '127.0.0.1', search: '?lang=ja' }).ui, 'ja');             // 本機照主站的規則
+  assert.equal(queryLanguage('?country=JP&lang=ko&q=x'), 'ko');
+  assert.equal(queryLanguage('?mode=embed'), null);
+});
+
+test('使用者在頁首換語言：網址上有 ?lang= 才跟著換，其餘參數不動；沒有 ?lang= 就不加', () => {
+  assert.equal(withLanguageInURL('?lang=ja&mode=embed', 'ko'), '?lang=ko&mode=embed');
+  assert.equal(withLanguageInURL('?country=JP', 'ko'), '?country=JP');
+  assert.equal(withLanguageInURL('', 'ko'), '');
+});
+
+test('精選卡連到單趟頁：帶目前介面語言的 ?lang=', async () => {
+  const { tripHref, mergeQuery } = await import('../../assets/js/featured/list.js');
+  const e = { publisher: 'tripezgo', trip: 'jp-nagoya-1d' };
+  assert.equal(tripHref(e, 'ja'), '/@tripezgo/jp-nagoya-1d/?lang=ja');
+  assert.equal(tripHref(e, 'zh-hk'), '/@tripezgo/jp-nagoya-1d/?lang=zh-hk');
+  assert.equal(tripHref(e), '/@tripezgo/jp-nagoya-1d/');
+  assert.equal(mergeQuery('?lang=ja&mode=embed', { country: 'JP', q: '' }), '?country=JP&lang=ja&mode=embed');
+  assert.equal(mergeQuery('?lang=ja&country=JP&q=x', { country: '', q: '' }), '?lang=ja');
 });

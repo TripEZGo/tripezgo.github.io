@@ -3,8 +3,8 @@
  * 一次載入 /featured/index.json，只取這一站語言的版本（嚴格相等，沒有退路）。語言怎麼挑跟精選旅程頁一致：
  * 語言子網域一律用自己的語言；主站看選過的（localStorage tez.lang），再看瀏覽器。
  * 國家篩選由資料產生、單行可左右捲；搜尋比對標題；?country=JP&q=… 進網址，載入時照網址還原。 */
-import { strings, uiLanguage, hostLanguage, LANGS, LANG_TAG, LANG_NAME, LANG_SHORT, CONTENT_LANG } from './strings.js';
-import { INDEX_URL, parseIndex, forLanguage, cardHtml, skeletonCardsHtml, countryNamer, countryCounts, filterEntries, readQuery, writeQuery, armCoverFallback, tagEmbed } from './list.js';
+import { strings, pickLanguage, withLanguageInURL, LANG_TAG, LANG_NAME, LANG_SHORT, CONTENT_LANG } from './strings.js';
+import { INDEX_URL, parseIndex, forLanguage, cardHtml, skeletonCardsHtml, countryNamer, countryCounts, filterEntries, readQuery, mergeQuery, armCoverFallback, tagEmbed } from './list.js';
 import * as view from './view.js';
 import { icon } from './icons.js';
 import { brandHtml, footerHtml } from '/assets/js/chrome.js';
@@ -29,9 +29,9 @@ export async function mount(options = {}) {
   const fetchImpl = options.fetchImpl ?? win.fetch.bind(win);
   const storage = (() => { try { return win.localStorage; } catch { return null; } })();
   const saved = (() => { try { return storage?.getItem('tez.lang'); } catch { return null; } })();
-  const host = hostLanguage(win.location.hostname);
+  // 語言子網域 → 合法的 ?lang= → 存過的選擇 → 瀏覽器（strings.js pickLanguage）
   const state = {
-    ui: host ?? (LANGS.includes(saved) ? saved : uiLanguage(win.navigator.languages?.[0] ?? win.navigator.language)),
+    ui: pickLanguage({ hostname: win.location.hostname, search: win.location.search, saved, browser: win.navigator.languages?.[0] ?? win.navigator.language }).ui,
     load: 'loading', entries: [], country: '', q: '',
   };
   const initial = new URLSearchParams(win.location.search);
@@ -122,7 +122,7 @@ export async function mount(options = {}) {
   }
 
   function syncURL() {
-    const next = writeQuery(state);
+    const next = mergeQuery(win.location.search, state);
     if (next !== win.location.search) win.history.replaceState(null, '', win.location.pathname + next + win.location.hash);
   }
 
@@ -177,6 +177,7 @@ export async function mount(options = {}) {
     else if (action === 'retry') open();
     else if (action === 'lang') {
       state.ui = target.dataset.lang; state.country = '';
+      { const next = withLanguageInURL(win.location.search, state.ui); if (next !== win.location.search) win.history.replaceState(null, '', win.location.pathname + next + win.location.hash); }
       try { storage?.setItem('tez.lang', state.ui); } catch { /* 私密瀏覽 */ }
       state.load === 'ready' ? render() : open();
     }

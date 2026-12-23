@@ -7,7 +7,7 @@ import { featuredConfig } from './config.js';
 import { createCloudKitSource } from './cloudkit.js';
 import { createFeaturedReader } from './reader.js';
 import { reportMailto, reportCategories } from './mail.js';
-import { strings, uiLanguage, hostLanguage, LANGS, LANG_TAG, CONTENT_LANG } from './strings.js';
+import { strings, pickLanguage, withLanguageInURL, LANG_TAG, CONTENT_LANG } from './strings.js';
 import { buildTrip } from './content.js';
 import { createMapKitLoader, createMapController } from './map.js';
 import { qrSvg as defaultQrSvg } from './qr.js';
@@ -53,12 +53,12 @@ export async function mount(options = {}) {
   const qrSvg = options.qrSvg === undefined ? defaultQrSvg : options.qrSvg;
   const storage = (() => { try { return win.localStorage; } catch { return null; } })();
 
-  // 介面語言：語言子網域一律用自己的語言（使用者 2026-12-23）；主站才看頁面上選過的（localStorage，跟 /open/ 同一把 tez.lang），再看瀏覽器。
+  // 介面語言：語言子網域 → 合法的 ?lang=（首頁、/featured/ 的連結帶來的）→ 主站頁面上選過的（localStorage，跟 /open/ 同一把 tez.lang）→ 瀏覽器（strings.js pickLanguage）。
   const saved = (() => { try { return storage?.getItem('tez.lang'); } catch { return null; } })();
-  const host = hostLanguage(win.location.hostname);
+  const picked = pickLanguage({ hostname: win.location.hostname, search: win.location.search, saved, browser: win.navigator.languages?.[0] ?? win.navigator.language });
   const state = {
-    ui: host ?? (LANGS.includes(saved) ? saved : uiLanguage(win.navigator.languages?.[0] ?? win.navigator.language)),
-    explicit: !!host || LANGS.includes(saved),
+    ui: picked.ui,
+    explicit: picked.explicit,
     tab: 0, day: 1, menu: false, report: false, data: null, trip: null, kind: route?.trip ? 'trip' : 'author',
   };
   const loadMapKit = options.loadMapKit ?? createMapKitLoader({ ui: () => state.ui, location: win.location });
@@ -183,6 +183,7 @@ export async function mount(options = {}) {
     } else if (action === 'retry') open();
     else if (action === 'lang') {
       state.ui = target.dataset.lang; state.explicit = true;
+      { const next = withLanguageInURL(win.location.search, state.ui); if (next !== win.location.search) win.history.replaceState(null, '', win.location.pathname + next + win.location.hash); }
       try { storage?.setItem('tez.lang', state.ui); } catch { /* 私密瀏覽 */ }
       open();
     }

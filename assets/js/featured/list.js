@@ -39,7 +39,8 @@ export function armCoverFallback(root) {
   }, true);
 }
 
-export const tripHref = (e) => `/@${encodeURIComponent(e.publisher)}/${encodeURIComponent(e.trip)}/`;
+/** 連到單趟頁；?lang= 帶目前的介面語言，單趟頁才會跟著來源頁的語言（語言子網域本來就以網域為準）。 */
+export const tripHref = (e, ui) => `/@${encodeURIComponent(e.publisher)}/${encodeURIComponent(e.trip)}/${ui ? `?lang=${ui}` : ''}`;
 
 export function countryNamer(ui) {
   let names = null;
@@ -54,7 +55,7 @@ export function cardHtml(ui, e, countryName) {
   const cover = safeCover(e.cover);
   const image = cover ? `<img class="fx-cover-img" src="${esc(thumbPath(cover))}" data-fallback="${esc(cover)}" alt="" loading="lazy" decoding="async">` : '';
   const author = e.author ?? { name: '', avatar: '' };
-  return `<li class="fh-item"><a class="fx-tp" data-testid="fx-trip-card" href="${esc(tripHref(e))}">`
+  return `<li class="fh-item"><a class="fx-tp" data-testid="fx-trip-card" href="${esc(tripHref(e, ui))}">`
     + `<div class="fx-tp-cv">${image}</div><div><h3>${esc(e.title)}</h3><p class="fx-pl">${esc(place)}</p>`
     + `<span class="fx-tp-by">${avatar({ name: author.name, avatarURL: author.avatar }, 'sm')}<span>${esc(author.name)}</span></span></div></a></li>`;
 }
@@ -106,4 +107,16 @@ export function tagEmbed(root) {
     url.searchParams.set('mode', 'embed');
     a.setAttribute('href', url.pathname + url.search + url.hash);
   });
+}
+
+/** 現在的網址參數：country、q 換成目前的值（放最前面，照原本的順序），其餘（?lang=、?mode=embed）原封不動接在後面。 */
+export function mergeQuery(search, { country, q }) {
+  const rest = new URLSearchParams(search);
+  rest.delete('country'); rest.delete('q');
+  const params = new URLSearchParams();
+  if (country) params.set('country', country);
+  if (q.trim()) params.set('q', q);
+  for (const [key, value] of rest) params.append(key, value);
+  const text = params.toString();
+  return text ? `?${text}` : '';
 }

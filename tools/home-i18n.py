@@ -844,6 +844,7 @@ def build(lang):
     body = body.replace('class="brand" href="/"', f'class="brand" href="/{lang}/"')
     body = body.replace('href="/#about"', f'href="/{lang}/#about"')
     body = body.replace('href="/contact/"', f'href="/{lang}/contact/"')
+    body = body.replace('href="/featured/?lang=zh"', f'href="/featured/?lang={lang}"')   # 精選旅程「查看全部」帶這一頁的語言，主站上 /featured/ 才不會跳成別的語言
     body = body.replace('href="/announcements/"', f'href="/{lang}/announcements/"')   # 區塊的「所有公告」與頁尾 → 各語的公告頁   # 頁尾「聯絡我們」→ 各語的聯絡頁   # 頁尾的「關於」：寫成絕對路徑，分享頁照抄頁尾也指得對
     for pid, urls in POSTS.items():
         body = body.replace(f'https://zhgchg.li/posts/{pid}/', urls[1 if lang == 'ja' else 0])
@@ -899,6 +900,7 @@ def build_cn():
     body = body.replace('/assets/img/shots/v2/zh/', '/assets/img/shots/v2/zh-Hans/')   # 主視覺三張 webp（唯一例外）
     # 隱私、條款、聯絡、公告還沒有簡體版：連結照舊指到繁中那一份
     body = set_langs(body, 'zh-Hans')
+    body = body.replace('href="/featured/?lang=zh"', 'href="/featured/?lang=zh-cn"')
     body = body.replace('class="brand" href="/"', 'class="brand" href="/zh-cn/"').replace('href="/#about"', 'href="/zh-cn/#about"')
     missing -= {'中文', '繁體中文', '繁體中文（台灣）', '繁體中文（香港）', '日本語', '简体中文'}
     if missing:

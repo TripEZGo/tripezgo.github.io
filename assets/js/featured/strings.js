@@ -14,6 +14,30 @@ export const LANG_NAME = { zh: '繁體中文（台灣）', 'zh-hk': '繁體中�
 const HOST_LANG = { 'en.tripezgo.com': 'en', 'ja.tripezgo.com': 'ja', 'ko.tripezgo.com': 'ko', 'zh-tw.tripezgo.com': 'zh', 'zh-cn.tripezgo.com': 'zh-cn', 'zh-hk.tripezgo.com': 'zh-hk' };
 export function hostLanguage(hostname) { return HOST_LANG[String(hostname || '').toLowerCase()] ?? null; }
 
+/** ?lang=ja → 'ja'；不是六個介面語言之一就是 null（不合法的忽略）。首頁的「查看全部」與精選卡的連結帶這個，語言才跟著來源頁走。 */
+export function queryLanguage(search) {
+  try { const value = new URLSearchParams(search).get('lang'); return LANGS.includes(value) ? value : null; } catch { return null; }
+}
+
+/** 精選頁（單趟頁、作者頁、/featured/）挑介面語言的順序：語言子網域 → 合法的 ?lang= → 存過的選擇 → 瀏覽器。
+ *  語言子網域永遠第一，?lang= 跟它衝突時以子網域為準。explicit：不是單純跟著瀏覽器猜的。 */
+export function pickLanguage({ hostname, search, saved, browser }) {
+  const host = hostLanguage(hostname);
+  if (host) return { ui: host, explicit: true };
+  const query = queryLanguage(search);
+  if (query) return { ui: query, explicit: true };
+  if (LANGS.includes(saved)) return { ui: saved, explicit: true };
+  return { ui: uiLanguage(browser), explicit: false };
+}
+
+/** 使用者在頁首選了別的語言：網址上有 ?lang= 的話跟著換，重新整理才不會被舊的 ?lang= 蓋回去。 */
+export function withLanguageInURL(search, ui) {
+  const params = new URLSearchParams(search);
+  if (!params.has('lang')) return search;
+  params.set('lang', ui);
+  return `?${params}`;
+}
+
 export function uiLanguage(code) {
   const c = String(code || '').toLowerCase();
   if (c.startsWith('zh')) return /hans|-cn|-sg/.test(c) ? 'zh-cn' : /-hk|-mo/.test(c) ? 'zh-hk' : 'zh';

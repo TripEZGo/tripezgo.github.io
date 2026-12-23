@@ -18,7 +18,7 @@
 .fx-tp { display: grid; gap: 12px; align-content: start; color: var(--fg); text-decoration: none; }
 .fx-tp:hover h3 { color: var(--accent-ink); }
 .fx-tp-cv { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius-md); background: var(--sunken); border: 1px solid var(--border-soft); }
-.fx-tp h3 { font-size: 20px; font-weight: 700; margin: 0; overflow-wrap: break-word; min-width: 0; min-height: calc(var(--tp-lines, 1) * 1lh); }   /* 清單裡（首頁、/featured/）標題區固定留 --tp-lines 行，骨架換真卡時高度不動；作者頁不設＝一行 */
+.fx-tp h3 { font-size: 20px; font-weight: 700; margin: 0; overflow-wrap: break-word; min-width: 0; min-height: var(--tp-h, calc(var(--tp-min, 1) * 1lh)); }   /* 預設一行（作者頁）。首頁精選區：載入後 home.js 把 --tp-h 設成這 5 張裡最高的標題高度；/featured/ 不留（--tp-min: 0），單欄不留白 */
 :lang(zh) .fx-tp h3, :lang(ja) .fx-tp h3, :lang(ko) .fx-tp h3 { line-height: 1.35; letter-spacing: 0; }
 .fx-tp :is(h3, p) { margin-top: 0; }
 .fx-pl { color: var(--fg-2); margin: 4px 0 0; }

@@ -10,6 +10,7 @@
  * 語言嚴格相等、沒有退路：香港站只看 zh-Hant-HK，不拿 zh-Hant 湊。 */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { strings, CONTENT_LANG } from '../assets/js/featured/strings.js';
+import { forLanguage, newest } from '../assets/js/featured/list.js';
 
 const toPath = (root) => (typeof root === 'string' ? root : root.pathname);
 const join = (root, name) => toPath(root).replace(/\/?$/, '/') + name;
@@ -17,6 +18,23 @@ const join = (root, name) => toPath(root).replace(/\/?$/, '/') + name;
 /** DEPLOY_LANG → 介面語言（strings.js 的鍵）。router 是英文頁；沒指定語言（legacy）就是根目錄那份繁中。 */
 const UI = { router: 'en', legacy: 'zh', 'zh-tw': 'zh', 'zh-hk': 'zh-hk', 'zh-cn': 'zh-cn', en: 'en', ja: 'ja', ko: 'ko' };
 const HTML_LANG = { router: 'en', legacy: 'zh-Hant-TW', 'zh-tw': 'zh-Hant-TW', 'zh-hk': 'zh-Hant-HK', 'zh-cn': 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko' };
+
+/* 骨架的標題行數估值（--fh-tl-s／m／l）：部署時不知道字型與實際寬度，只能照字數估一個保守值。
+ * 卡片寬：≤360px 的手機約 250、361–899px 約 300、≥900px 280（跟 home.css 的 --fh-w 一致）；
+ * 全形字（中日韓）一個 20px，其餘約 11px，空白 6px，再乘一個換行浪費的餘裕（見 estimateTitleLines）。
+ * 結果夾在 1～4 行，取前 5 張最長的那張。資料到了以後 home.js 會換成真卡量到的最高值。 */
+export const CARD_WIDTH = { s: 250, m: 300, l: 280 };
+const wide = /[　-〿⺀-鿿가-힯＀-￯]/;
+export function estimateTitleLines(title, cardWidth) {
+  let width = 0; let hasWide = false; let kana = 0; let hangul = 0;
+  for (const ch of title) { if (/[가-힯]/.test(ch)) { width += 17; hangul++; } else if (wide.test(ch)) { width += 20; hasWide = true; if (/[゠-ヿ]/.test(ch)) kana++; } else width += ch === ' ' ? 6 : 11; }
+  // 片假名長詞在日文換行最浪費（實量一趟 4 行）：片假名多的標題留 40%，韓文（字較窄、有空白可斷）5%，其他全形字 15%，純拉丁字 10%
+  const slack = kana / [...title].length > 0.3 ? 1.4 : hangul / [...title].length > 0.3 ? 1.05 : hasWide ? 1.15 : 1.1;
+  return Math.min(4, Math.max(1, Math.ceil(width * slack / cardWidth)));
+}
+export function titleLineVars(titles) {
+  return Object.fromEntries(Object.entries(CARD_WIDTH).map(([key, w]) => [key, Math.max(1, ...titles.map((t) => estimateTitleLines(t, w)))]));
+}
 
 export const siteLanguageCode = (lang) => CONTENT_LANG[UI[lang] ?? 'en'];
 
@@ -44,7 +62,14 @@ export function stageFeaturedHome(root, lang = 'legacy') {
   const code = siteLanguageCode(lang);
   const has = readEntries(root).some((e) => e.language === code);
   const home = join(root, 'index.html');
-  if (!has && existsSync(home)) writeFileSync(home, stripHome(readFileSync(home, 'utf8')));
+  if (existsSync(home)) {
+    const html = readFileSync(home, 'utf8');
+    if (!has) writeFileSync(home, stripHome(html));
+    else {
+      const v = titleLineVars(newest(forLanguage(readEntries(root), code)).map((e) => e.title));
+      writeFileSync(home, html.replace(/(<section class="section fh" id="featured-home"[^>]*?)(>)/, `$1 style="--fh-tl-s:${v.s};--fh-tl-m:${v.m};--fh-tl-l:${v.l}"$2`));
+    }
+  }
 
   // /featured/ 頁：這一站的語言、標題、canonical
   const page = join(root, 'featured/index.html');
