@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.apple-cloudkit.com https://cdn.apple-mapkit.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.icloud-content.com https://*.apple-mapkit.com https://*.ls.apple.com; font-src 'self'; connect-src 'self' https://api.apple-cloudkit.com https://*.icloud-content.com https://*.apple-mapkit.com https://*.ls.apple.com; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>精選旅程 — TripEZGo</title>
+<link rel="canonical" href="https://tripezgo.com/featured/">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/icon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+<link rel="preload" as="fetch" href="/featured/index.json" crossorigin>
+</head>
+<body>
+<!-- 全部精選旅程頁（票 10）：殼是靜態的，頁首、清單、頁尾都由 assets/js/featured/all.js 畫（清單 /featured/index.json 由後台寫）。
+     lang、title、canonical 由部署時 tools/featured-home.mjs 換成各語言站自己的。CSP 與精選旅程殼同一串（tools/featured-csp.mjs）。 -->
+<div id="featured-root" data-page="featured-all"></div>
+<script type="module" src="/assets/js/featured/all.js"></script>
+</body>
+</html>

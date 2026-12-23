@@ -38,11 +38,14 @@
 <meta name="twitter:title" content="TripEZGo — 旅行規劃 App｜行事曆排行程、旅伴共編">
 <meta name="twitter:description" content="TripEZGo 是 iPhone、iPad 的旅行規劃 App：行事曆排行程，時間軸排路程，旅伴共編。票券與待辦加在行程上。免註冊、離線可用、免費下載。">
 <meta name="twitter:image" content="https://tripezgo.com/assets/img/og-zh.png">
-<link rel="stylesheet" href="/assets/css/home.css?v=7a0d98e3c5">
+<link rel="stylesheet" href="/assets/css/home.css?v=61cfcb4948">
+<link rel="stylesheet" href="/assets/css/featured-card.css?v=2b53fdef36">
 <link rel="stylesheet" href="/assets/css/redesign.css?v=583a386b91">
+<link rel="preload" as="fetch" href="/featured/index.json" crossorigin>
 <link rel="preload" as="image" href="/assets/img/shots/v2/zh/home.webp" type="image/webp" fetchpriority="high">
 <script type="module" src="/assets/js/home.js?v=deb6287575"></script>
 <script type="module" src="/assets/js/promo.js?v=d2eff97b60"></script>
+<script type="module" src="/assets/js/featured/home.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -619,6 +622,27 @@
 <p><b>公開分享</b>：用連結把旅程公開給所有人。只公開行程標題、地點與時間，不公開行程描述、附件與待辦。</p>
           </div></details>
     </div>
+  </section>
+
+  <!-- 精選旅程（票 10）：部署時 tools/featured-home.mjs 依 featured/index.json 決定放不放——這一站語言一筆都沒有就整段（連同書籤與 preload）不進 HTML。
+       骨架是 5 張跟真卡同尺寸的卡；assets/js/featured/home.js 抓清單、取這一站語言最新 5 筆換成真卡。卡片是作者頁的 .fx-tp。 -->
+  <section class="section fh" id="featured-home" aria-labelledby="fh-title">
+    <div class="wrap">
+      <div class="fh-head">
+        <h2 id="fh-title">精選旅程</h2>
+        <div class="fh-tools">
+          <a class="fh-all" href="/featured/" aria-label="查看全部精選旅程">查看全部<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <div class="fh-arrows">
+            <button type="button" class="fh-arrow" data-dir="-1" aria-label="上一頁" disabled><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button type="button" class="fh-arrow" data-dir="1" aria-label="下一頁" disabled><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fh-scroll">
+      <ul class="fh-list" data-featured-list aria-hidden="true" aria-busy="true"><li class="fh-item" aria-hidden="true"><div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3 class="fh-skt"><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span></h3><p class="fx-pl"><span class="fx-sk fh-pl">&nbsp;</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk"></span><span class="fx-sk fh-by">&nbsp;</span></span></div></div></li><li class="fh-item" aria-hidden="true"><div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3 class="fh-skt"><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span></h3><p class="fx-pl"><span class="fx-sk fh-pl">&nbsp;</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk"></span><span class="fx-sk fh-by">&nbsp;</span></span></div></div></li><li class="fh-item" aria-hidden="true"><div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3 class="fh-skt"><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span></h3><p class="fx-pl"><span class="fx-sk fh-pl">&nbsp;</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk"></span><span class="fx-sk fh-by">&nbsp;</span></span></div></div></li><li class="fh-item" aria-hidden="true"><div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3 class="fh-skt"><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span></h3><p class="fx-pl"><span class="fx-sk fh-pl">&nbsp;</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk"></span><span class="fx-sk fh-by">&nbsp;</span></span></div></div></li><li class="fh-item" aria-hidden="true"><div class="fx-tp"><div class="fx-tp-cv fx-sk"></div><div><h3 class="fh-skt"><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span><span class="fx-sk fh-bar"></span></h3><p class="fx-pl"><span class="fx-sk fh-pl">&nbsp;</span></p><span class="fx-tp-by"><span class="fx-av sm fx-sk"></span><span class="fx-sk fh-by">&nbsp;</span></span></div></div></li></ul>
+    </div>
+    <noscript><style>#featured-home .fh-scroll, #featured-home .fh-arrows { display:none; }</style></noscript>
   </section>
 
   <!-- 公告（使用者 2026-10-26）：App 的公告 gist，部署時 tools/announcements.mjs 抓成 assets/data/announcements.json，
@@ -1264,8 +1288,8 @@
 </footer>
 
 <!-- 2026-12 改版（Apple 風格；設計稿 agent-notes/redesign-2026/wip-12）：restructure、pdiag 解析到就跑，其餘由 boot.js 等 load 依序載 -->
-<script src="/assets/js/redesign/restructure.js?v=23b5ec2ca1"></script>
-<script src="/assets/js/redesign/pdiag.js?v=23b5ec2ca1"></script>
-<script src="/assets/js/redesign/boot.js?v=23b5ec2ca1"></script>
+<script src="/assets/js/redesign/restructure.js?v=1883e5b94f"></script>
+<script src="/assets/js/redesign/pdiag.js?v=1883e5b94f"></script>
+<script src="/assets/js/redesign/boot.js?v=1883e5b94f"></script>
 </body>
 </html>

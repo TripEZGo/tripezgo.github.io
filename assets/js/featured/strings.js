@@ -5,6 +5,8 @@ export const LANGS = ['zh', 'zh-hk', 'zh-cn', 'en', 'ja', 'ko'];
 export const LANG_TAG = { zh: 'zh-Hant-TW', 'zh-hk': 'zh-Hant-HK', 'zh-cn': 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko' };
 /* 介面語言 → 精選旅程版本的語言代碼（CloudKit liveLanguages 的值）。2026-12-23 起只依語系篩選：嚴格相等、不退路，台灣與香港繁中互不代替。 */
 export const CONTENT_LANG = { zh: 'zh-Hant', 'zh-hk': 'zh-Hant-HK', 'zh-cn': 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko' };
+/* 語言選單在大字級下會折行時顯示的短名稱（精選旅程清單頁；使用者 2026-12-23 的字串表） */
+export const LANG_SHORT = { zh: '繁中', 'zh-hk': '繁中（港）', 'zh-cn': '简中', en: 'EN', ja: '日本語', ko: '한국어' };
 export const LANG_NAME = { zh: '繁體中文（台灣）', 'zh-hk': '繁體中文（香港）', 'zh-cn': '简体中文', en: 'English', ja: '日本語', ko: '한국어' };
 
 /* 瀏覽器語言 → 介面語言。zh-Hans／zh-CN／zh-SG 走簡體；zh-HK／zh-MO（含 zh-Hant-HK）走香港繁中；其餘 zh 走台灣繁中；其他語言用英文。 */
@@ -25,7 +27,8 @@ const hm = (suffixH, suffixM, sep = ' ') => (m) => {
   return h ? (r ? `${h}${sep}${suffixH}${sep}${r}${sep}${suffixM}` : `${h}${sep}${suffixH}`) : `${m}${sep}${suffixM}`;
 };
 
-/* 簡體（zh-cn）：稿上沒有，從繁中轉換；用詞照 App 的 zh-Hans 譯名（Scripts/i18n/maps：回報→反馈、
+/* 精選旅程首頁區與 /featured/ 的字（viewAll…next）：照 .scratch/1130-app-clip/issues/10 的六語字串表，不是自己譯的。
+ * 簡體（zh-cn）：稿上沒有，從繁中轉換；用詞照 App 的 zh-Hans 譯名（Scripts/i18n/maps：回報→反馈、
  * 大眾運輸→公共交通、建立這個旅程→创建这个旅程、回報五類同 mail.js 的 zh-cn）。上線前連同韓文一起校譯。 */
 export const strings = {
   /* 香港繁中（2026-12-22 加第 6 種語言）：全站香港書面語（使用者 2026-12-23 裁定，不用粵語口語），用詞照 App 的 zh-Hant-HK
@@ -41,6 +44,8 @@ export const strings = {
     loadTrip: '正在開啟此旅程⋯', loadAuthor: '正在打開作者頁⋯',
     down: '已下架', noLang: '沒有這個語言的版本', downAct: (a) => `查看${a}的其他旅程`, errT: '讀取失敗', retry: '重試',
     tripsH: '精選旅程', sep: '，', mapLabel: '地圖',
+    viewAll: '查看全部', viewAllLabel: '查看全部精選旅程', search: '搜尋旅程', results: (n) => `${n} 個結果`,
+    all: '全部', empty: '仍未有精選旅程', noMatch: '找不到符合的旅程', clear: '清除', prev: '上一頁', next: '下一頁',
   },
   'zh-cn': {
     langNav: '语言', cta: '在 TripEZGo 创建这个旅程', qr: '用 iPhone 扫描',
@@ -53,6 +58,8 @@ export const strings = {
     loadTrip: '正在打开这趟旅程…', loadAuthor: '正在打开作者页…',
     down: '已下架', noLang: '没有这个语言的版本', downAct: (a) => `看${a}的其他旅程`, errT: '读取失败', retry: '重试',
     tripsH: '精选旅程', sep: '，', mapLabel: '地图',
+    viewAll: '查看全部', viewAllLabel: '查看全部精选旅程', search: '搜索旅程', results: (n) => `${n} 个结果`,
+    all: '全部', empty: '还没有精选旅程', noMatch: '找不到符合的旅程', clear: '清除', prev: '上一页', next: '下一页',
   },
   zh: {
     langNav: '語言', cta: '在 TripEZGo 建立這個旅程', qr: '用 iPhone 掃描',
@@ -65,6 +72,8 @@ export const strings = {
     loadTrip: '正在打開這趟旅程⋯', loadAuthor: '正在打開作者頁⋯',
     down: '已下架', noLang: '沒有這個語言的版本', downAct: (a) => `看${a}的其他旅程`, errT: '讀取失敗', retry: '重試',
     tripsH: '精選旅程', sep: '，', mapLabel: '地圖',
+    viewAll: '查看全部', viewAllLabel: '查看全部精選旅程', search: '搜尋旅程', results: (n) => `${n} 個結果`,
+    all: '全部', empty: '還沒有精選旅程', noMatch: '找不到符合的旅程', clear: '清除', prev: '上一頁', next: '下一頁',
   },
   en: {
     langNav: 'Language', cta: 'Create this trip in TripEZGo', qr: 'Scan with your iPhone',
@@ -78,6 +87,8 @@ export const strings = {
     loadTrip: 'Opening this trip…', loadAuthor: 'Opening this author’s page…',
     down: 'Taken down', noLang: 'Not available in this language', downAct: (a) => `See more trips by ${a}`, errT: 'Couldn’t load', retry: 'Retry',
     tripsH: 'Featured trips', sep: ', ', mapLabel: 'Map',
+    viewAll: 'View all', viewAllLabel: 'View all featured trips', search: 'Search trips', results: (n) => `${n} ${n === 1 ? 'result' : 'results'}`,
+    all: 'All', empty: 'No featured trips yet', noMatch: 'No matching trips', clear: 'Clear', prev: 'Previous', next: 'Next',
   },
   ja: {
     langNav: '言語', cta: 'TripEZGo でこの旅程を作成', qr: 'iPhone で読み取る',
@@ -90,6 +101,8 @@ export const strings = {
     loadTrip: 'この旅程を開いています⋯', loadAuthor: '作成者のページを開いています⋯',
     down: '公開終了', noLang: 'この言語の版はありません', downAct: (a) => `${a}のほかの旅程を見る`, errT: '読み込めませんでした', retry: '再試行',
     tripsH: 'おすすめの旅程', sep: '、', mapLabel: '地図',
+    viewAll: 'すべて見る', viewAllLabel: 'すべてのおすすめの旅程を見る', search: '旅程を検索', results: (n) => `${n} 件`,
+    all: 'すべて', empty: 'おすすめの旅程はまだありません', noMatch: '該当する旅程はありません', clear: '消去', prev: '前へ', next: '次へ',
   },
   ko: {
     langNav: '언어', cta: 'TripEZGo에서 이 여행 만들기', qr: 'iPhone으로 스캔',
@@ -103,5 +116,7 @@ export const strings = {
     loadTrip: '이 여행을 여는 중…', loadAuthor: '작성자 페이지를 여는 중…',
     down: '게시 중단됨', noLang: '이 언어로 된 버전이 없습니다', downAct: (a) => `${a}의 다른 여행 보기`, errT: '불러올 수 없음', retry: '다시 시도',
     tripsH: '추천 여행', sep: ', ', mapLabel: '지도',
+    viewAll: '전체 보기', viewAllLabel: '추천 여행 전체 보기', search: '여행 검색', results: (n) => `결과 ${n}개`,
+    all: '전체', empty: '아직 추천 여행이 없습니다', noMatch: '일치하는 여행이 없습니다', clear: '지우기', prev: '이전', next: '다음',
   },
 };

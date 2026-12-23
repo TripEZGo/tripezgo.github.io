@@ -748,6 +748,12 @@ T = {
   '最近的公告': ('Latest announcements', '最近のお知らせ', '최근 공지'),
   '還有這些': ('And more', 'ほかにも', '그 밖에도'),   # 功能區 2×2 卡片的標題（2026-12-09 打磨）
   '所有公告': ('All announcements', 'すべてのお知らせ', '모든 공지'),
+  # 精選旅程（票 10；字照 .scratch/1130-app-clip/issues/10 的六語字串表，跟 assets/js/featured/strings.js 一致）
+  '精選旅程': ('Featured trips', 'おすすめの旅程', '추천 여행'),
+  '查看全部': ('View all', 'すべて見る', '전체 보기'),
+  '查看全部精選旅程': ('View all featured trips', 'すべてのおすすめの旅程を見る', '추천 여행 전체 보기'),
+  '上一頁': ('Previous', '前へ', '이전'),
+  '下一頁': ('Next', '次へ', '다음'),
   # 限時活動（assets/js/promo.js 放會變的字與 26 則文案；這裡是頁面上固定的字）
   '限時活動': ('Limited-time offer', '期間限定', '기간 한정'),
   '分享到社群，免費兌換一年 Premium': ('Share on social media, get a year of Premium free', 'SNS でシェアして、Premium 1 年分を無料で', 'SNS에 공유하고 Premium 1년 무료로 받기'),

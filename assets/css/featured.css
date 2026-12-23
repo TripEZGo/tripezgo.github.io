@@ -133,3 +133,32 @@
 
 /* 複製連結的提示 */
 .fx-toast { position: fixed; inset-inline: 0; bottom: 40px; margin-inline: auto; width: max-content; max-width: calc(100vw - 2 * var(--gutter)); padding: 12px 20px; border-radius: var(--radius-pill); background: var(--fg); color: var(--page); font-size: var(--text-sm); font-weight: 600; z-index: 80; }
+
+/* ───────── 全部精選旅程頁（/featured/；票 10）───────── */
+.fa { padding-top: 36px; }
+.fa-title { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; margin: 0; }
+.fa-bar { display: grid; gap: 16px 24px; margin-top: 24px; align-items: center; }
+@media (min-width: 900px) { .fa-bar { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); } }
+/* 國家列：單行可左右捲，不折行；字再大也一行 */
+.fa-chips-wrap { position: relative; min-width: 0; }
+.fa-chips { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-block: 2px; }
+.fa-chips::-webkit-scrollbar { display: none; }
+.fa-chip { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: var(--sunken); color: var(--fg-2); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.fa-chip.on { background: var(--fg); color: var(--page); }
+/* 右端的玻璃箭頭鈕（超出才有） */
+.fa-more { position: absolute; inset-block: 0; inset-inline-end: 0; width: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--fg);
+  background: color-mix(in srgb, var(--page) 70%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.fa-more[hidden] { display: none; }
+.fa-search { display: block; }
+.fa-search input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--page); color: var(--fg); font: inherit; }
+.fa-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fa-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fa-count { margin: 20px 0 0; min-height: 1.5em; color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.fa-grid { --tp-lines: 2; list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; }
+:lang(en) .fa-grid { --tp-lines: 3; }
+:lang(ja) .fa-grid { --tp-lines: 4; }
+.fa-count + [data-slot="results"] .fa-grid { margin-top: 12px; }
+@media (max-width: 899px) { .fa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .fa-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+.fa-empty { max-width: 560px; margin: 0 auto; padding: 64px 0 24px; text-align: center; }
+.fa-empty h2 { font-size: var(--text-xl); font-weight: 700; margin: 0; }

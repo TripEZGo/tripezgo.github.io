@@ -1211,3 +1211,33 @@ html[lang^="en"] .promo-jump-tag, html[lang^="ko"] .promo-jump-tag { margin-inli
 .hw-head h3 { font-weight:600; }
 /* 日文標題照詞組斷行（「予定に追／加」這種斷法不要）；不支援的瀏覽器照舊 */
 html[lang^="ja"] h1, html[lang^="ja"] h2, html[lang^="ja"] h3 { word-break:auto-phrase; }
+
+/* ─── 精選旅程（首頁；票 10）──────────────────────────────────────────────
+   HTML 先放骨架（標題、查看全部、箭頭、5 張同尺寸的骨架卡），assets/js/featured/home.js 抓 /featured/index.json 換成真卡。
+   卡片是作者頁的 .fx-tp（assets/css/featured-card.css）。橫列延伸到頁面右緣，第一張對齊內容欄左緣；
+   超出才有箭頭，到頭那一邊停用；手機露出下一張的邊；不到 5 筆靠左、不出箭頭。 */
+.fh[hidden] { display:none !important; }
+/* 標題區固定留幾行（骨架換真卡時高度不動）：15 趟 × 6 語在 280／300px 寬實量的最多行數——中日韓 2 行（日文有一趟 4 行）、英文 3 行 */
+:lang(en) main > section.section.fh { --tp-lines:3; }
+:lang(ja) main > section.section.fh { --tp-lines:4; }
+main > section.section.fh { text-align:start; --tp-lines:2; --fh-w:min(78vw, 300px); --fh-gap:16px; --fh-pad:max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter))); }
+@media (min-width:900px) { main > section.section.fh { --fh-w:280px; --fh-gap:24px; } }
+.fh-head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:16px; margin-bottom:clamp(20px, 3vw, 32px); }
+.fh-head h2 { margin:0; }
+.fh-tools { display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:flex-end; }
+.fh-all { display:inline-flex; align-items:center; gap:6px; font-size:var(--text-sm); font-weight:600; color:var(--accent-ink); text-decoration:none; padding-block:12px; }
+.fh-all .i { width:16px; height:16px; }
+.fh-arrows { display:flex; gap:8px; }
+.fh-arrow { width:44px; height:44px; border:0; border-radius:50%; background:var(--sunken); color:var(--fg); display:grid; place-items:center; cursor:pointer; padding:0; }
+.fh-arrow .i { width:18px; height:18px; }
+.fh-arrow[data-dir="-1"] .i { transform:scaleX(-1); }
+.fh-arrow:disabled { opacity:.4; cursor:default; }
+@media (hover:hover) { .fh-arrow:not(:disabled):hover { background:color-mix(in srgb, var(--sunken) 80%, var(--fg) 8%); } }
+.fh--flat .fh-arrows { visibility:hidden; }
+.fh-scroll { position:relative; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scroll-padding-inline:var(--fh-pad); scrollbar-width:none; }
+.fh-scroll::-webkit-scrollbar { display:none; }
+.fh-list { list-style:none; margin:0; padding:0 var(--fh-pad); display:flex; gap:var(--fh-gap); width:max-content; min-width:100%; box-sizing:border-box; }
+.fh-item { flex:none; width:var(--fh-w); scroll-snap-align:start; min-width:0; }
+.fh-err { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:12px; text-align:center; background:color-mix(in srgb, var(--page) 78%, transparent); }
+.fh-err p { margin:0; font-weight:700; font-size:var(--text-lg); }
+.fh-scroll:focus-visible, .fh-arrow:focus-visible, .fh-all:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
