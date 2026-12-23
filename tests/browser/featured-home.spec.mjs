@@ -216,3 +216,23 @@ test('左側章節導覽：「精選旅程」在「最新消息」那組、公�
   expect(items.indexOf('featured-home')).toBe(items.indexOf('announcements') - 1);
   await page.locator('.bm-rail .bm-items a[data-id="featured-home"]').evaluate((a) => a.textContent).then((t) => expect(t).toBe('Featured trips'));
 });
+
+/* 封面縮圖與原圖都載不到（404 或連線中斷）：不留破圖示、不露 alt，只剩底色框，框的高度不變。 */
+for (const [label, failure] of [['兩個網址都 404', (route) => route.fulfill({ status: 404, body: 'no' })], ['連線中斷', (route) => route.abort('connectionreset')]]) {
+  test(`首頁卡片封面：${label} → 圖被隱藏、只留底色框，高度不變`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await setup(page);
+    await page.route('**/@tripezgo/**/cover*.jpg', failure);
+    await page.goto('/en/');
+    const cards = page.locator('#featured-home a.fx-tp');
+    await expect(cards).toHaveCount(5);
+    await cards.first().scrollIntoViewIfNeeded();
+    const box = cards.first().locator('.fx-tp-cv');
+    const before = await box.boundingBox();
+    await expect.poll(() => cards.first().locator('img.fx-cover-img').evaluate((el) => getComputedStyle(el).display)).toBe('none');
+    for (let i = 0; i < 3; i++) await expect(cards.nth(i).locator('img.fx-cover-img')).toBeHidden();   // 畫面上看得到的前三張（其餘 lazy，還沒載）
+    const after = await box.boundingBox();
+    expect(after).toEqual(before);
+    expect(Math.abs(after.height - after.width * 3 / 4)).toBeLessThan(0.5);
+  });
+}

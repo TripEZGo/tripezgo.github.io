@@ -28,13 +28,14 @@ export const newest = (entries, n = HOME_COUNT) => entries.slice(0, n);
 export const thumbPath = (cover) => cover.replace(/cover\.jpg$/, 'cover-600.jpg');
 const safeCover = (cover) => (typeof cover === 'string' && (/^\/(?!\/)/.test(cover) || /^https:\/\//.test(cover)) ? cover : '');
 
-/** 封面圖載入失敗 → 退回原圖（只退一次）。error 事件不冒泡，所以用 capture 掛在容器上。 */
+/** 封面圖載入失敗 → 退回原圖（只退一次）；原圖也失敗就把 <img> 隱藏，留住底色框（不露破圖示與 alt）。
+ *  error 事件不冒泡，所以用 capture 掛在容器上。 */
 export function armCoverFallback(root) {
   root.addEventListener('error', (event) => {
     const img = event.target;
-    if (!(img instanceof HTMLImageElement) || !img.dataset.fallback || img.dataset.fellBack) return;
-    img.dataset.fellBack = '1';
-    img.src = img.dataset.fallback;
+    if (!(img instanceof HTMLImageElement) || !img.classList.contains('fx-cover-img')) return;
+    if (img.dataset.fallback && !img.dataset.fellBack) { img.dataset.fellBack = '1'; img.src = img.dataset.fallback; return; }
+    img.hidden = true;
   }, true);
 }
 

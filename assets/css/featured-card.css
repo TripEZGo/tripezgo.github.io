@@ -6,6 +6,7 @@
    首頁載這支（<link>），精選頁經 featured.css 的 @import 載。
    ========================================================================== */
 
+.fx-cover-img[hidden] { display: none; }
 .fx-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fx-sk { background: var(--sunken); border-radius: var(--radius-sm); }
 .fx-av.fx-sk { border-radius: 50%; }

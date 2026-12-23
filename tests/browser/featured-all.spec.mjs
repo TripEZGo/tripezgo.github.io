@@ -197,3 +197,17 @@ test('真正的種子清單：繁中 15 趟，國家依筆數多到少（日本�
   await expect(cards(page)).toHaveCount(15);
   await expect(page.locator('.fa-chip')).toHaveText(['全部', '日本', '南韓', '泰國']);
 });
+
+for (const [label, failure] of [['兩個網址都 404', (route) => route.fulfill({ status: 404, body: 'no' })], ['連線中斷', (route) => route.abort('connectionreset')]]) {
+  test(`/featured/ 卡片封面：${label} → 沒有破圖示，底色框高度不變`, async ({ page }) => {
+    await setup(page);
+    await page.route('**/@tripezgo/**/cover*.jpg', failure);
+    await page.goto('/featured/');
+    await expect(cards(page)).toHaveCount(5);
+    const box = cards(page).first().locator('.fx-tp-cv');
+    const before = await box.boundingBox();
+    await expect.poll(() => cards(page).first().locator('img.fx-cover-img').evaluate((el) => getComputedStyle(el).display)).toBe('none');
+    for (const img of await page.locator('img.fx-cover-img').all()) await expect(img).toBeHidden();
+    expect(await box.boundingBox()).toEqual(before);
+  });
+}
