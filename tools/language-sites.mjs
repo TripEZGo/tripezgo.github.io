@@ -11,6 +11,7 @@ export function preferredLanguage(header = '') {
   }).filter(x => x.q > 0 && x.q <= 1).sort((a, b) => b.q - a.q || a.index - b.index);
   for (const { tag } of choices) {
     if (/^zh-(?:hans|cn|sg)(?:-|$)/.test(tag)) return 'zh-cn';   // 簡體：zh-Hans、zh-CN、zh-SG
+    if (/^zh-(?:hant-)?(?:hk|mo)(?:-|$)/.test(tag)) return 'zh-hk';   // 香港繁中：zh-HK、zh-MO、zh-Hant-HK、zh-Hant-MO（2026-12-23 加第 6 種語言）
     if (/^zh(?:-|$)/.test(tag)) return 'zh-tw';
     for (const lang of ['en', 'ja', 'ko']) if (tag === lang || tag.startsWith(lang + '-')) return lang;
   }
