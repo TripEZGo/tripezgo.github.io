@@ -70,6 +70,21 @@ jobs:
           JS
           node tools/announcements.mjs --offline
 
+      # 封面縮圖 cover-600.jpg（首頁與 /featured/ 的卡片）：key＝所有封面內容的雜湊，封面沒變就整批沿用快取；
+      # 只有 cache miss 才裝 ImageMagick（ubuntu-latest 沒有）並只產缺的。失敗只警告（annotation＋job summary），頁面會退回 cover.jpg。
+      - name: Cache cover thumbnails
+        id: thumbs
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: '@*/*/cover-600.jpg'
+          key: featured-thumbs-${{ hashFiles('@*/*/cover.jpg') }}
+
+      - name: Build cover thumbnails
+        if: steps.thumbs.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
+          node tools/featured-thumbs.mjs
+
       # 白名單在 tools/stage-pages.mjs（安全稽核 I6）：根目錄有沒分類的新項目會在這裡紅。
       - name: Stage published files
         run: node tools/stage-pages.mjs _site
