@@ -180,3 +180,21 @@ test('CloudKit 來源：NOT_FOUND → null、欄位外殼拆掉、網路錯誤�
   assert.equal(configured.containers[0].apiTokenAuth.apiToken, 'tok');
   assert.deepEqual([...await source.download({ downloadURL: 'https://x/y' })], [1]);
 });
+
+test('上線：旅程頁帶封面網址——單趟讀取要的欄位裡要有 cover（CloudKit 只回 desiredKeys 列的欄位）', async () => {
+  const d = base();
+  d.records['trip-tripezgo-kyoto-3d'] = tripFields({ cover: asset('cover') });
+  // 這個替身照 CloudKit 的行為：只回要求的欄位
+  const honest = createFeaturedReader({ source: {
+    async fetchRecord(name, keys) {
+      const fields = d.records[name];
+      if (!fields) return null;
+      return { recordName: name, fields: keys ? Object.fromEntries(Object.entries(fields).filter(([k]) => keys.includes(k))) : fields };
+    },
+    async queryByReference() { return []; },
+    async download(a) { const k = a.downloadURL.replace('https://asset/', ''); return d.downloads[k]; },
+  } });
+  const zh = await honest.featuredTrip('tripezgo', 'kyoto-3d', ['zh-Hant']);
+  assert.equal(zh.state, 'live');
+  assert.equal(zh.coverURL, 'https://asset/cover');
+});

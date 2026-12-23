@@ -23,6 +23,8 @@ import { zipEntries, zipFile } from './zip.js';
 const SUPPORTED_FORMAT_VERSION = 1;
 const tripKeys = ['publisher', 'handle', 'originalLanguage', 'liveRevisions', 'liveLanguages', 'isTakenDown'];
 const summaryKeys = [...tripKeys, 'cover', 'liveTitles', 'dayCount', 'countryCodes'];
+/* 單趟（旅程頁）：多要封面——CloudKit 只回 desiredKeys 列的欄位，沒列就沒有封面。 */
+const tripPageKeys = [...tripKeys, 'cover'];
 
 class Unreadable extends Error {}
 
@@ -131,7 +133,7 @@ export function createFeaturedReader({ source }) {
   }
 
   async function loadTrip(publisherHandle, tripHandle, preferred) {
-    const tripRecord = await fetchRecord(recordName.trip(publisherHandle, tripHandle), tripKeys);
+    const tripRecord = await fetchRecord(recordName.trip(publisherHandle, tripHandle), tripPageKeys);
     if (!tripRecord) return { state: 'takenDown', author: await bestEffortAuthor(recordName.publisher(publisherHandle)) };
     const trip = parseTrip(tripRecord);
     if (trip.isTakenDown) return { state: 'takenDown', author: await bestEffortAuthor(trip.publisherRecordName) };
