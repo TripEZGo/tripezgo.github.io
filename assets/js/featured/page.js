@@ -70,8 +70,6 @@ export async function mount(options = {}) {
   await loadStyles(CSS);
 
   const pageURL = () => `${win.location.origin}${win.location.pathname}`;
-  /* 預覽用「現在」的 UTC 年份（讀不到建立時間 ＝ 還沒上線）。 */
-  const nowYear = () => new Date().getUTCFullYear();
   const countryName = (code) => {
     try { return new Intl.DisplayNames([LANG_TAG[state.ui]], { type: 'region' }).of(code) ?? ''; } catch { return ''; }
   };
@@ -93,7 +91,7 @@ export async function mount(options = {}) {
     return view.tripHeroHtml(state.ui, {
       live: data, trip, createHref: href, qr: qrSvg ? qrSvg(pageURL()) : null, tab: state.tab, menu: menuHtml(), countryName,
     }) + '<div id="fx-body"></div>'
-      + view.copyrightHtml(state.ui, { kind: 'trip', author: data.author, year: data.copyrightYear ?? nowYear(), tripHandle: data.tripHandle, language: data.languageCode, pageURL: pageURL() });
+      + view.copyrightHtml(state.ui, { kind: 'trip', author: data.author, year: data.copyrightYear, tripHandle: data.tripHandle, language: data.languageCode, pageURL: pageURL() });
   }
   function menuHtml() {
     const mailtos = {};
@@ -199,7 +197,7 @@ export async function mount(options = {}) {
       renderBody();
       fitDescriptions();
     } else if (result.state === 'page') {
-      renderStatic(view.authorPageHtml(state.ui, result, { qr: qrSvg ? qrSvg(pageURL()) : null, countryName, year: result.copyrightYear ?? nowYear(), pageURL: pageURL() }));
+      renderStatic(view.authorPageHtml(state.ui, result, { qr: qrSvg ? qrSvg(pageURL()) : null, countryName, year: result.copyrightYear, pageURL: pageURL() }));
       fitDescriptions();
     } else if (result.state === 'failed') {
       renderStatic(view.messageHtml(state.ui, 'err'));

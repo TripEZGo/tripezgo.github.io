@@ -64,7 +64,8 @@ export function descriptionHtml(ui, text, languageCode, cls = '') {
  * 第一句是預設句（單趟頁／作者頁各一種，帶年份與作者名），作者有自訂版權文字就整句換掉；後面固定一句加「回報侵權」（開回報信、預選「侵權」）。 */
 export function copyrightHtml(ui, { kind, author, year, tripHandle, language, pageURL }) {
   const c = copyrightStrings[ui];
-  const first = author.copyright ? author.copyright : c[kind].replace('{y}', () => String(year)).replace('{a}', () => author.name);
+  // 單趟頁與作者頁同一句預設句（App）；year 是 null（讀不到第一次上線年份）就省略年份
+  const first = author.copyright ? author.copyright : (year === null || year === undefined ? c.noYear : c.first.replace('{y}', () => String(year))).replace('{a}', () => author.name);
   const href = reportMailto({ publisher: author.handle, trip: tripHandle ?? null, category: 'infringement', language, pageURL });
   return `<div class="fx-wrap"><p class="fx-cpr" data-testid="fx-copyright">${esc(first)}${c.sep}${esc(c.rest)}${c.sep}`
     + `<a class="fx-cpr-lk" data-testid="fx-copyright-report" href="${esc(href)}">${esc(c.link)}</a></p></div>`;
@@ -151,7 +152,7 @@ export function overviewHtml(ui, trip, live) {
   const t = strings[ui];
   const a = langAttr(ui, live.languageCode);
   const note = trip.overview;
-  const card = note ? `<section class="fx-card"><h2${a}>${esc(note.title)}</h2>${img(live.coverURL, 'fx-card-img')}`
+  const card = note ? `<section class="fx-card"><h2${a}>${esc(note.title)}</h2>`
     + note.paragraphs.map((p) => {
       if (p.style === 'image') {
         const url = live.imageURLs?.[p.image];

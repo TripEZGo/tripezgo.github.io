@@ -20,6 +20,9 @@ const KYUSHU = D.trips['jp-kyushu-loop-8d'];
 const SUBURBS = D.trips['jp-tokyo-suburbs-summer-5d'];
 
 const body = () => tezgo({ formatVersion: 1, exportedAt: '2026-12-22T08:00:00Z', trip: { name: 'T', dayCount: 2, days: [{ place: { name: 'A' } }, { place: null }] }, events: [], files: [], overviewNote: { title: 'Note', paragraphs: [{ text: 'p' }] } });
+const NOTE_IMAGE_ID = 'aaaaaaaa-1111-2222-3333-444444444444';
+const bodyWithImage = () => tezgo({ formatVersion: 1, exportedAt: '2026-12-22T08:00:00Z', trip: { name: 'T', dayCount: 1, days: [{ place: null }] }, events: [], files: [],
+  overviewNote: { title: 'Note', paragraphs: [{ text: '前' }, { image: NOTE_IMAGE_ID, width: 400, height: 300 }, { text: '後' }] } }, [{ name: `files/${NOTE_IMAGE_ID}`, data: Buffer.from(PICTURE) }]);
 const liveTrip = (publisher, handle, revPrefix, created) => ({
   publisher: ref(publisher), handle, originalLanguage: 'zh-Hant',
   liveRevisions: CODES.map((c) => ref(`${revPrefix}-${c}`)), liveLanguages: CODES, isTakenDown: 0,
@@ -52,6 +55,7 @@ function records() {
     'trip-rich-longword': liveTrip('publisher-rich', 'longword', 'rlw'), ...revisions('rlw', Object.fromEntries(CODES.map((c) => [c, `${lines(9)}\n${'Supercalifragilisticexpialidocious'.repeat(4)}\n${lines(5)}`]))),
     'trip-rich-urlfirst': liveTrip('publisher-rich', 'urlfirst', 'rf'), ...revisions('rf', onlyZh(`https://example.com/${'a'.repeat(900)}\n${lines(3)}`)),
     'trip-rich-links': liveTrip('publisher-rich', 'links', 'rk'), ...revisions('rk', onlyZh('看 https://example.com/a?b=1&c=2。 還有 javascript:alert(1) 與 <b>粗</b>')),
+    'trip-rich-note': liveTrip('publisher-rich', 'note', 'rn2'), ...Object.fromEntries(CODES.map((c) => [`rn2-${c}`, { languageCode: c, body: asset('body-note'), attachmentIDs: [] }])),
     'trip-rich-nodesc': liveTrip('publisher-rich', 'nodesc', 'rn'), ...revisions('rn', {}),          // 範本沒有描述：退回作者描述
     // 作者只有日文描述：中文頁兩者都沒有，整塊不出現（不跨語言）
     'publisher-jaonly': { handle: 'jaonly', name: '日本の人', languageCode: 'ja', links: '[]', bioLanguages: ['ja'], bios: ['日本語だけ'] },
@@ -71,6 +75,7 @@ function records() {
   };
 }
 const created = {
+  'trip-rich-note': ms('2026-01-01T00:00:00Z'),
   'trip-rich-long': ms('2026-05-01T00:00:00Z'), 'trip-rich-suburbs': ms('2025-03-01T00:00:00Z'), 'trip-rich-four': ms('2026-01-01T00:00:00Z'),
   'trip-rich-five': ms('2026-01-01T00:00:00Z'), 'trip-rich-links': ms('2026-01-01T00:00:00Z'), 'trip-rich-nodesc': ms('2026-01-01T00:00:00Z'),
   'trip-bare-x': ms('2024-12-31T23:59:59Z'),
@@ -80,6 +85,7 @@ async function setup(page, { scenario = {}, failCover = false } = {}) {
   await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
   await page.route('https://cvws.icloud-content.com/**', (route) => {
     const name = route.request().url().split('/').pop();
+    if (name === 'body-note') return route.fulfill({ body: Buffer.from(bodyWithImage()), headers: CORS });
     if (name === 'body') return route.fulfill({ body: Buffer.from(body()), headers: CORS });
     if (failCover && name === 'author-cover.png') return route.abort();
     return route.fulfill({ body: PICTURE, contentType: 'image/svg+xml', headers: CORS });
@@ -264,29 +270,34 @@ test('語言：?lang= 帶進來時描述、版權都跟著那個語言', async (
   await setup(page);
   await page.goto('/@rich/long?lang=ja');
   await expect(page.getByTestId('fx-desc')).toContainText('8日で九州をひと回り');
-  await expect(page.getByTestId('fx-copyright')).toContainText('この旅程の文章と写真は作成者が提供したもの');
+  await expect(page.getByTestId('fx-copyright')).toContainText('ここの文章と写真は作成者が提供したもの');
   await page.goto('/@rich/long?lang=ko');
   await expect(page.getByTestId('fx-desc')).toContainText(KYUSHU.ko.slice(0, 12));
-  await expect(page.getByTestId('fx-copyright')).toContainText('이 여행의 글과 사진은 작성자가 제공했으며');
+  await expect(page.getByTestId('fx-copyright')).toContainText('이 글과 사진은 작성자가 제공한 것이며');
 });
 
 /* ───── 版權宣告 ───── */
-const TRIP_FIRST = {
-  zh: '© 2026 旅人小凪。這趟旅程的文字與照片由作者提供，著作權屬於作者或原權利人。', 'zh-hk': '© 2026 旅人小凪。這趟旅程的文字與相片由作者提供，版權屬於作者或原權利人。',
-  'zh-cn': '© 2026 旅人小凪。这趟旅程的文字与照片由作者提供，著作权属于作者或原权利人。',
-  ja: '© 2026 旅人小凪。この旅程の文章と写真は作成者が提供したもので、著作権は作成者または元の権利者に帰属します。',
-  ko: '© 2026 旅人小凪. 이 여행의 글과 사진은 작성자가 제공했으며, 저작권은 작성자 또는 원저작권자에게 있습니다.',
+/* 以 App main 的版權文字為準（brain 2026-12-24）：Scripts/i18n/maps/FeaturedTrip.json 的 featuredtrip.copyright.*。
+ * App 單趟頁與作者頁用同一句預設句（「這裡的文字與照片…」）；沒有年份（讀不到第一次上線年份）時省略年份。 */
+const FIRST = {
+  zh: '© 2026 旅人小凪。這裡的文字與照片由作者提供，著作權屬於作者或原權利人。', 'zh-hk': '© 2026 旅人小凪。此處的文字與照片由作者提供，著作權屬於作者或原權利人。',
+  'zh-cn': '© 2026 旅人小凪。这里的文字与照片由作者提供，著作权属于作者或原权利人。',
+  en: '© 2026 旅人小凪. Text and photos here were provided by the author; copyright belongs to the author or the original rights holders.',
+  ja: '© 2026 旅人小凪。ここの文章と写真は作成者が提供したもので、著作権は作成者または元の権利者に帰属します。',
+  ko: '© 2026 旅人小凪. 이 글과 사진은 작성자가 제공한 것이며, 저작권은 작성자 또는 원 권리자에게 있습니다.',
 };
+const TRIP_FIRST = FIRST;
 const REST = {
-  zh: '你可以把它建立成自己的旅程供個人使用；轉載、商業使用等其他用途，請先取得作者同意。', 'zh-hk': '你可以把它建立為自己的旅程作個人用途；轉載、商業用途等其他用途，請先取得作者同意。',
-  'zh-cn': '你可以把它创建成自己的旅程供个人使用；转载、商业使用等其他用途，请先取得作者同意。', en: 'You can create your own trip from it for personal use. For other uses, such as republishing or commercial use, ask the author first.',
-  ja: '自分の旅程として作成し、個人で使うことができます。転載や商用利用などそのほかの用途には、作成者の許可を得てください。', ko: '내 여행으로 만들어 개인적으로 사용할 수 있습니다. 전재나 상업적 이용 등 그 밖의 용도는 작성자의 허락을 먼저 받으세요.',
+  zh: '你可以把它建立成自己的旅程供個人使用；轉載、商業使用等其他用途，請先取得作者同意。', 'zh-hk': '你可以將它建立成自己的旅程供個人使用；轉載、商業使用等其他用途，請先取得作者同意。',
+  'zh-cn': '你可以把它创建成自己的旅程供个人使用；转载、商业使用等其他用途，请先征得作者同意。', en: 'You can create your own trip from it for personal use. For other uses, such as republishing or commercial use, ask the author first.',
+  ja: '自分の旅程として作成し、個人で使うことができます。転載や商用利用などそのほかの用途には、作成者の許可を得てください。', ko: '이 여행을 바탕으로 내 여행을 만들어 개인용으로 사용할 수 있습니다. 재게시나 상업적 이용 등 그 밖의 용도는 먼저 작성자의 허락을 받아 주세요.',
 };
-const LINK = { zh: '回報侵權', 'zh-hk': '回報侵權', 'zh-cn': '反馈侵权', en: 'Report infringement', ja: '権利侵害を報告', ko: '권리 침해 신고' };
+const LINK = { zh: '回報侵權', 'zh-hk': '回報侵權', 'zh-cn': '举报侵权', en: 'Report infringement', ja: '権利侵害を報告', ko: '권리 침해 신고' };
 
 test('版權：單趟頁預設句（年份＝第一次上線那年、作者名）六語逐字，後面固定一句加回報連結', async ({ page }) => {
   await setup(page);
-  for (const ui of ['zh', 'zh-hk', 'zh-cn', 'ja', 'ko']) {
+  for (const ui of ['zh', 'zh-hk', 'zh-cn', 'en', 'ja', 'ko']) {
+    if (ui === 'en') continue;   // 英文版 rich 有自訂版權文字，另測
     await page.goto(`/@rich/long?lang=${ui}`);
     const sep = ui === 'ko' ? ' ' : '';
     expect(await text(page.getByTestId('fx-copyright'))).toBe(`${TRIP_FIRST[ui]}${sep}${REST[ui]}${sep}${LINK[ui]}`);
@@ -307,6 +318,12 @@ test('版權：作者頁用自己的第一句；年份是這位作者最早上�
   await setup(page);
   await page.goto('/@rich');
   expect(await text(page.getByTestId('fx-copyright'))).toBe(`© 2025 旅人小凪。這裡的文字與照片由作者提供，著作權屬於作者或原權利人。${REST.zh}${LINK.zh}`);
+  for (const ui of ['zh-hk', 'zh-cn', 'ja', 'ko']) {   // 作者頁與單趟頁同一句預設句（App）
+    await page.goto(`/@rich?lang=${ui}`);
+    const sep = ui === 'ko' ? ' ' : '';
+    expect(await text(page.getByTestId('fx-copyright'))).toBe(`${FIRST[ui].replace('2026', '2025')}${sep}${REST[ui]}${sep}${LINK[ui]}`);
+  }
+  await page.goto('/@rich');
   await page.goto('/@rich?lang=en');
   expect(await text(page.getByTestId('fx-copyright'))).toBe(`© 2026 Rich Co. Photos CC BY 4.0. ${REST.en} ${LINK.en}`);
   await page.goto('/@bare');   // 23:59:59 UTC 的最後一秒仍是 2024
@@ -518,12 +535,13 @@ test('總覽：1280 寬是限寬的閱讀欄（約內容寬七成、720px），�
     const content = document.querySelector('.fx-hero .fx-cover').getBoundingClientRect().width;   // 內容寬（封面是滿內容寬）
     const col = document.querySelector('[data-testid="fx-overview"]').getBoundingClientRect().width;
     const card = document.querySelector('[data-testid="fx-overview"] .fx-card').getBoundingClientRect();
-    const img = document.querySelector('.fx-card-img').getBoundingClientRect();
+    const img = document.querySelector('.fx-note-img').getBoundingClientRect();
     return { content, col, ratio: col / content, imgWidth: img.width, cardWidth: card.width, imgInside: img.left >= card.left - 0.5 && img.right <= card.right + 0.5 };
   });
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/@rich/long');
+  await page.goto('/@rich/note');
   await expect(page.getByTestId('fx-overview')).toBeVisible();
+  await expect(page.locator('.fx-note-img')).toBeVisible();
   const wide = await measure();
   expect(wide.ratio).toBeGreaterThan(0.66); expect(wide.ratio).toBeLessThan(0.72);
   expect(Math.abs(wide.col - 720)).toBeLessThan(1);
@@ -534,4 +552,40 @@ test('總覽：1280 寬是限寬的閱讀欄（約內容寬七成、720px），�
     const r = await measure();
     expect(r.ratio, `寬 ${width}`).toBeGreaterThan(0.98);
   }
+});
+
+/* ───── 封面重複（App 的規則：封面在頁首，總覽的卡片不再放同一張封面；總覽本文裡的圖照常） ───── */
+test('總覽：頁首已經是封面，總覽開頭不再放同一張封面圖（390、1280）', async ({ page }) => {
+  await setup(page);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/@rich/long');
+    await expect(page.getByTestId('fx-overview')).toBeVisible();
+    const r = await page.evaluate(() => { const cover = document.querySelector('.fx-cover-img')?.src; const imgs = [...document.querySelectorAll('[data-testid="fx-overview"] img')];
+      return { cover, inOverview: imgs.length, sameAsCover: imgs.filter((i) => i.src === cover).length, headCovers: document.querySelectorAll('.fx-hero .fx-cover-img').length }; });
+    expect(r.headCovers, `寬 ${width}`).toBe(1);
+    expect(r.sameAsCover).toBe(0);
+    expect(r.inOverview).toBe(0);
+  }
+});
+
+test('總覽：本文裡的圖（跟封面不同的圖）照常顯示，位置在它的段落之間', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@rich/note');
+  const imgs = page.locator('[data-testid="fx-overview"] img');
+  await expect(imgs).toHaveCount(1);
+  await expect(imgs.first()).toHaveClass(/fx-note-img/);
+  const src = await imgs.first().getAttribute('src');
+  expect(src.startsWith('blob:')).toBe(true);
+  const order = await page.evaluate(() => { const ps = [...document.querySelectorAll('[data-testid="fx-overview"] .fx-card > *')].map((e) => e.tagName + ':' + (e.textContent || '')); return ps; });
+  expect(order.join('|')).toMatch(/P:前\|IMG:\|P:後/);
+});
+
+/* ───── 版權：英文預設句、沒有年份時省略年份（App：featuredtrip.copyright.default.noyear） ───── */
+test('版權：英文預設句；讀不到第一次上線年份時省略年份', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@bare/x?lang=en');
+  expect(await text(page.getByTestId('fx-copyright'))).toBe(`© 2024 素人. Text and photos here were provided by the author; copyright belongs to the author or the original rights holders. ${REST.en} ${LINK.en}`);
+  await page.goto('/@jaonly/x?lang=ja');   // 這趟沒有建立時間
+  expect(await text(page.getByTestId('fx-copyright'))).toBe(`© 日本の人。ここの文章と写真は作成者が提供したもので、著作権は作成者または元の権利者に帰属します。${REST.ja}${LINK.ja}`);
 });

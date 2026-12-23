@@ -142,3 +142,13 @@ test('descriptionHtml：沒有字就沒有區塊；copyrightHtml：自訂句換�
   assert.ok(!html.includes('Text and photos in this trip'));
   assert.ok(html.includes('Report infringement'));
 });
+
+test('copyrightHtml：App 的預設句；單趟頁與作者頁同一句；沒有年份省略年份；zh-Hans 連結字是「举报侵权」', () => {
+  const author = { name: 'A', handle: 'a', copyright: '' };
+  const trip = copyrightHtml('zh-hk', { kind: 'trip', author, year: 2026, tripHandle: 't', language: 'zh-Hant-HK', pageURL: 'https://x/@a/t' });
+  const page = copyrightHtml('zh-hk', { kind: 'author', author, year: 2026, language: 'zh-Hant-HK', pageURL: 'https://x/@a' });
+  assert.ok(trip.includes('© 2026 A。此處的文字與照片由作者提供，著作權屬於作者或原權利人。你可以將它建立成自己的旅程供個人使用'));
+  assert.ok(page.includes('© 2026 A。此處的文字與照片由作者提供'));
+  assert.ok(copyrightHtml('ko', { kind: 'trip', author, year: null, language: 'ko', pageURL: 'u' }).includes('© A. 이 글과 사진은 작성자가 제공한 것이며'));
+  assert.ok(copyrightHtml('zh-cn', { kind: 'trip', author, year: 2026, language: 'zh-Hans', pageURL: 'u' }).includes('>举报侵权<'));
+});

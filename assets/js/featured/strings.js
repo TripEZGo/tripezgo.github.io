@@ -56,15 +56,16 @@ export const descStrings = {
   ko: { more: '더 보기', less: '접기' },
 };
 
-/* 版權宣告（z-featured-desc-site.html D 的定稿，逐字）。trip／author 是第一句（{y} 年份、{a} 作者名），作者自訂版權文字時整句換掉；
- * rest 與 link 固定顯示、不可移除。sep 是句與句之間的空白（中日文不加，英韓加一個空白）。香港站用書面語。 */
+/* 版權宣告：以 App main 的版權文字為準（brain 2026-12-24；Scripts/i18n/maps/FeaturedTrip.json 的 featuredtrip.copyright.*），六語逐字。
+ * first／noYear 是預設句（{y} 年份、{a} 作者名；單趟頁與作者頁同一句），作者自訂版權文字時整句換掉；讀不到第一次上線年份時用 noYear（省略年份）。
+ * rest 與 link 固定顯示、不可移除。sep 是句與句之間的空白（featuredtrip.copyright.notice：中日文直接相接，英韓加一個空白）。香港站用書面語。 */
 export const copyrightStrings = {
-  zh: { sep: '', trip: '© {y} {a}。這趟旅程的文字與照片由作者提供，著作權屬於作者或原權利人。', author: '© {y} {a}。這裡的文字與照片由作者提供，著作權屬於作者或原權利人。', rest: '你可以把它建立成自己的旅程供個人使用；轉載、商業使用等其他用途，請先取得作者同意。', link: '回報侵權' },
-  'zh-hk': { sep: '', trip: '© {y} {a}。這趟旅程的文字與相片由作者提供，版權屬於作者或原權利人。', author: '© {y} {a}。這裡的文字與相片由作者提供，版權屬於作者或原權利人。', rest: '你可以把它建立為自己的旅程作個人用途；轉載、商業用途等其他用途，請先取得作者同意。', link: '回報侵權' },
-  'zh-cn': { sep: '', trip: '© {y} {a}。这趟旅程的文字与照片由作者提供，著作权属于作者或原权利人。', author: '© {y} {a}。这里的文字与照片由作者提供，著作权属于作者或原权利人。', rest: '你可以把它创建成自己的旅程供个人使用；转载、商业使用等其他用途，请先取得作者同意。', link: '反馈侵权' },
-  en: { sep: ' ', trip: '© {y} {a}. Text and photos in this trip were provided by the author; copyright belongs to the author or the original rights holders.', author: '© {y} {a}. Text and photos here were provided by the author; copyright belongs to the author or the original rights holders.', rest: 'You can create your own trip from it for personal use. For other uses, such as republishing or commercial use, ask the author first.', link: 'Report infringement' },
-  ja: { sep: '', trip: '© {y} {a}。この旅程の文章と写真は作成者が提供したもので、著作権は作成者または元の権利者に帰属します。', author: '© {y} {a}。ここの文章と写真は作成者が提供したもので、著作権は作成者または元の権利者に帰属します。', rest: '自分の旅程として作成し、個人で使うことができます。転載や商用利用などそのほかの用途には、作成者の許可を得てください。', link: '権利侵害を報告' },
-  ko: { sep: ' ', trip: '© {y} {a}. 이 여행의 글과 사진은 작성자가 제공했으며, 저작권은 작성자 또는 원저작권자에게 있습니다.', author: '© {y} {a}. 이곳의 글과 사진은 작성자가 제공했으며, 저작권은 작성자 또는 원저작권자에게 있습니다.', rest: '내 여행으로 만들어 개인적으로 사용할 수 있습니다. 전재나 상업적 이용 등 그 밖의 용도는 작성자의 허락을 먼저 받으세요.', link: '권리 침해 신고' },
+  zh: { sep: '', first: '© {y} {a}。這裡的文字與照片由作者提供，著作權屬於作者或原權利人。', noYear: '© {a}。這裡的文字與照片由作者提供，著作權屬於作者或原權利人。', rest: '你可以把它建立成自己的旅程供個人使用；轉載、商業使用等其他用途，請先取得作者同意。', link: '回報侵權' },
+  'zh-hk': { sep: '', first: '© {y} {a}。此處的文字與照片由作者提供，著作權屬於作者或原權利人。', noYear: '© {a}。此處的文字與照片由作者提供，著作權屬於作者或原權利人。', rest: '你可以將它建立成自己的旅程供個人使用；轉載、商業使用等其他用途，請先取得作者同意。', link: '回報侵權' },
+  'zh-cn': { sep: '', first: '© {y} {a}。这里的文字与照片由作者提供，著作权属于作者或原权利人。', noYear: '© {a}。这里的文字与照片由作者提供，著作权属于作者或原权利人。', rest: '你可以把它创建成自己的旅程供个人使用；转载、商业使用等其他用途，请先征得作者同意。', link: '举报侵权' },
+  en: { sep: ' ', first: '© {y} {a}. Text and photos here were provided by the author; copyright belongs to the author or the original rights holders.', noYear: '© {a}. Text and photos here were provided by the author; copyright belongs to the author or the original rights holders.', rest: 'You can create your own trip from it for personal use. For other uses, such as republishing or commercial use, ask the author first.', link: 'Report infringement' },
+  ja: { sep: '', first: '© {y} {a}。ここの文章と写真は作成者が提供したもので、著作権は作成者または元の権利者に帰属します。', noYear: '© {a}。ここの文章と写真は作成者が提供したもので、著作権は作成者または元の権利者に帰属します。', rest: '自分の旅程として作成し、個人で使うことができます。転載や商用利用などそのほかの用途には、作成者の許可を得てください。', link: '権利侵害を報告' },
+  ko: { sep: ' ', first: '© {y} {a}. 이 글과 사진은 작성자가 제공한 것이며, 저작권은 작성자 또는 원 권리자에게 있습니다.', noYear: '© {a}. 이 글과 사진은 작성자가 제공한 것이며, 저작권은 작성자 또는 원 권리자에게 있습니다.', rest: '이 여행을 바탕으로 내 여행을 만들어 개인용으로 사용할 수 있습니다. 재게시나 상업적 이용 등 그 밖의 용도는 먼저 작성자의 허락을 받아 주세요.', link: '권리 침해 신고' },
 };
 
 const hm = (suffixH, suffixM, sep = ' ') => (m) => {
