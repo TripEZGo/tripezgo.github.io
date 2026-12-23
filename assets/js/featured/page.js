@@ -135,7 +135,7 @@ export async function mount(options = {}) {
       try {
         const CloudKit = options.CloudKit ?? (config.apiToken ? await loadCloudKit(config.cloudKitScript) : undefined);
         const reader = createFeaturedReader({ source: createCloudKitSource({ CloudKit, config, fetchImpl: options.fetchImpl }) });
-        result = route.trip ? await reader.featuredTrip(route.publisher, route.trip, preferred()) : await reader.publisherPage(route.publisher, CONTENT_LANG[state.ui]);
+        result = route.trip ? await reader.featuredTrip(route.publisher, route.trip, CONTENT_LANG[state.ui]) : await reader.publisherPage(route.publisher, CONTENT_LANG[state.ui]);
       } catch { result = { state: 'failed' }; }
     }
     if (mine !== serial) return;
@@ -152,6 +152,8 @@ export async function mount(options = {}) {
       renderStatic(view.authorPageHtml(state.ui, result, { qr: qrSvg ? qrSvg(pageURL()) : null, countryName }));
     } else if (result.state === 'failed') {
       renderStatic(view.messageHtml(state.ui, 'err'));
+    } else if (result.state === 'unavailableInLanguage') {
+      renderStatic(view.messageHtml(state.ui, 'noLang', result.author));
     } else {
       renderStatic(view.messageHtml(state.ui, 'down', result.author));
     }

@@ -48,9 +48,9 @@ const base = () => ({
   downloads: { zh: body('京都三日'), en: body('Kyoto in 3 Days'), ja: body('京都') },
 });
 
-test('上線：依偏好語言挑版本、附件只留 attachmentIDs、作者連結只收 http(s)', async () => {
+test('上線：照看的人的語言代碼挑版本、附件只留 attachmentIDs、作者連結只收 http(s)', async () => {
   const { reader, calls } = fixture(base());
-  const en = await reader.featuredTrip('tripezgo', 'kyoto-3d', ['en-US']);
+  const en = await reader.featuredTrip('tripezgo', 'kyoto-3d', 'en');
   assert.equal(en.state, 'live');
   assert.equal(en.languageCode, 'en');
   assert.equal(en.content.trip.title, 'Kyoto in 3 Days');
@@ -59,8 +59,18 @@ test('上線：依偏好語言挑版本、附件只留 attachmentIDs、作者連
   assert.deepEqual(en.author.links, [{ title: 'IG', url: 'https://instagram.com/x' }]);
   assert.equal(en.author.name, 'TripEZGo');
   assert.ok(!calls.includes('rev-ja-pending'));                         // 待審的永遠不會被 fetch
-  const ja = await reader.featuredTrip('tripezgo', 'kyoto-3d', ['ja']);
-  assert.equal(ja.content.trip.title, 'Kyoto in 3 Days');                // 日文沒有 → 英文（12-22 起英文在原文之前）
+});
+
+test('沒有這個語言的版本：不退到英文、原文或別的繁中，回 unavailableInLanguage 並帶作者（使用者 2026-12-23）', async () => {
+  const d = base();
+  d.records['trip-tripezgo-hk'] = tripFields({ handle: 'hk', liveTitles: ['港'], liveRevisions: [ref('rev-zh')], liveLanguages: ['zh-Hant-HK'] });
+  const { reader, calls } = fixture(d);
+  for (const [trip, code] of [['kyoto-3d', 'ja'], ['kyoto-3d', 'zh-Hant-HK'], ['hk', 'zh-Hant']]) {
+    const r = await reader.featuredTrip('tripezgo', trip, code);
+    assert.equal(r.state, 'unavailableInLanguage', trip + ' ' + code);
+    assert.equal(r.author?.handle, 'tripezgo');
+  }
+  assert.ok(!calls.some((c) => c.startsWith('rev-')), '不抓任何版本');
 });
 
 test('上線：本文裡不是附件的 files/ 條目（筆記與描述的圖）帶出來給頁面畫；附件的位元組不在本文裡', async () => {
@@ -69,7 +79,7 @@ test('上線：本文裡不是附件的 files/ 條目（筆記與描述的圖）
   d.downloads.zh = tezgo({ formatVersion: 1, trip: { title: '京都三日', dayCount: 3 }, files: [{ id: F01, name: 'a.pdf' }], events: [] },
     [{ name: 'files/' + IMG.toLowerCase(), data: 'JPEGDATA' }]);
   const { reader } = fixture(d);
-  const zh = await reader.featuredTrip('tripezgo', 'kyoto-3d', ['zh-Hant']);
+  const zh = await reader.featuredTrip('tripezgo', 'kyoto-3d', 'zh-Hant');
   assert.deepEqual(Object.keys(zh.images), [IMG.toLowerCase()]);
   assert.equal(new TextDecoder().decode(zh.images[IMG.toLowerCase()]), 'JPEGDATA');
 });
@@ -80,11 +90,11 @@ test('已下架：isTakenDown、代稱不存在、沒有上線版本都是同一
   d.records['trip-tripezgo-empty'] = tripFields({ handle: 'empty', liveRevisions: [], liveLanguages: [] });
   const { reader } = fixture(d);
   for (const trip of ['osaka-2d', 'nope', 'empty']) {
-    const r = await reader.featuredTrip('tripezgo', trip, ['zh-Hant']);
+    const r = await reader.featuredTrip('tripezgo', trip, 'zh-Hant');
     assert.equal(r.state, 'takenDown', trip);
     assert.equal(r.author?.handle, 'tripezgo', trip);
   }
-  const noPublisher = await reader.featuredTrip('ghost', 'nope', []);
+  const noPublisher = await reader.featuredTrip('ghost', 'nope', 'zh-Hant');
   assert.equal(noPublisher.state, 'takenDown');
   assert.equal(noPublisher.author, null);
 });
@@ -104,7 +114,7 @@ test('讀不懂（缺欄位、長度不符、本文壞、formatVersion 太新）
   d.downloads.future = tezgo({ formatVersion: 2, trip: {} });
   const { reader } = fixture(d);
   for (const trip of ['missing', 'mismatch', 'badbody', 'future']) {
-    assert.equal((await reader.featuredTrip('tripezgo', trip, [])).state, 'takenDown', trip);
+    assert.equal((await reader.featuredTrip('tripezgo', trip, 'zh-Hant')).state, 'takenDown', trip);
   }
 });
 
@@ -112,10 +122,10 @@ test('讀取失敗：網路類錯誤是 failed（給重試），不是已下架'
   const offline = Object.assign(new Error('net'), { offline: true });
   for (const failing of ['trip-tripezgo-kyoto-3d', 'publisher-tripezgo', 'rev-zh']) {
     const { reader } = fixture({ ...base(), failures: { [failing]: offline } });
-    assert.equal((await reader.featuredTrip('tripezgo', 'kyoto-3d', ['zh-Hant'])).state, 'failed', failing);
+    assert.equal((await reader.featuredTrip('tripezgo', 'kyoto-3d', 'zh-Hant')).state, 'failed', failing);
   }
   const d = base(); delete d.downloads.zh;                                // 下載失敗但不是網路類 → 讀不懂
-  assert.equal((await fixture(d).reader.featuredTrip('tripezgo', 'kyoto-3d', ['zh-Hant'])).state, 'takenDown');
+  assert.equal((await fixture(d).reader.featuredTrip('tripezgo', 'kyoto-3d', 'zh-Hant')).state, 'takenDown');
   const { reader } = fixture({ ...base(), failures: { query: offline } });
   assert.equal((await reader.publisherPage('tripezgo', 'zh-Hant')).state, 'failed');
 });
@@ -167,7 +177,7 @@ test('CloudKit 來源：沒有 API token 就是 offline（讀取失敗），不�
   const source = createCloudKitSource({ CloudKit, config: { containerIdentifier: 'c', apiToken: '', environment: 'production' } });
   await assert.rejects(source.fetchRecord('x', null), (e) => e.offline === true);
   const reader = createFeaturedReader({ source });
-  assert.equal((await reader.featuredTrip('a', 'b', [])).state, 'failed');
+  assert.equal((await reader.featuredTrip('a', 'b', 'zh-Hant')).state, 'failed');
 });
 
 test('CloudKit 來源：NOT_FOUND → null、欄位外殼拆掉、網路錯誤標 offline、分頁 query', async () => {
@@ -207,7 +217,7 @@ test('上線：旅程頁帶封面網址——單趟讀取要的欄位裡要有 c
     async queryByReference() { return []; },
     async download(a) { const k = a.downloadURL.replace('https://asset/', ''); return d.downloads[k]; },
   } });
-  const zh = await honest.featuredTrip('tripezgo', 'kyoto-3d', ['zh-Hant']);
+  const zh = await honest.featuredTrip('tripezgo', 'kyoto-3d', 'zh-Hant');
   assert.equal(zh.state, 'live');
   assert.equal(zh.coverURL, 'https://asset/cover');
 });
@@ -221,11 +231,11 @@ test('CloudKit 回的驗證、權限、伺服器錯誤是讀取失敗（給重�
     const CloudKit = { configure() {}, getContainer: () => ({ publicCloudDatabase: db }) };
     const source = createCloudKitSource({ CloudKit, config: { containerIdentifier: 'iCloud.x', apiToken: 'tok', environment: 'production' } });
     const reader = createFeaturedReader({ source });
-    assert.equal((await reader.featuredTrip('tripezgo', 'kyoto-3d', ['zh-Hant'])).state, 'failed', code);
+    assert.equal((await reader.featuredTrip('tripezgo', 'kyoto-3d', 'zh-Hant')).state, 'failed', code);
     assert.equal((await reader.publisherPage('tripezgo', 'zh-Hant')).state, 'failed', code);
   }
   // 單筆 record 帶的權限錯誤也一樣
   const db = { fetchRecords: async ([name]) => ({ records: [{ recordName: name, serverErrorCode: 'ACCESS_DENIED' }] }) };
   const source = createCloudKitSource({ CloudKit: { configure() {}, getContainer: () => ({ publicCloudDatabase: db }) }, config: { containerIdentifier: 'iCloud.x', apiToken: 'tok', environment: 'production' } });
-  assert.equal((await createFeaturedReader({ source }).featuredTrip('tripezgo', 'kyoto-3d', [])).state, 'failed');
+  assert.equal((await createFeaturedReader({ source }).featuredTrip('tripezgo', 'kyoto-3d', 'zh-Hant')).state, 'failed');
 });

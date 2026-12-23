@@ -1,7 +1,7 @@
 /* 精選旅程的匿名讀取（ADR-0102 補記「規則」），行為對應 App 的 FeaturedTripsCloudRepository。
  *
- * fetch FeaturedTrip（trip-<發佈者>-<旅程>）→ 下架或查不到＝已下架 → 依偏好語言在 liveLanguages 挑、
- * 沒有就 originalLanguage → fetch 那一個版本 → 解 body（zip → tezgo.json）→ 附件只對應 attachmentIDs。
+ * fetch FeaturedTrip（trip-<發佈者>-<旅程>）→ 下架或查不到＝已下架 → 在 liveLanguages 找看的人的語言代碼（嚴格相等，
+ * 沒有就是「沒有這個語言的版本」，不退到別的語言）→ fetch 那一個版本 → 解 body（zip → tezgo.json）→ 附件只對應 attachmentIDs。
  * liveRevisions 是唯一的上線判準：status 不讀，不被它指到的版本（待審的）永遠不會被 fetch。
  *
  * 讀取來源（source）由外面注入，所以測試用替身、頁面用 cloudkit.js：
@@ -9,15 +9,15 @@
  *   queryByReference(recordType, field, targetRecordName, keys) → record[]
  *   download(assetValue) → Uint8Array
  * 欄位值是 CloudKit JS 的 value：字串、數字、{ recordName }（參照）、{ downloadURL }（asset）、或它們的陣列。
- * 網路類的錯誤要帶 error.offline === true；其他錯誤一律當作「讀不懂」。
+ * 讀不到（網路類、CloudKit 回的錯誤）要帶 error.offline === true；其他錯誤一律當作「讀不懂」。
  *
- * 結果三態：
+ * 結果四態：
  *   上線 { state: 'live', ... }
  *   已下架（含代稱不存在、沒有上線版本、讀不懂）{ state: 'takenDown', author }
- *   讀取失敗（網路類，畫面給重試）{ state: 'failed' }
+ *   沒有這個語言的版本 { state: 'unavailableInLanguage', author }
+ *   讀取失敗（畫面給重試）{ state: 'failed' }
  * 讀不懂（缺欄位、liveRevisions 與 liveLanguages 長度不符、本文解不開）跟 App 一樣顯示成已下架
  * （ADR-0102 補記，主 session 2026-12-22 裁定）。 */
-import { languageIndex } from './language.js';
 import { zipEntries, zipFile } from './zip.js';
 
 const SUPPORTED_FORMAT_VERSION = 1;
@@ -132,14 +132,17 @@ export function createFeaturedReader({ source }) {
     return { content: { ...json, files }, images, attachments: ids.map((attachmentID) => ({ revisionID: revisionName, attachmentID })) };
   }
 
-  async function loadTrip(publisherHandle, tripHandle, preferred) {
+  // language：看的人的語言代碼（CONTENT_LANG 的值）。2026-12-23 起只依語系：嚴格相等、不退路。
+  async function loadTrip(publisherHandle, tripHandle, language) {
     const tripRecord = await fetchRecord(recordName.trip(publisherHandle, tripHandle), tripPageKeys);
     if (!tripRecord) return { state: 'takenDown', author: await bestEffortAuthor(recordName.publisher(publisherHandle)) };
     const trip = parseTrip(tripRecord);
     if (trip.isTakenDown) return { state: 'takenDown', author: await bestEffortAuthor(trip.publisherRecordName) };
-    const index = languageIndex(trip.liveLanguages, trip.originalLanguage, preferred);
     // 沒有任何上線版本（例如只有待審的）：讀不到它，跟下架同一個結果。
-    if (index === null) return { state: 'takenDown', author: await bestEffortAuthor(trip.publisherRecordName) };
+    if (trip.liveLanguages.length === 0) return { state: 'takenDown', author: await bestEffortAuthor(trip.publisherRecordName) };
+    const index = trip.liveLanguages.indexOf(language);
+    // 有上線版本，但沒有看的人的語言：不拿別的語言補，顯示「沒有這個語言的版本」＋作者頁入口（使用者 2026-12-23）。
+    if (index < 0) return { state: 'unavailableInLanguage', author: await bestEffortAuthor(trip.publisherRecordName) };
 
     const publisherRecord = await fetchRecord(trip.publisherRecordName, null);
     if (!publisherRecord) return { state: 'takenDown', author: null };
@@ -180,8 +183,8 @@ export function createFeaturedReader({ source }) {
   }
 
   return {
-    async featuredTrip(publisher, trip, preferredLanguages = []) {
-      try { return await loadTrip(publisher, trip, preferredLanguages); }
+    async featuredTrip(publisher, trip, language) {
+      try { return await loadTrip(publisher, trip, language); }
       catch (error) {
         if (error?.offline === true) return { state: 'failed' };
         return { state: 'takenDown', author: null };

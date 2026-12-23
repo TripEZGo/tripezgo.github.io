@@ -119,13 +119,12 @@ test.describe('語言挑選（W1）', () => {
 
 test.describe('語言挑選：簡體中文瀏覽器', () => {
   test.use({ locale: 'zh-CN' });
-  test('介面簡體、頁尾簡體；沒有簡中版就讀英文版（跟 iOS 一樣不拿繁中頂替），內容標 lang=en', async ({ page }) => {
+  test('介面簡體、頁尾簡體；沒有簡中版就顯示「没有这个语言的版本」＋作者入口，不讀英文或繁中（使用者 2026-12-23）', async ({ page }) => {
     await setup(page);
     await page.goto('/@nagi/kyoto-3d');
-    await expect(page.getByTestId('fx-title')).toHaveText('Kyoto in 3 Days');
-    await expect(page.getByTestId('fx-title')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('tab')).toHaveText(['总览', '旅程', '地图']);
-    await expect(page.getByTestId('fx-create')).toHaveText('在 TripEZGo 创建这个旅程');
+    await expect(page.getByTestId('fx-nolang')).toContainText('没有这个语言的版本');
+    await expect(page.getByTestId('fx-title')).toHaveCount(0);
+    await expect(page.getByTestId('fx-author-entry')).toHaveAttribute('href', '/@nagi');
     await expect(page.locator('.footer-heading').first()).toHaveText('网站');
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
   });
@@ -133,23 +132,28 @@ test.describe('語言挑選：簡體中文瀏覽器', () => {
 
 test.describe('語言挑選：日文瀏覽器沒有日文版', () => {
   test.use({ locale: 'ja-JP' });
-  test('退回英文版內容（英文在原文之前，12-22），介面是日文', async ({ page }) => {
+  test('不退回英文版：日文介面顯示「この言語の版はありません」＋作者入口', async ({ page }) => {
     await setup(page);
     await page.goto('/@nagi/kyoto-3d');
-    await expect(page.getByTestId('fx-title')).toHaveText('Kyoto in 3 Days');
-    await expect(page.getByTestId('fx-title')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('tab')).toHaveText(['概要', '旅程', '地図']);
+    await expect(page.getByTestId('fx-nolang')).toContainText('この言語の版はありません');
+    await expect(page.getByText('Kyoto in 3 Days')).toHaveCount(0);
+    await expect(page.getByTestId('fx-author-entry')).toHaveText('旅人小凪のほかの旅程を見る');
   });
 });
 
-test('頁首語言下拉：換成日文後介面換掉、記在 tez.lang', async ({ page }) => {
+test('頁首語言下拉：換成英文後讀英文版、介面換掉、記在 tez.lang；換成沒有版本的日文就顯示沒有這個語言的版本', async ({ page }) => {
   await setup(page);
   await page.goto('/@nagi/kyoto-3d');
   await page.getByTestId('fx-lang').locator('summary').click();
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.getByTestId('fx-title')).toHaveText('Kyoto in 3 Days');
+  await expect(page.getByRole('tab')).toHaveText(['Overview', 'Trip', 'Map']);
+  expect(await page.evaluate(() => localStorage.getItem('tez.lang'))).toBe('en');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByTestId('fx-lang').locator('summary').click();
   await page.getByRole('button', { name: '日本語' }).click();
-  await expect(page.getByRole('tab')).toHaveText(['概要', '旅程', '地図']);
+  await expect(page.getByTestId('fx-nolang')).toContainText('この言語の版はありません');
   expect(await page.evaluate(() => localStorage.getItem('tez.lang'))).toBe('ja');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
 });
 
 test('W5 ⋯ 選單：複製連結、回報往下展開五類，每一類是 mailto', async ({ page, context }) => {
@@ -234,6 +238,16 @@ test('W2 已下架：有作者入口；網址不存在的旅程也是已下架�
   await expect(page.getByTestId('fx-author-entry')).toHaveAttribute('href', '/@nagi');
   await page.goto('/@nagi/nope');
   await expect(page.getByTestId('fx-down')).toBeVisible();
+  await expect(page.getByTestId('fx-author-entry')).toHaveAttribute('href', '/@nagi');
+});
+
+test('沒有這個語言的版本：繁中介面開只有日文版的旅程，不顯示日文內容，標題＋作者頁入口，不是已下架（使用者 2026-12-23）', async ({ page }) => {
+  await setup(page);
+  await page.goto('/@nagi/nara-1d');
+  await expect(page.getByTestId('fx-nolang')).toContainText('沒有這個語言的版本');
+  await expect(page.getByTestId('fx-down')).toHaveCount(0);
+  await expect(page.getByText('奈良日帰り')).toHaveCount(0);
+  await expect(page.getByTestId('fx-author-entry')).toHaveText('看旅人小凪的其他旅程');
   await expect(page.getByTestId('fx-author-entry')).toHaveAttribute('href', '/@nagi');
 });
 

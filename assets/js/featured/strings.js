@@ -35,7 +35,7 @@ export const strings = {
     modes: { walking: '步行', transit: '公共交通', driving: '駕車' },
     dur: hm('小時', '分鐘'), by: '作者：',
     loadTrip: '正在打開呢趟旅程⋯', loadAuthor: '正在打開作者頁⋯',
-    down: '已下架', downAct: (a) => `睇${a}嘅其他旅程`, errT: '讀取失敗', retry: '重試',
+    down: '已下架', noLang: '冇呢個語言嘅版本', downAct: (a) => `睇${a}嘅其他旅程`, errT: '讀取失敗', retry: '重試',
     tripsH: '精選旅程', sep: '，', mapLabel: '地圖',
   },
   'zh-cn': {
@@ -47,7 +47,7 @@ export const strings = {
     modes: { walking: '步行', transit: '公共交通', driving: '开车' },
     dur: hm('小时', '分'), by: '作者：',
     loadTrip: '正在打开这趟旅程…', loadAuthor: '正在打开作者页…',
-    down: '已下架', downAct: (a) => `看${a}的其他旅程`, errT: '读取失败', retry: '重试',
+    down: '已下架', noLang: '没有这个语言的版本', downAct: (a) => `看${a}的其他旅程`, errT: '读取失败', retry: '重试',
     tripsH: '精选旅程', sep: '，', mapLabel: '地图',
   },
   zh: {
@@ -59,7 +59,7 @@ export const strings = {
     modes: { walking: '步行', transit: '大眾運輸', driving: '開車' },
     dur: hm('小時', '分'), by: '作者：',
     loadTrip: '正在打開這趟旅程⋯', loadAuthor: '正在打開作者頁⋯',
-    down: '已下架', downAct: (a) => `看${a}的其他旅程`, errT: '讀取失敗', retry: '重試',
+    down: '已下架', noLang: '沒有這個語言的版本', downAct: (a) => `看${a}的其他旅程`, errT: '讀取失敗', retry: '重試',
     tripsH: '精選旅程', sep: '，', mapLabel: '地圖',
   },
   en: {
@@ -72,7 +72,7 @@ export const strings = {
     dur: (m) => { const h = Math.floor(m / 60); const r = m % 60; return h ? (r ? `${h} h ${r} m` : `${h} h`) : `${m} min`; },
     by: 'Author: ',
     loadTrip: 'Opening this trip…', loadAuthor: 'Opening this author’s page…',
-    down: 'Taken down', downAct: (a) => `See more trips by ${a}`, errT: 'Couldn’t load', retry: 'Retry',
+    down: 'Taken down', noLang: 'Not available in this language', downAct: (a) => `See more trips by ${a}`, errT: 'Couldn’t load', retry: 'Retry',
     tripsH: 'Featured trips', sep: ', ', mapLabel: 'Map',
   },
   ja: {
@@ -84,7 +84,7 @@ export const strings = {
     modes: { walking: '徒歩', transit: '公共交通', driving: '車' },
     dur: hm('時間', '分'), by: '作成者：',
     loadTrip: 'この旅程を開いています⋯', loadAuthor: '作成者のページを開いています⋯',
-    down: '公開終了', downAct: (a) => `${a}のほかの旅程を見る`, errT: '読み込めませんでした', retry: '再試行',
+    down: '公開終了', noLang: 'この言語の版はありません', downAct: (a) => `${a}のほかの旅程を見る`, errT: '読み込めませんでした', retry: '再試行',
     tripsH: 'おすすめの旅程', sep: '、', mapLabel: '地図',
   },
   ko: {
@@ -97,7 +97,7 @@ export const strings = {
     modes: { walking: '도보', transit: '대중교통', driving: '차량' },
     dur: hm('시간', '분'), by: '작성자: ',
     loadTrip: '이 여행을 여는 중…', loadAuthor: '작성자 페이지를 여는 중…',
-    down: '게시 중단됨', downAct: (a) => `${a}의 다른 여행 보기`, errT: '불러올 수 없음', retry: '다시 시도',
+    down: '게시 중단됨', noLang: '이 언어로 된 버전이 없습니다', downAct: (a) => `${a}의 다른 여행 보기`, errT: '불러올 수 없음', retry: '다시 시도',
     tripsH: '추천 여행', sep: ', ', mapLabel: '지도',
   },
 };

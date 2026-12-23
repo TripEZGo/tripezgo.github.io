@@ -44,14 +44,16 @@ export function loadingHtml(ui, kind) {
   return `<div class="fx-wrap fx-apg" data-testid="fx-loading" role="status"><div class="fx-cover fx-sk"></div><div class="fx-prof"><div class="fx-av xl fx-sk"></div><div><div class="fx-sk" style="height:36px;width:60%"></div><div class="fx-sk" style="height:20px;width:36%;margin-top:12px"></div>${msg}</div></div></div>`;
 }
 
-/** kind：'down'（已下架，author 還在就有入口）、'err'（讀取失敗＋重試）。 */
+/** kind：'down'（已下架，author 還在就有入口）、'noLang'（沒有這個語言的版本，同樣有作者入口）、'err'（讀取失敗＋重試）。 */
 export function messageHtml(ui, kind, author) {
   const t = strings[ui];
   const err = kind === 'err';
   const act = err
     ? `<div class="fx-btnrow"><button type="button" class="btn btn-primary" data-action="retry">${icon('refresh', 's')}${esc(t.retry)}</button></div>`
     : author ? `<div class="fx-btnrow"><a class="btn btn-ghost" data-testid="fx-author-entry" href="${authorPath(author.handle)}"><span${langAttr(ui, author.languageCode)}>${esc(t.downAct(author.name))}</span></a></div>` : '';
-  return `<div class="fx-wrap"><div class="fx-msg" data-testid="${err ? 'fx-error' : 'fx-down'}" role="${err ? 'alert' : 'status'}">${icon(err ? 'warn' : 'eye', 'xl')}<h1>${esc(err ? t.errT : t.down)}</h1>${act}</div></div>`;
+  const testid = err ? 'fx-error' : kind === 'noLang' ? 'fx-nolang' : 'fx-down';
+  const title = err ? t.errT : kind === 'noLang' ? t.noLang : t.down;
+  return `<div class="fx-wrap"><div class="fx-msg" data-testid="${testid}" role="${err ? 'alert' : 'status'}">${icon(err ? 'warn' : 'eye', 'xl')}<h1>${esc(title)}</h1>${act}</div></div>`;
 }
 
 /* ---- ⋯ 選單 ---- */
