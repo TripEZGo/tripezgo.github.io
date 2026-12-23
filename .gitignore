@@ -13,3 +13,5 @@ screens/.mapkit-dev-token.js
 tools/store/raw/
 # 本機的 git worktree（各 session 開的功能分支）——不進 repo、不發佈
 .worktrees/
+# 部署時由 tools/featured-thumbs.mjs 產的封面縮圖（Pages workflow 用 actions/cache 快取）——不進 repo
+cover-600.jpg
