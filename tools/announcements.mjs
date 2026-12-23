@@ -32,6 +32,8 @@ import { dropHomeOnlyLanguages } from './gen-contact.mjs';
 await import('../assets/js/zh-hk-vocab.js');
 await import('../assets/js/zh-hk.js');
 const { hk } = globalThis.tzHk;
+// 台灣 App Store 的價格（例：NT$1,290 → NT$0，）在香港頁拿掉：香港的價格沒有量過，不放錯的數字（同香港首頁的限時活動價格列）
+const hkAnnouncement = (text) => hk(text.replace(/NT\$[\d,]+\s*→\s*NT\$[\d,]+[，,]?\s*/g, ''));
 /** 只換人讀的字（標題、內文、按鈕、新版本介紹的每一頁），網址、日期、id 不碰。 */
 const localize = (items, f) => items.map((a) => ({ ...a, title: a.title && f(a.title), body: a.body && f(a.body),
   ...(a.button ? { button: { ...a.button, title: f(a.button.title) } } : {}),
@@ -145,7 +147,7 @@ export const PAGES = [
   { key: 'ko', htmlLang: 'ko', locale: 'ko_KR', title: '모든 공지 — TripEZGo', eyebrow: '공지', h1: '모든 공지',
     lede: '새 기능, 이벤트, 중요한 안내. 앱의 「자료 › 알림 › 공지」에서도 같은 내용을 볼 수 있어요.',
     empty: '현재 공지가 없습니다', fresh: 'NEW', head: (v, t) => `${v} 새로운 기능${t ? ': ' + t : ''}`, more: '펼치기', less: '접기' },
-  { key: 'zh-hk', dataKey: 'zh', convert: hk, htmlLang: 'zh-Hant-HK', locale: 'zh_HK', title: '所有公告 — TripEZGo', eyebrow: '公告', h1: '所有公告',
+  { key: 'zh-hk', dataKey: 'zh', convert: hkAnnouncement, htmlLang: 'zh-Hant-HK', locale: 'zh_HK', title: '所有公告 — TripEZGo', eyebrow: '公告', h1: '所有公告',
     lede: '新功能、活動與重要通知。App 裡的「資料 › 通知 › 公告」亦可看到同一份。', empty: '目前沒有公告', fresh: '新', head: (v, t) => `${v} 新功能${t ? '：' + t : ''}`, more: '展開', less: '收合' },
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

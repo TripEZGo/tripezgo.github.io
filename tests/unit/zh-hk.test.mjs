@@ -119,3 +119,12 @@ test('/announcements/：香港頁用 zh 那一份公告，標題內文換成香�
   const items = pageItems(page, { zh: [{ id: 'a', date: '2026-12-01', title: '行事曆整合', body: '沒有網路也能用', image: 'https://x.test/照片.png', button: { title: '看照片', url: '/#promo', external: false } }] });
   assert.deepEqual(items[0], { id: 'a', date: '2026-12-01', title: '日曆整合', body: '沒有網絡也能用', image: 'https://x.test/照片.png', button: { title: '看相片', url: '/#promo', external: false } });
 });
+
+test('/announcements/：香港頁不放台灣的價格（NT$… → NT$…），跟香港首頁一致', async () => {
+  const { pageItems, PAGES: pages } = await import('../../tools/announcements.mjs');
+  const page = pages.find((p) => p.key === 'zh-hk');
+  const items = pageItems(page, { zh: [{ id: 'p', date: '2026-12-01', title: '限時活動', body: '全部打開。\nNT$1,290 → NT$0，兌換到 12/31 為止。' }] });
+  assert.equal(items[0].body, '全部打開。\n兌換到 12/31 為止。');
+  const tw = pageItems(pages.find((p) => p.key === 'zh'), { zh: [{ id: 'p', date: '2026-12-01', title: '限時活動', body: 'NT$1,290 → NT$0，兌換到 12/31 為止。' }] });
+  assert.equal(tw[0].body, 'NT$1,290 → NT$0，兌換到 12/31 為止。');
+});
