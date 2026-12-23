@@ -25,7 +25,7 @@ export const strings = {
   /* 香港繁中（2026-12-22 加第 6 種語言）：用詞照 App 的 zh-Hant-HK（Scripts/i18n/maps：建立呢個旅程、地點唔存在或已結業、
    * 公共交通、駕車）；App 沒有對應字串的幾句是草譯，上線前連同簡中、韓文一起校譯。 */
   'zh-hk': {
-    langNav: '語言', cta: '喺 TripEZGo 建立呢個旅程', qr: '用 iPhone 掃描，喺 App 入面開啟',
+    langNav: '語言', cta: '喺 TripEZGo 建立呢個旅程', qr: '用 iPhone 掃描',
     more: '更多動作', copyLink: '複製連結', report: '回報', copied: '已複製連結',
     reasons: ['內容有誤', '地點唔存在或已結業', '不當內容', '侵權', '其他'],
     tabs: ['總覽', '旅程', '地圖'], days: (n) => `${n} 日`, updated: (d) => `最後更新 ${d}`,
@@ -37,7 +37,7 @@ export const strings = {
     tripsH: '精選旅程', sep: '，', mapLabel: '地圖',
   },
   'zh-cn': {
-    langNav: '语言', cta: '在 TripEZGo 创建这个旅程', qr: '用 iPhone 扫描，在 App 里打开',
+    langNav: '语言', cta: '在 TripEZGo 创建这个旅程', qr: '用 iPhone 扫描',
     more: '更多操作', copyLink: '复制链接', report: '反馈', copied: '已复制链接',
     reasons: ['内容有误', '地点不存在或已歇业', '不当内容', '侵权', '其他'],
     tabs: ['总览', '旅程', '地图'], days: (n) => `${n} 天`, updated: (d) => `最后更新 ${d}`,
@@ -49,7 +49,7 @@ export const strings = {
     tripsH: '精选旅程', sep: '，', mapLabel: '地图',
   },
   zh: {
-    langNav: '語言', cta: '在 TripEZGo 建立這個旅程', qr: '用 iPhone 掃描，在 App 裡開啟',
+    langNav: '語言', cta: '在 TripEZGo 建立這個旅程', qr: '用 iPhone 掃描',
     more: '更多動作', copyLink: '複製連結', report: '回報', copied: '已複製連結',
     reasons: ['內容有誤', '地點不存在或已歇業', '不當內容', '侵權', '其他'],
     tabs: ['總覽', '旅程', '地圖'], days: (n) => `${n} 天`, updated: (d) => `最後更新 ${d}`,
@@ -61,7 +61,7 @@ export const strings = {
     tripsH: '精選旅程', sep: '，', mapLabel: '地圖',
   },
   en: {
-    langNav: 'Language', cta: 'Create this trip in TripEZGo', qr: 'Scan with your iPhone to open in the app',
+    langNav: 'Language', cta: 'Create this trip in TripEZGo', qr: 'Scan with your iPhone',
     more: 'More actions', copyLink: 'Copy link', report: 'Report', copied: 'Link copied',
     reasons: ['Wrong Information', 'Place Doesn’t Exist or Has Closed', 'Inappropriate Content', 'Infringement', 'Other'],
     tabs: ['Overview', 'Trip', 'Map'], days: (n) => `${n} ${n === 1 ? 'day' : 'days'}`, updated: (d) => `Last updated ${d}`,
@@ -74,7 +74,7 @@ export const strings = {
     tripsH: 'Featured trips', sep: ', ', mapLabel: 'Map',
   },
   ja: {
-    langNav: '言語', cta: 'TripEZGo でこの旅程を作成', qr: 'iPhone で読み取って App で開く',
+    langNav: '言語', cta: 'TripEZGo でこの旅程を作成', qr: 'iPhone で読み取る',
     more: 'その他の操作', copyLink: 'リンクをコピー', report: '報告', copied: 'リンクをコピーしました',
     reasons: ['内容に誤りがある', '場所が存在しない、または閉業している', '不適切な内容', '権利侵害', 'その他'],
     tabs: ['概要', '旅程', '地図'], days: (n) => `${n} 日間`, updated: (d) => `最終更新 ${d}`,
@@ -86,7 +86,7 @@ export const strings = {
     tripsH: 'おすすめの旅程', sep: '、', mapLabel: '地図',
   },
   ko: {
-    langNav: '언어', cta: 'TripEZGo에서 이 여행 만들기', qr: 'iPhone으로 스캔해 앱에서 열기',
+    langNav: '언어', cta: 'TripEZGo에서 이 여행 만들기', qr: 'iPhone으로 스캔',
     more: '추가 동작', copyLink: '링크 복사', report: '신고', copied: '링크를 복사했습니다',
     reasons: ['내용이 틀림', '장소가 없거나 폐업함', '부적절한 콘텐츠', '권리 침해', '기타'],
     tabs: ['개요', '여행', '지도'], days: (n) => `${n}일`, updated: (d) => `마지막 업데이트 ${d}`,

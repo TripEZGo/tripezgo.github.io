@@ -204,7 +204,7 @@ test.describe('W4 QR Code', () => {
     await page.goto('/@nagi/kyoto-3d');
     await expect(page.getByTestId('fx-qr')).toBeVisible();
     await expect(page.getByTestId('fx-qr').locator('svg')).toHaveAttribute('data-url', 'http://localhost:4173/@nagi/kyoto-3d');
-    await expect(page.getByTestId('fx-qr')).toContainText('用 iPhone 掃描，在 App 裡開啟');
+    await expect(page.getByTestId('fx-qr')).toContainText('用 iPhone 掃描');
     await page.setViewportSize({ width: 390, height: 800 });
     await expect(page.getByTestId('fx-qr')).toBeHidden();
   });

@@ -1,4 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync, cpSync, rmSync, readdirSync, existsSync } from 'node:fs';
+import { refreshScriptHashes } from './csp-hashes.mjs';
 export const locales = { 'zh-tw': '', 'zh-cn': '/zh-cn', en: '/en', ja: '/ja', ko: '/ko' };   // zh-cn：簡體中文版（1.7.0）；目前只有首頁，其餘頁面連回 zh-tw（見 stageLanguage）
 const apex = 'tripezgo.com';
 const marketing = /^\/(?:index\.html)?$|^\/(?:contact|announcements)(?:\/|\/index\.html)?$|^\/(?:privacy|terms)\.html$/;
@@ -61,12 +62,15 @@ export function stageLanguage(root, lang = 'router') {
       const file = new URL(entry.name + (entry.isDirectory() ? '/' : ''), dir);
       if (entry.isDirectory()) walk(file);
       else if (/\.(html|xml)$/.test(entry.name) || entry.name === 'chrome.js' || entry.name === 'announcements.json') {
-        let text = rewriteContent(readFileSync(file, 'utf8'));
+        const original = readFileSync(file, 'utf8');
+        let text = rewriteContent(original);
         text = text.replace(/(hreflang="x-default" href=")https:\/\/zh-tw\.tripezgo\.com/g, '$1https://en.tripezgo.com');
         if (entry.name === 'sitemap.xml') {
           text = text.replace(/https:\/\/tripezgo\.com\/[^<\s]*/g, publicURL);
           if (lang !== 'router') text = text.replace(/  <url>[\s\S]*?<\/url>/g, entry => entry.includes('<loc>https://' + lang + '.tripezgo.com/') ? entry : '');
         }
+        // 改寫碰到內聯 script（例：/open/ 的 home: '/'）時，CSP 的 sha256 要跟著換，不然瀏覽器整段擋掉。
+        if (entry.name.endsWith('.html')) text = refreshScriptHashes(original, text);
         writeFileSync(file, text);
       }
     }
