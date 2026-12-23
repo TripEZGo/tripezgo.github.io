@@ -73,8 +73,8 @@
 @media (max-width: 640px) { .fx-seg { display: flex; } .fx-seg > button { flex: 1 1 auto; padding: 0 12px; } }
 
 /* ───────── 總覽 ───────── */
-.fx-ov { display: grid; gap: 40px; margin-top: 28px; }
-@media (min-width: 900px) { .fx-ov:has(.fx-card):has(.fx-un) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; } }
+.fx-ov { --fx-read: 720px; display: grid; gap: 40px; margin-top: 28px; max-width: var(--fx-read); }   /* 閱讀欄：稿 A23 的 720px，桌機約內容寬七成；窄螢幕自然是整欄 */
+@media (min-width: 900px) { .fx-ov:has(.fx-card):has(.fx-un) { max-width: none; grid-template-columns: minmax(0, var(--fx-read)) minmax(0, 1fr); gap: 48px; align-items: start; } }   /* 有待排行程時：閱讀欄照 720，右邊放待排行程 */
 .fx-ov h2, .fx-trips h2 { font-size: var(--text-xl); font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin: 0; }
 .fx-card { display: grid; gap: 16px; }   /* 總覽說明直接是頁面內容，不包卡片（稿 A2 圖說） */
 .fx-card h3 { font-size: var(--text-lg); margin: 8px 0 0; }

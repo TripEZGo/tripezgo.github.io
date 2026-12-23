@@ -510,3 +510,28 @@ test('作者頁國家篩選：排不下就換行，不橫向捲動；每顆至�
     return { overflow: f.scrollWidth - f.clientWidth, rows: rows.size, minH: Math.min(...[...f.children].map((c) => c.getBoundingClientRect().height)), page: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
   expect(r.overflow).toBeLessThanOrEqual(0); expect(r.rows).toBeGreaterThan(1); expect(r.minH).toBeGreaterThanOrEqual(44); expect(r.page).toBeLessThanOrEqual(0);
 });
+
+/* ───── 總覽的閱讀欄（稿 A23：max-width 720，約內容寬的七成；圖跟著欄寬） ───── */
+test('總覽：1280 寬是限寬的閱讀欄（約內容寬七成、720px），圖跟著欄寬；390、768 照舊滿欄', async ({ page }) => {
+  await setup(page);
+  const measure = () => page.evaluate(() => {
+    const content = document.querySelector('.fx-hero .fx-cover').getBoundingClientRect().width;   // 內容寬（封面是滿內容寬）
+    const col = document.querySelector('[data-testid="fx-overview"]').getBoundingClientRect().width;
+    const card = document.querySelector('[data-testid="fx-overview"] .fx-card').getBoundingClientRect();
+    const img = document.querySelector('.fx-card-img').getBoundingClientRect();
+    return { content, col, ratio: col / content, imgWidth: img.width, cardWidth: card.width, imgInside: img.left >= card.left - 0.5 && img.right <= card.right + 0.5 };
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/@rich/long');
+  await expect(page.getByTestId('fx-overview')).toBeVisible();
+  const wide = await measure();
+  expect(wide.ratio).toBeGreaterThan(0.66); expect(wide.ratio).toBeLessThan(0.72);
+  expect(Math.abs(wide.col - 720)).toBeLessThan(1);
+  expect(Math.abs(wide.imgWidth - wide.cardWidth)).toBeLessThan(1); expect(wide.imgInside).toBe(true);
+  expect(wide.imgWidth).toBeLessThan(wide.content * 0.72);
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    const r = await measure();
+    expect(r.ratio, `寬 ${width}`).toBeGreaterThan(0.98);
+  }
+});
