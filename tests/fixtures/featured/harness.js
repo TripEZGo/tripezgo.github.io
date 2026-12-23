@@ -46,6 +46,10 @@ if (new URLSearchParams(location.search).has('auto')) {
     CloudKit,
     config: { apiToken: 'test-token', environment: 'development' },
     qrSvg: scenario.qr ? (url) => `<svg viewBox="0 0 2 2" data-url="${url}" fill="currentColor"><path d="M0 0h1v1H0zM1 1h1v1H1z"/></svg>` : undefined,
-    loadMapKit: scenario.mapkit === false ? () => Promise.reject(new Error('no map')) : async () => fakeMapKit,
+    /* mapkit：false＝載入失敗；'gate'／'gate-fail'＝卡著不放，測試呼叫 window.__releaseMap() 才成功／失敗（量載入前後的高度用） */
+    loadMapKit: scenario.mapkit === false ? () => Promise.reject(new Error('no map'))
+      : scenario.mapkit === 'gate' || scenario.mapkit === 'gate-fail'
+        ? (() => { let gate; return () => (gate ??= new Promise((resolve, reject) => { globalThis.__releaseMap = () => (scenario.mapkit === 'gate' ? resolve(fakeMapKit) : reject(new Error('no map'))); })); })()
+        : async () => fakeMapKit,
   });
 }

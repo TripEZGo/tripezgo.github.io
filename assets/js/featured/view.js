@@ -124,7 +124,7 @@ export function mapHtml(ui, trip, live, day) {
   const seg = trip.days.map((d) => `<button type="button" data-action="day" data-day="${d.number}"${d.number === current?.number ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}>${esc(t.day(d.number))}</button>`).join('');
   const list = (current?.pins ?? []).map((p) => `<li><span class="fx-no">${p.number}</span><div><time>${esc(p.time)}</time><b${a}>${esc(p.title)}</b></div></li>`).join('');
   return `<div class="fx-wrap" data-testid="fx-map-tab"><div class="fx-dseg" role="group">${seg}</div>`
-    + `<div class="fx-map" id="fx-map" role="img" aria-label="${esc(t.mapLabel)}" hidden></div><ul class="fx-list">${list}</ul></div>`;
+    + `<div class="fx-map" id="fx-map" role="img" aria-label="${esc(t.mapLabel)}"${current?.pins?.length ? ' aria-busy="true"' : ' hidden'}></div><ul class="fx-list">${list}</ul></div>`;
 }
 
 /* ---- 作者頁 ---- */
