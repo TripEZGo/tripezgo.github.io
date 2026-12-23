@@ -17,12 +17,13 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { stageLanguage } from './language-sites.mjs';
 import { cspMismatches } from './csp-hashes.mjs';
+import { stampFeaturedVersion } from './featured-version.mjs';
 import { fileURLToPath } from 'node:url';
 
 /** 網站實際在送的東西（2026-10-20 從 repo 與頁面引用盤點：首頁的 iPhone 示範是 iframe 載 /screens/，所以 screens/ 在內）。 */
 export const PUBLISH = [
   '.nojekyll', '.well-known', '404.html', 'CNAME', 'android-auth', 'announcements', 'app-ads.txt', 'assets', 'contact', 'covers',
-  'en', 'index.html', 'ja', 'join', 'ko', 'open', 'privacy.html', 'robots.txt', 'screens', 'share-styles',
+  'en', 'featured', 'index.html', 'ja', 'join', 'ko', 'open', 'privacy.html', 'robots.txt', 'screens', 'share-styles',
   'sitemap.xml', 'templates', 'terms.html', 'trip', 'zh-cn', 'zh-hk',
 ];
 /** 後台（GAS）寫進根目錄的精選旅程殼：`/@<發佈者>/…`，名字不固定，所以用前綴認，而不是逐個列在 PUBLISH。 */
@@ -89,6 +90,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const shells = readdirSync(root).filter(isFeaturedShell);
   for (const name of [...PUBLISH, ...shells]) cpSync(new URL(name, root), new URL(name, out), { recursive: true, ...(name === 'share-styles' ? { filter: shareStylesFilter } : {}) });
   stageAnalytics(out);
+  stampFeaturedVersion(out);   // 票 09：精選頁模組的網址帶內容雜湊；要在語言站改寫之前，CSP 檢查之前
   if (process.env.DEPLOY_LANG && process.env.DEPLOY_LANG !== 'legacy') stageLanguage(out, process.env.DEPLOY_LANG);
   // 內聯 script 的 hash 不在 CSP 裡，瀏覽器會整段擋掉（2026-12-23 /open/ 空白）：建出來就對不上的話部署紅。
   const pages = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? pages(new URL(e.name + '/', dir)) : e.name.endsWith('.html') ? [new URL(e.name, dir)] : []);
