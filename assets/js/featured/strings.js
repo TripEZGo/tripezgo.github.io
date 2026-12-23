@@ -35,7 +35,7 @@ export const strings = {
     modes: { walking: '步行', transit: '公共交通', driving: '駕車' },
     dur: hm('小時', '分鐘'), by: '作者：',
     loadTrip: '正在打開呢趟旅程⋯', loadAuthor: '正在打開作者頁⋯',
-    down: '已下架', noLang: '冇呢個語言嘅版本', downAct: (a) => `睇${a}嘅其他旅程`, errT: '讀取失敗', retry: '重試',
+    down: '已下架', noLang: '沒有這個語言的版本', downAct: (a) => `睇${a}嘅其他旅程`, errT: '讀取失敗', retry: '重試',
     tripsH: '精選旅程', sep: '，', mapLabel: '地圖',
   },
   'zh-cn': {
