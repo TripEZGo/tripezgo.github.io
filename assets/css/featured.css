@@ -1,5 +1,6 @@
 @charset "utf-8";
 @import url("site.css");
+@import url("featured-card.css");   /* 旅程卡片（作者頁、首頁「精選旅程」、/featured/ 共用）：另一支檔，首頁才不必載整份精選頁樣式 */
 
 /* ==========================================================================
    精選旅程頁（/@代稱/旅程）與作者頁（/@代稱）。稿：Open Design 專案 tripezgo 的 z-featured-site.html。
@@ -26,8 +27,6 @@
 
 /* ───────── 封面與骨架 ───────── */
 .fx-cover { position: relative; overflow: hidden; aspect-ratio: 21 / 8; border-radius: var(--radius-lg); background: var(--sunken); border: 1px solid var(--border-soft); }
-.fx-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.fx-sk { background: var(--sunken); border-radius: var(--radius-sm); }
 .fx-cover.fx-sk { border-radius: var(--radius-lg); }
 .fx-av.fx-sk { border-radius: 50%; }
 .fx-spin { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--muted); border-right-color: transparent; vertical-align: -3px; margin-inline-end: 8px; animation: fx-spin 1s linear infinite; }
@@ -41,10 +40,6 @@
 .fx-by { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 8px; color: var(--fg); text-decoration: none; font-weight: 600; line-height: 1.35; }
 .fx-by .fx-i { color: var(--muted); }
 .fx-by:hover { color: var(--accent-ink); }
-.fx-av { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; position: relative; background: var(--accent-wash); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; font-size: var(--text-base); flex: none; }
-.fx-av.sm { width: 28px; height: 28px; font-size: 13px; }
-.fx-av.xl { width: 120px; height: 120px; font-size: 48px; }
-.fx-av-img { width: 100%; height: 100%; object-fit: cover; }
 .fx-facts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
 .fx-facts span { display: inline-flex; gap: 8px; align-items: center; }
 .fx-stamp { margin: 4px 0 0; color: var(--muted); font-size: var(--text-sm); }
@@ -135,12 +130,6 @@
 .fx-trips { margin-top: 56px; }
 .fx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 28px; margin-top: 24px; }
 @media (max-width: 640px) { .fx-trips { margin-top: 40px; } .fx-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
-.fx-tp { display: grid; gap: 12px; align-content: start; color: var(--fg); text-decoration: none; }
-.fx-tp:hover h3 { color: var(--accent-ink); }
-.fx-tp-cv { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius-md); background: var(--sunken); border: 1px solid var(--border-soft); }
-.fx-tp h3 { font-size: 20px; font-weight: 700; margin: 0; }
-.fx-pl { color: var(--fg-2); margin: 4px 0 0; }
-.fx-tp-by { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-weight: 600; line-height: 1.35; }
 
 /* 複製連結的提示 */
 .fx-toast { position: fixed; inset-inline: 0; bottom: 40px; margin-inline: auto; width: max-content; max-width: calc(100vw - 2 * var(--gutter)); padding: 12px 20px; border-radius: var(--radius-pill); background: var(--fg); color: var(--page); font-size: var(--text-sm); font-weight: 600; z-index: 80; }
