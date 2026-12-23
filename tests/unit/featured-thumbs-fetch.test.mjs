@@ -22,6 +22,7 @@ const fixture = (trips = ['a', 'b']) => {
   for (const t of trips) { mkdirSync(join(root, '@p', t), { recursive: true }); writeFileSync(join(root, '@p', t, 'cover.jpg'), 'c'.repeat(500)); }
   return root;
 };
+const statSizeOf = (file) => readFileSync(file).length;
 const res = (body, init = {}) => new Response(body, { status: 200, ...init });
 const quiet = { log() {} };
 /** url → 回應 的假 fetch；沒列到的回 404。HEAD 與 GET 用「HEAD url」「url」分開列。 */
@@ -116,6 +117,27 @@ test('新鮮度：主站的封面大小跟這次部署的不同（主站還是�
     const result = await fetchShellThumbs({ root: unknown, fetchImpl: site({ [U('a', 'cover-600.jpg')]: res(t) }), warn: (m) => warnings.push(m), ...quiet });   // HEAD 404
     assert.equal(result.fetched, 1); assert.equal(result.unverified, 1);
   } finally { for (const r of [stale, old, unknown]) rmSync(r, { recursive: true, force: true }); }
+});
+
+test('原圖本身不到 600 寬：縮圖寬度等於原圖寬（產生器只縮不放大）；原圖更寬時一定是 600；原圖讀不出寬度才退回 ≤ 600', async () => {
+  const run = async (coverWidth, thumbWidth) => {
+    const root = fixture(['a']); const warnings = [];
+    try {
+      if (coverWidth) writeFileSync(join(root, '@p/a/cover.jpg'), jpeg(coverWidth, 500));
+      const size = String(statSizeOf(join(root, '@p/a/cover.jpg')));
+      const result = await fetchShellThumbs({ root, fetchImpl: site({ [U('a', 'cover-600.jpg')]: res(jpeg(thumbWidth)), ['HEAD ' + U('a', 'cover.jpg')]: res(null, { headers: { 'content-length': size } }) }), warn: (m) => warnings.push(m), ...quiet });
+      return { ok: result.fetched === 1, warnings };
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  };
+  assert.equal((await run(591, 591)).ok, true);                 // 原圖 591 寬 → 591 寬的縮圖才對
+  assert.equal((await run(591, 600)).ok, false);               // 放大過的不是我們產的
+  assert.match((await run(591, 600)).warnings[0], /不是 591/);
+  assert.equal((await run(2000, 600)).ok, true);               // 原圖夠寬 → 600
+  assert.equal((await run(2000, 591)).ok, false);
+  assert.equal((await run(null, 591)).ok, true);               // 原圖讀不出寬度（這裡不是 JPEG）：≤ 600 就收
+  assert.equal((await run(null, 1200)).ok, false);
+  assert.equal(validateThumb(jpeg(591), undefined, 591), null);
+  assert.match(validateThumb(jpeg(600), undefined, 591), /不是 591/);
 });
 
 test('JPEG 寬度與驗證函式', () => {

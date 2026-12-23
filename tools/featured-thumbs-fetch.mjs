@@ -6,7 +6,8 @@
  *
  *   - 本機（_site 裡）已經有 cover-600.jpg 就直接用，不下載。
  *   - 沒有就抓 https://tripezgo.com/@<發佈者>/<旅程>/cover-600.jpg，逾時 15 秒；失敗只警告、不擋部署。
- *   - 下載後驗證：HTTP 200、JPEG（FF D8 FF 開頭）、大小在 1 KB～2 MB、寬度 600（讀 SOF 標記）。不符就丟掉並警告。
+ *   - 下載後驗證：HTTP 200、JPEG（FF D8 FF 開頭）、大小在 1 KB～2 MB、寬度（讀 SOF 標記）。產生器只縮不放大，所以預期寬度＝min(600, 本機 cover.jpg 的寬)；
+ *     原圖讀不出寬度才退回「寬度 ≤ 600」。不符就丟掉並警告。
  *   - 新鮮度：不能用檔案修改時間比——CI 的 checkout 會把 cover.jpg 的 mtime 設成現在，主站的縮圖永遠「比較舊」。
  *     改比主站自己的兩個檔：(1) HEAD 主站的 cover.jpg，Content-Length 跟本機這張不同 → 主站還是舊封面（或這次封面剛改、主站還沒部署），
  *     縮圖對不上，丟掉；(2) 縮圖與封面的 Last-Modified 都有且縮圖早了一分鐘以上 → 縮圖是舊的，丟掉。
@@ -14,7 +15,7 @@
  *
  * 缺圖警告（主站與語言站都用）：reportMissingThumbs 在 stage 結束時列出沒有 cover-600.jpg 的封面，
  * 輸出 `::warning::`（Actions annotation）並寫進 $GITHUB_STEP_SUMMARY。 */
-import { appendFileSync, existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const MAIN_SITE = 'https://tripezgo.com';
@@ -48,12 +49,15 @@ export function jpegWidth(bytes) {
   return null;
 }
 
-/** 回 null 表示通過；否則回丟掉的原因。 */
-export function validateThumb(bytes, limits = LIMITS) {
+/** 回 null 表示通過；否則回丟掉的原因。sourceWidth：原圖（cover.jpg）的寬，讀得到時縮圖寬度必須等於 min(限制, 原圖寬)；
+ *  讀不到才退回「寬度 ≤ 限制」。 */
+export function validateThumb(bytes, limits = LIMITS, sourceWidth = null) {
   if (!(bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)) return '不是 JPEG（開頭不是 FF D8 FF）';
   if (bytes.length < limits.minBytes || bytes.length > limits.maxBytes) return `大小不合理（${bytes.length} 位元組）`;
   const width = jpegWidth(bytes);
-  if (width !== limits.width) return `寬度是 ${width ?? '讀不出來'}，不是 ${limits.width}`;
+  if (width === null) return '讀不出寬度';
+  if (sourceWidth) { const expected = Math.min(limits.width, sourceWidth); if (width !== expected) return `寬度是 ${width}，不是 ${expected}（原圖寬 ${sourceWidth}、上限 ${limits.width}）`; }
+  else if (width < 1 || width > limits.width) return `寬度是 ${width}，不在 1～${limits.width}`;
   return null;
 }
 
@@ -69,7 +73,7 @@ export async function fetchShellThumbs({ root, base = MAIN_SITE, fetchImpl = glo
       const response = await get(url + 'cover-600.jpg');
       if (!response.ok) { result.failed++; warn(`featured-thumbs: 主站沒有 ${name}/cover-600.jpg（HTTP ${response.status}）；這一趟的卡片會退回 cover.jpg`); return; }
       const bytes = new Uint8Array(await response.arrayBuffer());
-      const bad = validateThumb(bytes, limits);
+      const bad = validateThumb(bytes, limits, jpegWidth(readFileSync(cover)));
       if (bad) { result.rejected++; warn(`featured-thumbs: 主站的 ${name}/cover-600.jpg 不用：${bad}`); return; }
       // 新鮮度：比主站自己的 cover.jpg（CI 的 checkout 會把本機 mtime 設成現在，不能用）
       let head = null;
