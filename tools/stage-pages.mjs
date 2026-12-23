@@ -19,6 +19,7 @@ import { stageLanguage } from './language-sites.mjs';
 import { cspMismatches } from './csp-hashes.mjs';
 import { stampFeaturedVersion } from './featured-version.mjs';
 import { stageFeaturedHome } from './featured-home.mjs';
+import { fetchShellThumbs, reportMissingThumbs } from './featured-thumbs-fetch.mjs';
 import { fileURLToPath } from 'node:url';
 
 /** 網站實際在送的東西（2026-10-20 從 repo 與頁面引用盤點：首頁的 iPhone 示範是 iframe 載 /screens/，所以 screens/ 在內）。 */
@@ -93,6 +94,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   stageAnalytics(out);
   stampFeaturedVersion(out);   // 票 09：精選頁模組的網址帶內容雜湊；要在語言站改寫之前，CSP 檢查之前
   if (process.env.DEPLOY_LANG && process.env.DEPLOY_LANG !== 'legacy') stageLanguage(out, process.env.DEPLOY_LANG);
+  // 語言站（各自 repo 的 workflow 沒有縮圖那一步）：從已部署的主站下載縮圖。只在 Actions 或明說要的時候下載，本機與測試不碰網路。
+  const shellMode = process.env.DEPLOY_LANG && !['router', 'legacy'].includes(process.env.DEPLOY_LANG);
+  if (shellMode && (process.env.GITHUB_ACTIONS === 'true' || process.env.TEZ_FETCH_THUMBS === '1')) await fetchShellThumbs({ root: out.pathname });
+  reportMissingThumbs({ root: out.pathname });   // 沒有 cover-600.jpg 的封面：::warning:: 加 job summary，不擋部署
   stageFeaturedHome(out, process.env.DEPLOY_LANG || 'legacy');   // 票 10：這一站語言沒有精選旅程就不放首頁那一區；/featured/ 的 lang、canonical、sitemap
   // 內聯 script 的 hash 不在 CSP 裡，瀏覽器會整段擋掉（2026-12-23 /open/ 空白）：建出來就對不上的話部署紅。
   const pages = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? pages(new URL(e.name + '/', dir)) : e.name.endsWith('.html') ? [new URL(e.name, dir)] : []);

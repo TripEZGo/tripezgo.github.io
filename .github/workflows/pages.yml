@@ -133,3 +133,24 @@ jobs:
           while IFS= read -r repo; do
             gh api "repos/$repo/dispatches" -f event_type=master-updated
           done < <(printf '%s' "$SHELL_REPOS" | jq -r '.[]')
+
+  # 語言站（TripEZGo/tripezgo-<lang>）部署完才有縮圖：它們在 notify-shells 觸發後各自建置，要幾分鐘。
+  # 這一步每 30 秒查一次、最多約 8 分鐘，六個語言站各抽 featured/index.json 第一筆的 cover-600.jpg；
+  # 到時間還不是 200 就 ::warning:: 加 job summary。永遠不擋部署（tools/check-shell-thumbs.mjs）。
+  check-shell-thumbs:
+    needs: notify-shells
+    if: ${{ vars.SHELL_REPOS != '' && vars.SOURCE_REPOSITORY == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          ref: main
+
+      - name: Spot-check shell site thumbnails
+        continue-on-error: true
+        run: node tools/check-shell-thumbs.mjs
