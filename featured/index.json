@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-27T11:27:47.389Z",
+  "generatedAt": "2026-12-27T11:28:18.895Z",
   "entries": [
+    {
+      "publisher": "tripezgo",
+      "trip": "jp-ise-toba-nagoya-9d",
+      "language": "ko",
+      "title": "미에·나고야 9일｜이세·도바·이누야마·지브리 파크",
+      "dayCount": 9,
+      "countries": [
+        "JP"
+      ],
+      "author": {
+        "name": "TripEZGo",
+        "avatar": ""
+      },
+      "cover": "/@tripezgo/jp-ise-toba-nagoya-9d/cover.jpg",
+      "liveAt": "2026-12-27T11:28:14.154Z"
+    },
     {
       "publisher": "tripezgo",
       "trip": "jp-ise-toba-nagoya-9d",
