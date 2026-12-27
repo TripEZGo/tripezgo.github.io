@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T07:00:00.000Z",
+  "generatedAt": "2026-12-27T11:27:15.833Z",
   "entries": [
+    {
+      "publisher": "tripezgo",
+      "trip": "jp-ise-toba-nagoya-9d",
+      "language": "en",
+      "title": "Mie & Nagoya in 9 Days — Ise, Toba, Inuyama, Ghibli Park",
+      "dayCount": 9,
+      "countries": [
+        "JP"
+      ],
+      "author": {
+        "name": "TripEZGo",
+        "avatar": ""
+      },
+      "cover": "/@tripezgo/jp-ise-toba-nagoya-9d/cover.jpg",
+      "liveAt": "2026-12-27T11:27:04.363Z"
+    },
     {
       "publisher": "tripezgo",
       "trip": "th-bangkok-5d",
