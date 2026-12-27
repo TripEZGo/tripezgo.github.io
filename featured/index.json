@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-27T11:27:15.833Z",
+  "generatedAt": "2026-12-27T11:27:47.389Z",
   "entries": [
+    {
+      "publisher": "tripezgo",
+      "trip": "jp-ise-toba-nagoya-9d",
+      "language": "ja",
+      "title": "三重・名古屋 9 日｜伊勢・鳥羽・犬山・ジブリパーク",
+      "dayCount": 9,
+      "countries": [
+        "JP"
+      ],
+      "author": {
+        "name": "TripEZGo",
+        "avatar": ""
+      },
+      "cover": "/@tripezgo/jp-ise-toba-nagoya-9d/cover.jpg",
+      "liveAt": "2026-12-27T11:27:41.974Z"
+    },
     {
       "publisher": "tripezgo",
       "trip": "jp-ise-toba-nagoya-9d",
