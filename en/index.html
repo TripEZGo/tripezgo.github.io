@@ -1007,12 +1007,12 @@
               </article>
             </div>
           </li>
-          <li class="rm-item is-soon" style="--i:23" aria-current="step">
+          <li class="rm-item is-soon" style="--i:23">
             <div class="rm-node" aria-hidden="true"><span class="rm-dot"></span></div>
             <div class="rm-arm">
               <span class="rm-stem" aria-hidden="true"></span>
               <article class="rm-card">
-                <div class="rm-meta"><span class="rm-when">No date yet</span><span class="rm-badge">Coming soon</span></div>
+                <div class="rm-meta"><time class="rm-when" datetime="2026-12-27">2026.12.27</time><span class="rm-badge">Updating soon</span></div>
                 <h3 class="rm-title">1.11.0</h3>
                 <ul class="rm-log is-plain">
                   <li><span><b>AI trip planning</b></span></li>
@@ -1022,16 +1022,17 @@
               </article>
             </div>
           </li>
-          <li class="rm-item is-planned" style="--i:24">
+          <li class="rm-item is-now" style="--i:24" aria-current="step">
             <div class="rm-node" aria-hidden="true"><span class="rm-dot"></span></div>
             <div class="rm-arm">
               <span class="rm-stem" aria-hidden="true"></span>
               <article class="rm-card">
-                <div class="rm-meta"><span class="rm-when">No date yet</span><span class="rm-badge">Planned</span></div>
+                <div class="rm-meta"><span class="rm-when">No date yet</span><span class="rm-badge">In progress</span></div>
                 <h3 class="rm-title">1.12.0</h3>
                 <ul class="rm-log is-plain">
-                  <li><span><b>AI translation and travel conversations</b></span></li>
-                  <li><span><b>Deeper Apple AI and Siri integration</b></span></li>
+                  <li><span><b>Translation and conversation translation</b></span></li>
+                  <li><span><b>Sync, back up and plan together with Google Drive</b></span></li>
+                  <li><span><b>Better UI/UX for the shopping list, Inspiration and Notes</b></span></li>
                 </ul>
               </article>
             </div>
@@ -1123,10 +1124,10 @@
         <details class="faq-q"><summary>Where is my trip data stored?</summary><p>Only on your devices and in your iCloud. TripEZGo has no servers of its own and can’t see your trips.</p></details>
         <details class="faq-q"><summary>Does it work offline?</summary><p>Yes. You can view and edit everything without a connection, and it syncs when you’re back online.</p></details>
         <details class="faq-q"><summary>Can I plan with my companions?</summary><p>Yes. Send an invite link or scan a QR code to join. Everyone edits the same trip, synced live through iCloud, and you can see each other’s location.</p></details>
-        <details class="faq-q"><summary>Can AI plan my trip?</summary><p>AI trip planning is coming in 1.11.0, completely free. Use Apple Private Cloud Compute, TripEZGo MCP or your own API key (Claude, OpenAI, Gemini).</p></details>
+        <details class="faq-q"><summary>Can AI plan my trip?</summary><p>AI trip planning arrives in 1.11.0 (updating 2026/12/27), completely free. Use Apple Private Cloud Compute, TripEZGo MCP or your own API key (Claude, OpenAI, Gemini).</p></details>
         <details class="faq-q"><summary>Which languages are supported?</summary><p>Traditional Chinese, Simplified Chinese, English, Japanese and Korean.</p></details>
   </template>
-  <script type="application/ld+json" id="faq-ld">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is TripEZGo?", "acceptedAnswer": {"@type": "Answer", "text": "TripEZGo is a trip planning app for iPhone and iPad. Plan events on a calendar, travel time on a timeline and each day’s places on a map, and co-edit the same trip with your companions."}}, {"@type": "Question", "name": "Is TripEZGo free?", "acceptedAnswer": {"@type": "Answer", "text": "It’s free to download, and planning, maps and co-editing are free. Premium removes the limits and ads, and adds Live Activities and calendar integration."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. Open the app and start planning. There’s no account and no sign-in."}}, {"@type": "Question", "name": "Where is my trip data stored?", "acceptedAnswer": {"@type": "Answer", "text": "Only on your devices and in your iCloud. TripEZGo has no servers of its own and can’t see your trips."}}, {"@type": "Question", "name": "Does it work offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can view and edit everything without a connection, and it syncs when you’re back online."}}, {"@type": "Question", "name": "Can I plan with my companions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Send an invite link or scan a QR code to join. Everyone edits the same trip, synced live through iCloud, and you can see each other’s location."}}, {"@type": "Question", "name": "Can AI plan my trip?", "acceptedAnswer": {"@type": "Answer", "text": "AI trip planning is coming in 1.11.0, completely free. Use Apple Private Cloud Compute, TripEZGo MCP or your own API key (Claude, OpenAI, Gemini)."}}, {"@type": "Question", "name": "Which languages are supported?", "acceptedAnswer": {"@type": "Answer", "text": "Traditional Chinese, Simplified Chinese, English, Japanese and Korean."}}]}</script>
+  <script type="application/ld+json" id="faq-ld">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is TripEZGo?", "acceptedAnswer": {"@type": "Answer", "text": "TripEZGo is a trip planning app for iPhone and iPad. Plan events on a calendar, travel time on a timeline and each day’s places on a map, and co-edit the same trip with your companions."}}, {"@type": "Question", "name": "Is TripEZGo free?", "acceptedAnswer": {"@type": "Answer", "text": "It’s free to download, and planning, maps and co-editing are free. Premium removes the limits and ads, and adds Live Activities and calendar integration."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. Open the app and start planning. There’s no account and no sign-in."}}, {"@type": "Question", "name": "Where is my trip data stored?", "acceptedAnswer": {"@type": "Answer", "text": "Only on your devices and in your iCloud. TripEZGo has no servers of its own and can’t see your trips."}}, {"@type": "Question", "name": "Does it work offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can view and edit everything without a connection, and it syncs when you’re back online."}}, {"@type": "Question", "name": "Can I plan with my companions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Send an invite link or scan a QR code to join. Everyone edits the same trip, synced live through iCloud, and you can see each other’s location."}}, {"@type": "Question", "name": "Can AI plan my trip?", "acceptedAnswer": {"@type": "Answer", "text": "AI trip planning arrives in 1.11.0 (updating 2026/12/27), completely free. Use Apple Private Cloud Compute, TripEZGo MCP or your own API key (Claude, OpenAI, Gemini)."}}, {"@type": "Question", "name": "Which languages are supported?", "acceptedAnswer": {"@type": "Answer", "text": "Traditional Chinese, Simplified Chinese, English, Japanese and Korean."}}]}</script>
 
   <section class="section" id="about">
     <div class="wrap">
@@ -1185,7 +1186,7 @@
           <span class="story-toggle">Read the log</span>
         </summary>
         <div class="story-body">
-<p>From the first message on 2026-08-02 to 1.10.0 on the App Store and 1.11.0 in the works, TripEZGo was built by one person working with AI.</p>
+<p>From the first message on 2026-08-02 to the 1.11.0 update and 1.12.0 in the works, TripEZGo was built by one person working with AI.</p>
       <ul class="dl-stats">
         <li><b>5,701</b><span>messages</span><small>268,977 characters</small></li>
         <li><b>132<i>days</i></b><span>of development</span><small>about 2,147 hours of runtime</small></li>
